@@ -1,0 +1,115 @@
+import axios from 'axios'
+import { ElMessage } from 'element-plus'
+
+// 创建axios实例
+const request = axios.create({
+  baseURL: '/api',
+  timeout: 15000
+})
+
+// 请求拦截器
+request.interceptors.request.use(
+  config => {
+    const token = localStorage.getItem('access_token')
+    if (token) {
+      config.headers['Authorization'] = `Bearer ${token}`
+    }
+    return config
+  },
+  error => {
+    return Promise.reject(error)
+  }
+)
+
+// 响应拦截器
+request.interceptors.response.use(
+  response => {
+    return response.data
+  },
+  error => {
+    // 处理错误响应
+    if (error.response?.data?.msg) {
+      // 如果后端返回了错误信息，使用后端的错误信息
+      ElMessage.error(error.response.data.msg)
+      return Promise.reject(new Error(error.response.data.msg))
+    } else {
+      // 如果是网络错误等其他错误，显示通用错误信息
+      const message = '请求失败，请稍后重试'
+      ElMessage.error(message)
+      return Promise.reject(new Error(message))
+    }
+  }
+)
+
+// 登录接口
+export const login = (data) => {
+  return request({
+    url: '/auth/login',
+    method: 'post',
+    data
+  })
+}
+
+// 登出接口
+export const logout = () => {
+  return request({
+    url: '/auth/logout',
+    method: 'post'
+  })
+}
+
+// 注册接口
+export const register = (data) => {
+  return request({
+    url: '/users/register',
+    method: 'post',
+    data
+  })
+}
+
+// 需水量预测接口
+export const getWaterDemand = (params) => {
+  return request({
+    url: '/core/getRealCropTranspiration',
+    method: 'post',
+    data: params
+  })
+}
+
+// 来水预报接口
+export const getWaterInflow = (params) => {
+  return request({
+    url: '/core/getInComingWaterForecastDemo',
+    method: 'post',
+    data: params
+  })
+}
+
+// 灌溉预报接口
+export const getIrrigationForecast = (params) => {
+  return request({
+    url: '/core/getRealCropIrrigationForecast',
+    method: 'post',
+    data: params
+  })
+}
+
+// 灌溉决策接口
+export const getIrrigationDecision = (params) => {
+  return request({
+    url: '/core/getCropIrrigationDecision',
+    method: 'post',
+    data: params
+  })
+}
+
+// 水量调配接口
+export const getWaterDistribution = (params) => {
+  return request({
+    url: '/core/getWaterScheduleDistributionDemo',
+    method: 'post',
+    data: params
+  })
+}
+
+export default request 

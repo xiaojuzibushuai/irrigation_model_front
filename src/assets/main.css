@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 基础样式 */
+html, 
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+#app {
+  height: 100%;
+  width: 100%;
+}
+
+/* 全局动画 */
+@layer components {
+  /* 页面切换动画 */
+  .page-enter-active,
+  .page-leave-active {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .page-enter-from,
+  .page-leave-to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  /* 卡片动画 */
+  .card-enter-active,
+  .card-leave-active {
+    transition: all 0.3s ease;
+  }
+
+  .card-enter-from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .card-leave-to {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+
+  /* 数据更新动画 */
+  .data-update {
+    animation: highlight 1s ease-in-out;
+  }
+
+  @keyframes highlight {
+    0% {
+      background-color: rgba(59, 130, 246, 0.1);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+
+  /* 加载动画 */
+  .loading-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
+
+/* 主题变量 */
+:root {
+  --primary-color: rgb(59, 130, 246);
+  --secondary-color: rgb(16, 185, 129);
+  --warning-color: rgb(245, 158, 11);
+  --error-color: rgb(239, 68, 68);
+  --success-color: rgb(34, 197, 94);
+}
+
+/* 深色模式 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: rgb(17, 24, 39);
+    --text-primary: rgb(243, 244, 246);
+  }
+}
+
+/* 移除其他不需要的样式 */
