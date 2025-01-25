@@ -105,13 +105,13 @@
             在读学生
           </h3>
           
-          <!-- 轮播容器 -->
+          <!-- 在读学生展示区域 -->
           <div class="relative">
             <!-- 左箭头 -->
             <button 
               class="carousel-button -left-12"
-              @click="prevCurrentStudents"
-              :disabled="currentStudentIndex === 0"
+              @click="prevSlide('current')"
+              :disabled="currentSlideInfo.currentPage === 0"
             >
               <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
@@ -122,15 +122,18 @@
             <div class="overflow-hidden">
               <div 
                 class="flex transition-transform duration-500 ease-in-out"
-                :style="{ transform: `translateX(-${currentStudentIndex * 100}%)` }"
+                :style="{ transform: `translateX(-${currentSlideInfo.currentPage * 100}%)` }"
               >
                 <div 
-                  v-for="student in displayCurrentStudents" 
-                  :key="student.id"
-                  class="w-1/3 flex-shrink-0 px-4"
+                  v-for="(group, groupIndex) in currentStudentGroups" 
+                  :key="groupIndex"
+                  class="flex-shrink-0 w-full grid grid-cols-3 gap-6"
                 >
-                  <!-- 原有的学生卡片内容 -->
-                  <div class="group bg-white/10 backdrop-blur-xl rounded-xl overflow-hidden hover:bg-white/20 transition-all duration-300">
+                  <div 
+                    v-for="student in group" 
+                    :key="student.id"
+                    class="group bg-white/10 backdrop-blur-xl rounded-xl overflow-hidden hover:bg-white/20 transition-all duration-300"
+                  >
                     <div class="p-6 relative">
                       <div class="student-avatar-container">
                         <div class="relative w-full h-full">
@@ -161,23 +164,23 @@
             <!-- 右箭头 -->
             <button 
               class="carousel-button -right-12"
-              @click="nextCurrentStudents"
-              :disabled="currentStudentIndex >= Math.ceil(currentStudents.length / 3) - 1"
+              @click="nextSlide('current')"
+              :disabled="currentSlideInfo.currentPage >= currentSlideInfo.totalPages - 1"
             >
               <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
               </svg>
             </button>
 
-            <!-- 页面指示器 -->
-            <div class="flex justify-center mt-6 gap-2">
-              <button 
-                v-for="i in Math.ceil(currentStudents.length / 3)"
-                :key="i"
+            <!-- 分页指示器 -->
+            <div class="flex justify-center mt-4 space-x-2">
+              <button
+                v-for="page in currentSlideInfo.totalPages"
+                :key="page"
+                @click="goToPage('current', page - 1)"
                 class="w-2 h-2 rounded-full transition-all duration-300"
-                :class="currentStudentIndex === i - 1 ? 'bg-[#00A3FF]' : 'bg-white/30'"
-                @click="currentStudentIndex = i - 1"
-              ></button>
+                :class="page - 1 === currentSlideInfo.currentPage ? 'bg-blue-500 w-4' : 'bg-gray-300'"
+              />
             </div>
           </div>
         </div>
@@ -188,13 +191,13 @@
             <div class="w-1 h-6 bg-[#00A3FF]/70 mr-2"></div>
             毕业学生
           </h3>
-          <!-- 轮播容器 -->
+          <!-- 毕业学生展示区域 -->
           <div class="relative">
             <!-- 左箭头 -->
             <button 
               class="carousel-button -left-12"
-              @click="prevGraduatedStudents"
-              :disabled="graduatedStudentIndex === 0"
+              @click="prevSlide('graduated')"
+              :disabled="graduatedSlideInfo.currentPage === 0"
             >
               <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
@@ -205,15 +208,18 @@
             <div class="overflow-hidden">
               <div 
                 class="flex transition-transform duration-700 ease-out"
-                :style="{ transform: `translateX(-${graduatedStudentIndex * 100}%)` }"
+                :style="{ transform: `translateX(-${graduatedSlideInfo.currentPage * 100}%)` }"
               >
                 <div 
-                  v-for="student in displayGraduatedStudents" 
-                  :key="student.id"
-                  class="w-1/3 flex-shrink-0 px-4"
+                  v-for="(group, groupIndex) in graduatedStudentGroups" 
+                  :key="groupIndex"
+                  class="flex-shrink-0 w-full grid grid-cols-3 gap-6"
                 >
-                  <!-- 原有的学生卡片内容 -->
-                  <div class="group bg-white/10 backdrop-blur-xl rounded-xl overflow-hidden hover:bg-white/20 transition-all duration-300">
+                  <div 
+                    v-for="student in group" 
+                    :key="student.id"
+                    class="group bg-white/10 backdrop-blur-xl rounded-xl overflow-hidden hover:bg-white/20 transition-all duration-300"
+                  >
                     <div class="p-6 relative">
                       <div class="student-avatar-container">
                         <div class="relative w-full h-full">
@@ -232,7 +238,7 @@
                       </div>
                       <div class="mt-6 text-center">
                         <h4 class="text-xl font-semibold text-white">{{ student.name }}</h4>
-                        <p class="mt-2 text-[#A0AEC0]">{{ student.graduationYear }}届</p>
+                        <p class="mt-2 text-[#A0AEC0]">{{ student.graduationYear }}</p>
                         <p class="mt-1 text-sm text-[#A0AEC0]">{{ student.company }}</p>
                       </div>
                     </div>
@@ -244,23 +250,23 @@
             <!-- 右箭头 -->
             <button 
               class="carousel-button -right-12"
-              @click="nextGraduatedStudents"
-              :disabled="graduatedStudentIndex >= Math.ceil(graduatedStudents.length / 3) - 1"
+              @click="nextSlide('graduated')"
+              :disabled="graduatedSlideInfo.currentPage >= graduatedSlideInfo.totalPages - 1"
             >
               <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
               </svg>
             </button>
 
-            <!-- 页面指示器 -->
-            <div class="flex justify-center mt-6 gap-2">
-              <button 
-                v-for="i in Math.ceil(graduatedStudents.length / 3)"
-                :key="i"
+            <!-- 分页指示器 -->
+            <div class="flex justify-center mt-4 space-x-2">
+              <button
+                v-for="page in graduatedSlideInfo.totalPages"
+                :key="page"
+                @click="goToPage('graduated', page - 1)"
                 class="w-2 h-2 rounded-full transition-all duration-300"
-                :class="graduatedStudentIndex === i - 1 ? 'bg-[#00A3FF]' : 'bg-white/30'"
-                @click="graduatedStudentIndex = i - 1"
-              ></button>
+                :class="page - 1 === graduatedSlideInfo.currentPage ? 'bg-blue-500 w-4' : 'bg-gray-300'"
+              />
             </div>
           </div>
         </div>
@@ -272,34 +278,99 @@
           <div class="w-1 h-8 bg-gradient-to-b from-[#00A3FF] to-[#00E5FF] mr-3"></div>
           荣誉墙
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div 
-            v-for="honor in honors" 
-            :key="honor.id"
-            class="group bg-white/10 backdrop-blur-xl rounded-xl overflow-hidden hover:bg-white/20 transition-all duration-300"
+
+        <!-- 荣誉墙展示区域 -->
+        <div class="relative">
+          <!-- 左箭头 -->
+          <button 
+            class="carousel-button -left-12"
+            @click="prevSlide('honor')"
+            :disabled="honorSlideInfo.currentPage === 0"
           >
-            <div class="p-6 relative">
-              <div class="honor-avatar-container">
-                <div class="relative w-full h-full">
-                  <div class="absolute inset-0 bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] animate-pulse-slow opacity-50"></div>
-                  <div class="w-full h-full flex items-center justify-center p-3">
-                    <div class="relative max-w-full max-h-full">
-                      <img 
-                        :src="honor.image"
-                        :alt="honor.title"
-                        class="honor-image"
-                        @load="handleHonorImageLoad"
-                      >
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+
+          <!-- 荣誉卡片容器 -->
+          <div class="overflow-hidden">
+            <div 
+              class="flex transition-transform duration-500 ease-in-out"
+              :style="{ transform: `translateX(-${honorSlideInfo.currentPage * 100}%)` }"
+            >
+              <div 
+                v-for="(group, groupIndex) in honorGroups" 
+                :key="groupIndex"
+                class="flex-shrink-0 w-full grid grid-cols-3 gap-6"
+              >
+                <div 
+                  v-for="honor in group" 
+                  :key="honor.id"
+                  class="group bg-white/10 backdrop-blur-xl rounded-xl overflow-hidden hover:bg-white/20 transition-all duration-300"
+                >
+                  <div class="p-6 relative">
+                    <!-- 图片容器 -->
+                    <div class="honor-avatar-container">
+                      <div class="relative w-full h-full">
+                        <!-- 渐变背景 -->
+                        <div class="absolute inset-0 bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] animate-pulse-slow opacity-50"></div>
+                        <!-- 图片区域 -->
+                        <div class="w-full h-full flex items-center justify-center p-3">
+                          <div class="relative max-w-full max-h-full">
+                            <img 
+                              :src="honor.image"
+                              :alt="honor.title"
+                              class="w-full h-48 object-contain cursor-pointer"
+                              @click="showImageDetail(honor)"
+                              @load="handleHonorImageLoad"
+                            >
+                          </div>
+                        </div>
+                        <!-- 装饰边框 -->
+                        <div class="absolute -inset-2 border-2 border-[#00A3FF]/30 rotate-glow"></div>
+                      </div>
                     </div>
+
+                    <!-- 文字信息区域 -->
+                    <div class="mt-6 text-center relative z-10">
+                      <h4 class="text-xl font-semibold text-white group-hover:text-[#00E5FF] transition-colors">
+                        {{ honor.title }}
+                      </h4>
+                      <p class="mt-2 text-[#A0AEC0] text-sm">{{ honor.date }}</p>
+                      <p class="mt-2 text-[#A0AEC0] text-sm leading-relaxed">
+                        {{ honor.description }}
+                      </p>
+                    </div>
+
+                    <!-- 交互动画装饰 -->
+                    <div class="absolute inset-0 border border-[#00A3FF]/20 rounded-xl opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all duration-300"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#00A3FF]/5 to-[#00E5FF]/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   </div>
-                  <div class="absolute -inset-2 border-2 border-[#00A3FF]/30 rotate-glow"></div>
                 </div>
               </div>
-              <div class="mt-6 text-center">
-                <h4 class="text-xl font-semibold text-white">{{ honor.title }}</h4>
-                <p class="mt-2 text-[#A0AEC0]">{{ honor.date }}</p>
-              </div>
             </div>
+          </div>
+
+          <!-- 右箭头 -->
+          <button 
+            class="carousel-button -right-12"
+            @click="nextSlide('honor')"
+            :disabled="honorSlideInfo.currentPage >= honorSlideInfo.totalPages - 1"
+          >
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+
+          <!-- 分页指示器 -->
+          <div class="flex justify-center mt-4 space-x-2">
+            <button
+              v-for="page in honorSlideInfo.totalPages"
+              :key="page"
+              @click="goToPage('honor', page - 1)"
+              class="w-2 h-2 rounded-full transition-all duration-300"
+              :class="page - 1 === honorSlideInfo.currentPage ? 'bg-blue-500 w-4' : 'bg-gray-300'"
+            />
           </div>
         </div>
       </section>
@@ -349,7 +420,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, reactive, watch } from 'vue'
 import * as THREE from 'three'
 import { useThree } from '@/composables/useThree'
 
@@ -520,8 +591,44 @@ const honors = ref([
   },
   {
     id: 2,
-    title: '水利科技进步一等奖',
+    title: '荣誉2',
     image: new URL('@/assets/images/honors/honors2.png', import.meta.url).href,
+    date: '2022年7月'
+  },
+  {
+    id: 3,
+    title: '荣誉3',
+    image: new URL('@/assets/images/honors/honors3.png', import.meta.url).href,
+    date: '2023年6月'
+  },
+  {
+    id: 4,
+    title: '荣誉4',
+    image: new URL('@/assets/images/honors/honors4.png', import.meta.url).href,
+    date: '2023年6月'
+  },
+  {
+    id: 5,
+    title: '荣誉5',
+    image: new URL('@/assets/images/honors/honors5.png', import.meta.url).href,
+    date: '2023年6月'
+  },
+  {
+    id: 6,
+    title: '荣誉6',
+    image: new URL('@/assets/images/honors/honors6.png', import.meta.url).href,
+    date: '2023年6月'
+  },
+  {
+    id: 7,
+    title: '荣誉7',
+    image: new URL('@/assets/images/honors/honors7.png', import.meta.url).href,
+    date: '2023年6月'
+  },
+  {
+    id: 8,
+    title: '荣誉8',
+    image: new URL('@/assets/images/honors/honors8.png', import.meta.url).href,
     date: '2023年6月'
   }
   // 可以继续添加更多荣誉
@@ -687,9 +794,9 @@ const currentImage = ref(null)
 
 const showImageDetail = (item) => {
   currentImage.value = {
-    url: item.avatar || item.image,
-    title: item.name || item.title,
-    description: item.direction || item.description
+    url: item.image,
+    title: item.title,
+    description: item.description
   }
   showDetail.value = true
 }
@@ -716,60 +823,101 @@ const handleDetailImageLoad = (event) => {
   }
 }
 
-// 轮播相关状态
-const currentStudentIndex = ref(0)
-const graduatedStudentIndex = ref(0)
-
-// 修改计算属性，优化数据切片逻辑
-const displayCurrentStudents = computed(() => {
-  const totalStudents = currentStudents.value.length
-  const start = currentStudentIndex.value * 3
-  // 确保不会超出数组范围
-  if (start >= totalStudents) {
-    currentStudentIndex.value = Math.floor((totalStudents - 1) / 3)
-    return currentStudents.value.slice(currentStudentIndex.value * 3, currentStudentIndex.value * 3 + 3)
-  }
-  return currentStudents.value.slice(start, start + 3)
+// 轮播状态管理
+const currentSlideInfo = reactive({
+  currentPage: 0,
+  totalPages: 0,
+  itemsPerPage: 3
 })
 
-// 同样修改毕业学生的计算属性
-const displayGraduatedStudents = computed(() => {
-  const totalGraduates = graduatedStudents.value.length
-  const start = graduatedStudentIndex.value * 3
-  // 确保不会超出数组范围
-  if (start >= totalGraduates) {
-    graduatedStudentIndex.value = Math.floor((totalGraduates - 1) / 3)
-    return graduatedStudents.value.slice(graduatedStudentIndex.value * 3, graduatedStudentIndex.value * 3 + 3)
-  }
-  return graduatedStudents.value.slice(start, start + 3)
+const graduatedSlideInfo = reactive({
+  currentPage: 0,
+  totalPages: 0,
+  itemsPerPage: 3
 })
 
-// 修改切换函数，优化边界判断
-const nextCurrentStudents = () => {
-  const totalPages = Math.ceil(currentStudents.value.length / 3)
-  if (currentStudentIndex.value < totalPages - 1) {
-    currentStudentIndex.value++
+// 将学生数据分组
+const currentStudentGroups = computed(() => {
+  const groups = []
+  const itemsPerGroup = currentSlideInfo.itemsPerPage
+  
+  for (let i = 0; i < currentStudents.value.length; i += itemsPerGroup) {
+    groups.push(currentStudents.value.slice(i, i + itemsPerGroup))
+  }
+  
+  // 更新总页数
+  currentSlideInfo.totalPages = groups.length
+  return groups
+})
+
+const graduatedStudentGroups = computed(() => {
+  const groups = []
+  const itemsPerGroup = graduatedSlideInfo.itemsPerPage
+  
+  for (let i = 0; i < graduatedStudents.value.length; i += itemsPerGroup) {
+    groups.push(graduatedStudents.value.slice(i, i + itemsPerGroup))
+  }
+  
+  // 更新总页数
+  graduatedSlideInfo.totalPages = groups.length
+  return groups
+})
+
+// 添加荣誉墙的轮播状态
+const honorSlideInfo = reactive({
+  currentPage: 0,
+  totalPages: 0,
+  itemsPerPage: 3
+})
+
+// 荣誉墙数据分组
+const honorGroups = computed(() => {
+  const groups = []
+  const itemsPerGroup = honorSlideInfo.itemsPerPage
+  
+  for (let i = 0; i < honors.value.length; i += itemsPerGroup) {
+    groups.push(honors.value.slice(i, i + itemsPerGroup))
+  }
+  
+  // 更新总页数
+  honorSlideInfo.totalPages = groups.length
+  return groups
+})
+
+// 修改切换函数，支持荣誉墙
+const nextSlide = (type) => {
+  const info = type === 'current' ? currentSlideInfo : 
+               type === 'graduated' ? graduatedSlideInfo : 
+               honorSlideInfo
+  if (info.currentPage < info.totalPages - 1) {
+    info.currentPage++
   }
 }
 
-const prevCurrentStudents = () => {
-  if (currentStudentIndex.value > 0) {
-    currentStudentIndex.value--
+const prevSlide = (type) => {
+  const info = type === 'current' ? currentSlideInfo : 
+               type === 'graduated' ? graduatedSlideInfo : 
+               honorSlideInfo
+  if (info.currentPage > 0) {
+    info.currentPage--
   }
 }
 
-const nextGraduatedStudents = () => {
-  const totalPages = Math.ceil(graduatedStudents.value.length / 3)
-  if (graduatedStudentIndex.value < totalPages - 1) {
-    graduatedStudentIndex.value++
+const goToPage = (type, page) => {
+  const info = type === 'current' ? currentSlideInfo : 
+               type === 'graduated' ? graduatedSlideInfo : 
+               honorSlideInfo
+  if (page >= 0 && page < info.totalPages) {
+    info.currentPage = page
   }
 }
 
-const prevGraduatedStudents = () => {
-  if (graduatedStudentIndex.value > 0) {
-    graduatedStudentIndex.value--
-  }
-}
+// 重置页码时也包含荣誉墙
+watch([currentStudents, graduatedStudents, honors], () => {
+  currentSlideInfo.currentPage = 0
+  graduatedSlideInfo.currentPage = 0
+  honorSlideInfo.currentPage = 0
+})
 
 onMounted(() => {
   try {
@@ -991,44 +1139,27 @@ img {
 .honor-avatar-container {
   position: relative;
   margin: 0 auto 1rem;
-  min-width: 200px;
-  min-height: 150px;
-  max-width: 280px;
-  max-height: 200px;
+  width: 100%;
+  height: 200px; /* 固定高度确保一致性 */
   transition: all 0.3s ease;
 }
 
 /* 荣誉墙图片样式 */
-.honor-image {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
+.honor-avatar-container img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  border: 2px solid rgba(0, 163, 255, 0.3);
-  transition: transform 0.3s ease;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 悬停效果 */
-.group:hover .honor-image {
+/* 优化荣誉墙卡片悬浮效果 */
+.group:hover .honor-avatar-container {
+  transform: translateY(-4px);
+}
+
+.group:hover .honor-avatar-container img {
   transform: scale(1.05);
-}
-
-/* 加载动画 */
-.honor-avatar-container::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    110deg,
-    rgba(0, 27, 61, 0.5) 8%,
-    rgba(0, 43, 77, 0.5) 18%,
-    rgba(0, 27, 61, 0.5) 33%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.5s linear infinite;
-  z-index: -1;
+  filter: brightness(1.1) contrast(1.05);
 }
 
 /* 添加弹窗动画 */
@@ -1113,5 +1244,146 @@ img {
 .slide-indicator-dot.active {
   background: #00A3FF;
   transform: scale(1.2);
+}
+
+/* 添加卡片滑动动画效果 */
+.flex {
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+/* 添加卡片悬浮动画 */
+.group {
+  transform: translateY(0);
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.group:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 25px -5px rgba(0, 163, 255, 0.1),
+              0 10px 10px -5px rgba(0, 229, 255, 0.04);
+}
+
+/* 优化图片悬浮效果 */
+.student-avatar-container img,
+.teacher-avatar-container img,
+.honor-avatar-container img {
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+              filter 0.6s ease;
+}
+
+.group:hover .student-avatar-container img,
+.group:hover .teacher-avatar-container img,
+.group:hover .honor-avatar-container img {
+  transform: scale(1.08);
+  filter: brightness(1.1);
+}
+
+/* 添加科技感扫描线动画 */
+.group::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 150%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 163, 255, 0.2),
+    rgba(0, 229, 255, 0.2),
+    transparent
+  );
+  transform: skewX(-25deg);
+  transition: 0.75s;
+  z-index: 1;
+}
+
+.group:hover::before {
+  left: 100%;
+}
+
+/* 添加分页指示器动画 */
+.space-x-2 button {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.space-x-2 button:hover {
+  transform: scale(1.2);
+  background-color: rgba(0, 163, 255, 0.8);
+}
+
+/* 添加箭头按钮动画 */
+.carousel-button {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.carousel-button:not(:disabled):hover {
+  transform: translateY(-50%) scale(1.1);
+  background-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 20px rgba(0, 163, 255, 0.3);
+}
+
+/* 添加卡片内容渐入动画 */
+.group .text-center {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0.9;
+}
+
+.group:hover .text-center {
+  opacity: 1;
+  transform: translateY(-4px);
+}
+
+/* 添加光晕效果 */
+.group::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(90deg, #00A3FF, #00E5FF);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  border-radius: inherit;
+  z-index: -1;
+}
+
+.group:hover::after {
+  opacity: 0.15;
+}
+
+/* 添加图片加载动画 */
+@keyframes imageLoad {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+img {
+  animation: imageLoad 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 优化分组切换动画 */
+.grid-cols-3 {
+  transition: opacity 0.3s ease;
+}
+
+.grid-cols-3:not(:first-child) {
+  animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 </style> 
