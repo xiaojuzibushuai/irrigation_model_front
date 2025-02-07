@@ -475,7 +475,8 @@ const currentStudents = ref([
     avatar: new URL('@/assets/images/students/huxuhua.png', import.meta.url).href,
     degree: '博士研究生',
     research: ''
-  },  {
+  },  
+  {
     id: 4,
     name: '杨怡汀',
     avatar: new URL('@/assets/images/students/yangyiting.png', import.meta.url).href,
@@ -517,7 +518,14 @@ const currentStudents = ref([
     degree: '硕士研究生',
     research: ''
   },
-  // 可以继续添加更多在读学生
+  {
+    id: 10,
+    name: '李悦悦',
+    avatar: new URL('@/assets/images/students/liyueyue.png', import.meta.url).href,
+    degree: '本科生',
+    research: ''
+  },
+
 ])
 
 // 毕业学生数据
@@ -560,7 +568,7 @@ const graduatedStudents = ref([
   {
     id: 6,
     name: '曹静静',
-    avatar: new URL('@/assets/images/graduate/huangpeng.png', import.meta.url).href,
+    avatar: new URL('@/assets/images/graduate/caojingjing.png', import.meta.url).href,
     graduationYear: '',
     company: '黄委设计院'
   },
