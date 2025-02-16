@@ -55,14 +55,15 @@
                   <div class="absolute inset-0 bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] animate-pulse-slow opacity-50"></div>
                   <!-- 图片容器 -->
                   <div class="w-full h-full flex items-center justify-center p-3">
-                    <div class="relative max-w-full max-h-full">
+                    <div class="relative max-w-full max-h-full  ">
                       <img 
                         :src="teacher.avatar"
                         :alt="`${teacher.name}教授`"
                         class="teacher-image cursor-pointer"
                         @load="handleTeacherImageLoad"
-                        @click="showImageDetail(teacher)"
+               
                       >
+
                     </div>
                   </div>
                   <!-- 科技感装饰框 -->
@@ -312,22 +313,40 @@
                     <!-- 图片容器 -->
                     <div class="honor-avatar-container">
                       <div class="relative w-full h-full">
-                        <!-- 渐变背景 -->
                         <div class="absolute inset-0 bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] animate-pulse-slow opacity-50"></div>
-                        <!-- 图片区域 -->
                         <div class="w-full h-full flex items-center justify-center p-3">
-                          <div class="relative max-w-full max-h-full">
+                          <div 
+                            class="relative max-w-full max-h-full group cursor-pointer"
+                            @click.stop="handleImageClick(honor)"
+                          >
                             <img 
                               :src="honor.image"
                               :alt="honor.title"
-                              class="w-full h-48 object-contain cursor-pointer"
-                              @click="showImageDetail(honor)"
+                              class="w-full h-48 object-contain transition-all duration-300"
                               @load="handleHonorImageLoad"
                             >
+                            <!-- 悬浮预览效果 -->
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-10">
+                              <!-- 背景遮罩 -->
+                              <div class="absolute inset-0 bg-gradient-to-r from-[#00A3FF]/30 to-[#00E5FF]/30 backdrop-blur-[2px] rounded-lg"></div>
+                              <!-- 预览内容 -->
+                              <div class="relative flex flex-col items-center transform scale-95 group-hover:scale-100 transition-all duration-300">
+                                <div class="p-3 rounded-full bg-black/40 backdrop-blur-sm mb-2">
+                                  <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                  </svg>
+                                </div>
+                                <span class="text-cyan-400 text-sm font-medium px-3 py-1 rounded-full bg-black/40 backdrop-blur-sm">
+                                  点击查看大图
+                                </span>
+                              </div>
+                            </div>
+                            <!-- 光晕效果 -->
+                            <div class="absolute inset-0 bg-gradient-to-r from-cyan-400/0 via-cyan-400/10 to-blue-500/0 opacity-0 group-hover:opacity-100 transition-all duration-500 blur-lg rounded-lg"></div>
                           </div>
                         </div>
                         <!-- 装饰边框 -->
-                        <div class="absolute -inset-2 border-2 border-[#00A3FF]/30 rotate-glow"></div>
+                        <div class="absolute -inset-2 border-2 border-[#00A3FF]/30 rotate-glow pointer-events-none"></div>
                       </div>
                     </div>
 
@@ -376,40 +395,74 @@
       </section>
     </div>
 
-    <!-- 添加图片详情弹窗 -->
-    <div 
-      v-if="showDetail"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
-      @click.self="closeImageDetail"
-    >
-      <div class="relative max-w-4xl max-h-[90vh] bg-white/10 backdrop-blur-xl rounded-xl overflow-hidden">
-        <!-- 图片容器 -->
-        <div class="relative">
-          <img
-            :src="currentImage.url"
-            :alt="currentImage.title"
-            class="detail-image"
-            @load="handleDetailImageLoad"
-          >
-          <!-- 渐变遮罩 -->
-          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-        </div>
-        
-        <!-- 信息区域 -->
-        <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
-          <h3 class="text-xl font-bold mb-2">{{ currentImage.title }}</h3>
-          <p class="text-sm opacity-80">{{ currentImage.description }}</p>
-        </div>
-
-        <!-- 关闭按钮 -->
-        <button 
-          @click="closeImageDetail"
-          class="absolute top-4 right-4 text-white/80 hover:text-white"
+    <!-- 图片预览模态框 -->
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition ease-out duration-400"
+        enter-from-class="opacity-0 scale-95"
+        enter-to-class="opacity-100 scale-100"
+        leave-active-class="transition ease-in duration-300"
+        leave-from-class="opacity-100 scale-100"
+        leave-to-class="opacity-0 scale-95"
+      >
+        <div 
+          v-if="showPreview"
+          class="fixed inset-0 z-[9999]"
+          @wheel.prevent
+          @touchmove.prevent
+          @scroll.prevent
         >
-          <x-icon class="w-6 h-6" />
-        </button>
-      </div>
-    </div>
+          <!-- 背景遮罩 -->
+          <div 
+            class="absolute inset-0 bg-gradient-to-br from-[#001B3D]/98 via-[#002B5C]/98 to-[#003A7C]/98 backdrop-blur-xl"
+            @click="closePreview"
+          ></div>
+          
+          <!-- 预览内容容器 -->
+          <div class="relative w-full h-full flex items-center justify-center">
+            <!-- 图片容器 -->
+            <div class="relative">
+              <!-- 加载动画 -->
+              <div 
+                v-if="isImageLoading"
+                class="absolute inset-0 flex items-center justify-center"
+              >
+                <div class="w-16 h-16 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+              </div>
+
+              <!-- 图片 -->
+              <img
+                :src="previewImage?.url"
+                :alt="previewImage?.title"
+                class="max-h-[80vh] w-auto object-contain mx-auto transform scale-[1.8] transition-all duration-500"
+                :class="{ 'opacity-0': isImageLoading }"
+                @load="onPreviewImageLoad"
+              >
+            </div>
+
+            <!-- 关闭按钮 - 调整到右上角 -->
+            <button 
+              @click="closePreview"
+              class="absolute top-4 right-4 p-2 rounded-lg bg-gradient-to-r from-[#00A3FF]/20 to-[#00E5FF]/20 hover:from-[#00A3FF]/30 hover:to-[#00E5FF]/30 transition-all duration-200"
+            >
+              <svg 
+                class="w-6 h-6 text-[#00E5FF]" 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path 
+                  d="M18 6L6 18M6 6l12 12" 
+                  stroke="currentColor" 
+                  stroke-width="2.5" 
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
 
     <!-- 版权信息 -->
     <div class="relative w-full py-4 text-center text-white/70 text-sm backdrop-blur-sm bg-black/10 mt-20">
@@ -803,40 +856,74 @@ const handleResize = () => {
   renderer.setSize(window.innerWidth, window.innerHeight)
 }
 
-// 图片详情相关
-const showDetail = ref(false)
-const currentImage = ref(null)
+// 图片预览相关的状态
+const showPreview = ref(false)
+const previewImage = ref(null)
+const isImageLoading = ref(false)
 
-const showImageDetail = (item) => {
-  currentImage.value = {
-    url: item.image,
-    title: item.title,
-    description: item.description
+// 修改图片预览相关的方法
+const showImagePreview = (item) => {
+  // console.log('showImagePreview called with:', item)
+
+  try {
+    if (!item || !item.image) {
+      throw new Error('Invalid item or missing image')
+    }
+
+    isImageLoading.value = true
+    previewImage.value = {
+      url: item.image,
+      title: item.title || '',
+      date: item.date || '',
+      description: item.description || ''
+    }
+    showPreview.value = true
+
+    console.log('Preview state updated:', {
+      isLoading: isImageLoading.value,
+      previewImage: previewImage.value,
+      showPreview: showPreview.value
+    })
+  } catch (error) {
+    console.error('Error in showImagePreview:', error)
+    isImageLoading.value = false
   }
-  showDetail.value = true
 }
 
-const closeImageDetail = () => {
-  showDetail.value = false
-  currentImage.value = null
+const closePreview = () => {
+  showPreview.value = false
+  setTimeout(() => {
+    previewImage.value = null
+    isImageLoading.value = false
+  }, 300)
 }
 
-const handleDetailImageLoad = (event) => {
-  const img = event.target
-  const container = img.parentElement
-  
-  // 确保详情图片完整显示
-  const containerRatio = container.offsetWidth / container.offsetHeight
-  const imageRatio = img.naturalWidth / img.naturalHeight
-  
-  if (imageRatio > containerRatio) {
-    img.style.width = '100%'
-    img.style.height = 'auto'
-  } else {
-    img.style.width = 'auto'
-    img.style.height = '100%'
+const onPreviewImageLoad = () => {
+  isImageLoading.value = false
+}
+
+// 修改图片点击处理方法
+const handleImageClick = (honor) => {
+  // console.log('Click event triggered') // 添加事件触发日志
+  // console.log('Honor object:', honor) // 打印完整的 honor 对象
+
+  if (!honor || !honor.image) {
+    console.warn('Invalid honor object:', honor)
+    return
+  }
+
+  try {
+    showImagePreview({
+      image: honor.image,
+      title: honor.title,
+      date: honor.date,
+      description: honor.description
+    })
+  } catch (error) {
+    console.error('Error in handleImageClick:', error)
   }
 }
+
 
 // 轮播状态管理
 const currentSlideInfo = reactive({
@@ -946,8 +1033,8 @@ onMounted(() => {
   }
   
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && showDetail.value) {
-      closeImageDetail()
+    if (e.key === 'Escape' && showPreview.value) {
+      closePreview()
     }
   })
 })
@@ -964,10 +1051,19 @@ onBeforeUnmount(() => {
   }
   
   window.removeEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && showDetail.value) {
-      closeImageDetail()
+    if (e.key === 'Escape' && showPreview.value) {
+      closePreview()
     }
   })
+})
+
+// 添加禁止滚动的处理
+watch(showPreview, (newVal) => {
+  if (newVal) {
+    document.body.style.overflow = 'hidden'
+  } else {
+    document.body.style.overflow = ''
+  }
 })
 </script>
 
@@ -1027,7 +1123,8 @@ img {
 }
 
 .group:hover img {
-  transform: scale(1.05);
+  transform: scale(1.02);
+  filter: brightness(0.9);
 }
 
 /* 添加闪光扫描动画 */
@@ -1400,5 +1497,180 @@ img {
     opacity: 1;
     transform: translateX(0);
   }
+}
+
+/* 添加新的样式，不影响原有样式 */
+.honor-avatar-container:hover .cursor-pointer {
+  filter: brightness(1.1);
+}
+
+/* 优化预览动画 */
+.group-hover\:scale-100 {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 确保模态框在最上层 */
+.z-\[100\] {
+  z-index: 100;
+}
+
+/* 添加模态框动画 */
+.transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
+}
+
+/* 优化图片加载动画 */
+img {
+  opacity: 0;
+  animation: fadeIn 0.3s ease forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 添加光晕动画 */
+@keyframes glow {
+  0%, 100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.group:hover .blur-lg {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* 确保预览层在正确的位置 */
+.absolute {
+  position: absolute;
+}
+
+.inset-0 {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+/* 优化背景模糊效果 */
+.backdrop-blur-\[2px\] {
+  backdrop-filter: blur(2px);
+}
+
+/* 确保过渡动画流畅 */
+.transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
+}
+
+/* 优化悬浮效果样式 */
+.group:hover img {
+  transform: scale(1.02);
+  filter: brightness(0.9);
+}
+
+/* 确保预览效果限制在图片区域内 */
+.honor-avatar-container .group {
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+/* 优化文字可读性 */
+.text-cyan-400 {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* 添加新的样式 */
+.pointer-events-none {
+  pointer-events: none;
+}
+
+/* 确保图片容器可以正确接收点击事件 */
+.cursor-pointer {
+  cursor: pointer;
+  position: relative;
+  z-index: 2; /* 提高 z-index 确保可点击 */
+}
+
+/* 确保其他元素不会阻挡点击事件 */
+.honor-avatar-container {
+  position: relative;
+  z-index: 1;
+}
+
+/* 移除可能影响点击的样式 */
+.pointer-events-none {
+  pointer-events: none;
+}
+
+/* 确保悬浮效果不会影响点击 */
+.group:hover {
+  z-index: 3;
+}
+
+/* 添加新的预览模态框样式 */
+.backdrop-blur-xl {
+  backdrop-filter: blur(24px);
+}
+
+.backdrop-blur-2xl {
+  backdrop-filter: blur(32px);
+}
+
+/* 优化加载动画 */
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+}
+
+/* 添加科技感装饰边框动画 */
+.rotate-glow {
+  animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 禁止背景滚动 */
+.overflow-hidden {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+/* 其他样式保持不变... */
+
+/* 关闭按钮相关样式 */
+.backdrop-blur-sm {
+  backdrop-filter: blur(8px);
+}
+
+/* 优化按钮悬浮效果 */
+.group:hover .text-cyan-400 {
+  filter: brightness(1.2);
+}
+
+/* 确保按钮在最上层 */
+.absolute.top-4.right-4 {
+  z-index: 60;
+  margin: 1rem;
+}
+
+/* 确保按钮在图片上方 */
+.absolute.top-4.right-4 {
+  position: fixed;
 }
 </style> 
