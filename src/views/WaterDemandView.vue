@@ -301,7 +301,7 @@ import {
 } from '@heroicons/vue/solid'
 import ChartContainer from '@/components/ChartContainer.vue'
 import BreadcrumbNav from '@/components/BreadcrumbNav.vue'
-import { getWaterDemand } from '@/api/auth'
+import { getWaterDemand, checkGuestPermission, GUEST_MESSAGES } from '@/api/auth'
 import { ElMessage } from 'element-plus'
 
 // 面包屑配置
@@ -573,6 +573,15 @@ const resetParams = () => {
 }
 
 const startForecast = async () => {
+  if (!checkGuestPermission()) {
+    ElMessage({
+      type: 'warning',
+      message: GUEST_MESSAGES.waterDemand,
+      duration: 3000
+    })
+    return
+  }
+  
   try {
     // 验证参数
     validateParams(modelParams.value)

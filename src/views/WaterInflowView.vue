@@ -296,7 +296,7 @@ import {
 } from '@heroicons/vue/solid'
 import ChartContainer from '@/components/ChartContainer.vue'
 import BreadcrumbNav from '@/components/BreadcrumbNav.vue'
-import { getWaterInflow } from '@/api/auth'
+import { getWaterInflow, checkGuestPermission, GUEST_MESSAGES } from '@/api/auth'
 import { ElMessage } from 'element-plus'
 
 // 面包屑配置
@@ -576,8 +576,10 @@ const resetParams = () => {
   ElMessage.success('参数已重置')
 }
 
-// 修改预报方法
+// 修改来水预报处理函数
 const forecast = async () => {
+
+  
   isLoading.value = true
   try {
     const requestData = {
@@ -683,6 +685,17 @@ const averageTrend = computed(() => {
 
 // 修改开始预报方法
 const startForecast = async () => {
+
+
+  if (!checkGuestPermission()) {
+    ElMessage({
+      type: 'warning',
+      message: GUEST_MESSAGES.waterInflow,
+      duration: 3000
+    })
+    return
+  }
+
   try {
     // 只验证文件输入
     if (hygrapInputType.value === 'file' && !hygrapFile.value) {

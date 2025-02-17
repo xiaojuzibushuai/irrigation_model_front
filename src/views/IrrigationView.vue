@@ -498,7 +498,7 @@
 
 <script setup>
 import { ref, reactive, watch, onMounted } from 'vue'
-import { getIrrigationForecast } from '@/api/auth'
+import { getIrrigationForecast, checkGuestPermission } from '@/api/auth'
 import Chart from 'chart.js/auto'
 import * as XLSX from 'xlsx'
 import ErrorAlert from '@/components/ErrorAlert.vue'
@@ -1068,6 +1068,15 @@ const calculateAverage = (values) => {
 
 // 修改开始预测方法
 const startForecast = async () => {
+  if (!checkGuestPermission()) {
+    ElMessage({
+      type: 'warning',
+      message: '游客账号不支持预测功能，请登录后使用',
+      duration: 3000
+    })
+    return
+  }
+  
   try {
     isLoading.value = true
     const response = await getIrrigationForecast(modelParams.value)

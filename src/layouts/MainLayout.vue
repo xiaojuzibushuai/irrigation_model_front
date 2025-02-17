@@ -73,6 +73,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import {
   HomeIcon,
   ChartBarIcon,
@@ -138,7 +139,8 @@ const isCurrentRoute = (path) => {
 const userInfo = computed(() => {
   try {
     const user = localStorage.getItem('user')
-    return user ? JSON.parse(user) : null
+    const userRole = localStorage.getItem('userRole')
+    return user ? JSON.parse(user) : (userRole === 'guest' ? { username: '游客' } : null)
   } catch (err) {
     console.error('Parse user info error:', err)
     return null
@@ -151,31 +153,48 @@ const userName = computed(() => {
 
 const userAvatar = computed(() => {
   // 使用可爱动物头像
-  const seed = userInfo.value?.username || 'guest' 
-  return `https://api.dicebear.com/7.x/bottts/svg?seed=${seed}`  // 改用 bottts 风格的头像
+  const seed = userInfo.value?.username || 'guest'
+  return `https://api.dicebear.com/7.x/bottts/svg?seed=${seed}`
 })
 
 const { withLoading } = useLoading()
 
+const handleLogout = async () => {
+  try {
+    const userRole = localStorage.getItem('userRole')
+    
+    if (userRole === 'guest') {
+      // 游客登出，直接清除本地存储
+      localStorage.removeItem('access_token')
+      localStorage.removeItem('userRole')
+      localStorage.removeItem('isLoggedIn')
+      localStorage.removeItem('user')
+      
+      ElMessage.success('游客已退出')
+      router.push('/login')
+    } else {
+      // 普通用户登出，调用登出接口
+      const response = await logout()
+      if (response.code === 200) {
+        // 清除本地存储
+        localStorage.removeItem('access_token')
+        localStorage.removeItem('userRole')
+        localStorage.removeItem('isLoggedIn')
+        localStorage.removeItem('user')
+        
+        ElMessage.success('退出成功')
+        router.push('/login')
+      }
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '退出失败')
+  }
+}
+
 const handleLoginOrLogout = async () => {
   if (userName.value) {
-    try {
-      // 调用登出接口
-      await withLoading(logout())
-      
-      // 清除本地存储
-      localStorage.removeItem('access_token')
-      localStorage.removeItem('user')
-      
-      // 重定向到登录页
-      router.push('/login')
-    } catch (err) {
-      console.error('Logout error:', err)
-      // 即使接口调用失败，也清除本地存储并重定向
-      localStorage.removeItem('access_token')
-      localStorage.removeItem('user')
-      router.push('/login')
-    }
+    // 使用新的 handleLogout 函数处理登出
+    await handleLogout()
   } else {
     // 跳转到登录页，带上当前路由作为重定向地址
     router.push({

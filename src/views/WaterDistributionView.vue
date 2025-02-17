@@ -266,7 +266,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { getWaterDistribution } from '@/api/auth'
+import { getWaterDistribution, checkGuestPermission, GUEST_MESSAGES } from '@/api/auth'
 import * as XLSX from 'xlsx'
 import { 
   BeakerIcon,
@@ -458,6 +458,107 @@ const gateFlowOptions = {
   }
 }
 
+// 添加默认的游客展示数据
+const guestDemoResponse = {
+  mainTarget: "cm3tag",
+  mainTargetName: "多目标综合",
+  lossQuantity: 0,
+  openNum: 0,
+  openPeriod: 0,
+  dqGateOpenList: [
+    {
+      gateCode: "27eb0590e5fb6743814346450ec0b465",
+      gateName: "北干渠分水闸",
+      execOpenTime: "2025-01-21 08:00:00",
+      execCloseTime: "2025-01-21 08:13:43",
+      execHour: 0,
+      execFlow: "2.65",
+      exexGateOpen: "0.3"
+    },
+    {
+      gateCode: "0f8fac939cf478cf6beb0704decdf2f4",
+      gateName: "总干渠节制闸",
+      execOpenTime: "2025-01-21 08:00:00",
+      execCloseTime: "2025-01-21 08:05:59",
+      execHour: 0,
+      execFlow: "8.49",
+      exexGateOpen: "0.7"
+    },
+    {
+      gateCode: "3a4b5c6d7e8f9g0h1i2j3k4l5m6n7o8",
+      gateName: "东干渠分水闸",
+      execOpenTime: "2025-01-21 08:15:00",
+      execCloseTime: "2025-01-21 08:30:00",
+      execHour: 0,
+      execFlow: "3.75",
+      exexGateOpen: "0.4"
+    },
+    {
+      gateCode: "9p8o7n6m5l4k3j2i1h0g9f8e7d6c5b4",
+      gateName: "南干渠节制闸",
+      execOpenTime: "2025-01-21 08:20:00",
+      execCloseTime: "2025-01-21 08:40:00",
+      execHour: 0,
+      execFlow: "5.82",
+      exexGateOpen: "0.5"
+    },
+    {
+      gateCode: "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6",
+      gateName: "西干渠分水闸",
+      execOpenTime: "2025-01-21 08:30:00",
+      execCloseTime: "2025-01-21 08:45:00",
+      execHour: 0,
+      execFlow: "4.23",
+      exexGateOpen: "0.45"
+    },
+    {
+      gateCode: "q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6",
+      gateName: "支渠一号闸",
+      execOpenTime: "2025-01-21 08:40:00",
+      execCloseTime: "2025-01-21 09:00:00",
+      execHour: 0,
+      execFlow: "1.98",
+      exexGateOpen: "0.25"
+    },
+    {
+      gateCode: "z9x8c7v6b5n4m3a2s1d2f3g4h5j6k7l8",
+      gateName: "支渠二号闸",
+      execOpenTime: "2025-01-21 08:45:00",
+      execCloseTime: "2025-01-21 09:10:00",
+      execHour: 0,
+      execFlow: "2.15",
+      exexGateOpen: "0.28"
+    },
+    {
+      gateCode: "m1n2b3v4c5x6z7l8k9j0h8g7f6d5s4a3",
+      gateName: "支渠三号闸",
+      execOpenTime: "2025-01-21 09:00:00",
+      execCloseTime: "2025-01-21 09:20:00",
+      execHour: 0,
+      execFlow: "1.85",
+      exexGateOpen: "0.22"
+    },
+    {
+      gateCode: "p0o9i8u7y6t5r4e3w2q1a2s3d4f5g6h7",
+      gateName: "末级渠首闸",
+      execOpenTime: "2025-01-21 09:10:00",
+      execCloseTime: "2025-01-21 09:30:00",
+      execHour: 0,
+      execFlow: "1.45",
+      exexGateOpen: "0.18"
+    },
+    {
+      gateCode: "j8k9l0m1n2b3v4c5x6z7a8s9d0f1g2h3",
+      gateName: "末级尾闸",
+      execOpenTime: "2025-01-21 09:20:00",
+      execCloseTime: "2025-01-21 09:40:00",
+      execHour: 0,
+      execFlow: "1.12",
+      exexGateOpen: "0.15"
+    }
+  ]
+}
+
 // 方法定义
 const handleZoneChange = () => {
   if (selectedZone.value === 'custom') {
@@ -499,6 +600,33 @@ const saveParams = () => {
 }
 
 const startDistribution = async () => {
+  if (!checkGuestPermission()) {
+    ElMessage({
+      type: 'warning',
+      message: GUEST_MESSAGES.distribution,
+      duration: 3000
+    })
+    
+    try {
+      if (!validateParams()) return
+      
+      isLoading.value = true
+      
+      // 游客模式下模拟请求延迟
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      
+      // 使用演示数据
+      distributionResult.value = guestDemoResponse
+      ElMessage.success('计算完成')
+    } catch (error) {
+      ElMessage.error(error.message || '计算失败')
+    } finally {
+      isLoading.value = false
+    }
+    return
+  }
+  
+  // 正常用户的计算逻辑
   try {
     if (!validateParams()) return
     
@@ -506,12 +634,7 @@ const startDistribution = async () => {
     const response = await getWaterDistribution(modelParams.value)
     
     if (response.code === 200) {
-      // 处理返回数据
-      const data = response.data
-      
-      // 更新显示数据
-      distributionResult.value = data
-      
+      distributionResult.value = response.data
       ElMessage.success('计算完成')
     }
   } catch (error) {

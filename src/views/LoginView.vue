@@ -177,7 +177,7 @@
 import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { login } from '@/api/auth'
+import { login, logout } from '@/api/auth'
 import { 
   EyeIcon, 
   EyeOffIcon,
@@ -600,9 +600,19 @@ const handleResize = () => {
 const handleGuestLogin = () => {
   try {
     // 设置游客状态
+    const guestUser = {
+      id: 'guest',
+      username: 'Guest',
+      role: 'guest',
+      avatar: '', // 可以设置默认头像
+      permissions: ['view'] // 只有查看权限
+    }
+    
+    // 存储游客信息，与正常登录保持一致的数据结构
+    localStorage.setItem('access_token', 'guest_token')
     localStorage.setItem('userRole', 'guest')
     localStorage.setItem('isLoggedIn', 'true')
-    localStorage.setItem('username', 'Guest')
+    localStorage.setItem('user', JSON.stringify(guestUser))
     
     // 显示欢迎消息
     ElMessage({
@@ -611,13 +621,45 @@ const handleGuestLogin = () => {
       duration: 2000
     })
 
-    // 跳转到与正常登录相同的数据面板页面
+    // 跳转到首页（与正常登录相同的路由）
     const redirect = route.query.redirect || '/'
     router.push(redirect)
+    
   } catch (error) {
     ElMessage.error('游客访问出错，请重试')
+    console.error('游客登录错误:', error)
   }
 }
+
+// 检查是否已登出
+onMounted(() => {
+  try {
+    // 检查是否是从登出操作过来的
+    const isLoggedIn = localStorage.getItem('isLoggedIn')
+    const userRole = localStorage.getItem('userRole')
+    
+    // 如果已经清除了登录状态，就不需要再调用登出接口
+    if (!isLoggedIn && !userRole) {
+      return
+    }
+
+    // 如果还有登录状态，且不是游客，则调用登出接口
+    if (userRole && userRole !== 'guest') {
+      logout().catch(() => {
+        // 忽略登出接口的错误
+        console.log('Logout API call failed, but local storage is cleared')
+      })
+    }
+
+    // 清除所有存储
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('userRole')
+    localStorage.removeItem('isLoggedIn')
+    localStorage.removeItem('user')
+  } catch (error) {
+    console.error('Logout error:', error)
+  }
+})
 
 onMounted(() => {
   try {

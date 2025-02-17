@@ -468,7 +468,7 @@ import {
   ChartBarIcon
 } from '@heroicons/vue/outline'
 import BreadcrumbNav from '@/components/BreadcrumbNav.vue'
-import { getIrrigationDecision } from '@/api/auth'
+import { getIrrigationDecision, checkGuestPermission, GUEST_MESSAGES } from '@/api/auth'
 import * as XLSX from 'xlsx'
 
 // 状态定义
@@ -491,6 +491,14 @@ const breadcrumbs = [
   { name: '首页', path: '/' },
   { name: '灌溉决策', path: '/irrigation-decision' }
 ]
+
+// 添加默认的游客展示数据
+const guestDemoResponse = {
+  city_weather_code: "101010100", 
+  date: new Date().toISOString().split('T')[0],
+  decision: "建议不灌溉",
+  irrigation_water: "0mm/d"
+}
 
 // 默认参数结构
 const defaultModelParams = {
@@ -577,21 +585,46 @@ const validateParams = () => {
 
 // 开始分析
 const startAnalysis = async () => {
+  if (!checkGuestPermission()) {
+    ElMessage({
+      type: 'warning',
+      message: GUEST_MESSAGES.decision,
+      duration: 3000
+    })
+    
+    try {
+      if (!validateParams()) return
+      
+      isLoading.value = true
+      isThinking.value = true // 显示思考动画
+      
+      // 游客模式下模拟请求延迟
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      
+      // 使用演示数据
+      decisionResult.value = guestDemoResponse
+      ElMessage.success('分析完成')
+    } catch (error) {
+      ElMessage.error(error.message || '分析失败')
+    } finally {
+      isLoading.value = false
+      isThinking.value = false
+    }
+    return
+  }
+  
+  // 正常用户的分析逻辑
   try {
     if (!validateParams()) return
     
     isLoading.value = true
-    isThinking.value = true // 显示思考动画
+    isThinking.value = true
     
     const response = await getIrrigationDecision(modelParams.value)
     
     if (response.code === 200) {
-      // 延迟一下让动画效果更明显
       await new Promise(resolve => setTimeout(resolve, 1500))
-      
-      // 处理返回数据
       decisionResult.value = response.data
-      
       ElMessage.success('分析完成')
     } else {
       throw new Error(response.msg || '分析失败')
@@ -600,7 +633,7 @@ const startAnalysis = async () => {
     ElMessage.error(error.message || '分析失败')
   } finally {
     isLoading.value = false
-    isThinking.value = false // 隐藏思考动画
+    isThinking.value = false
   }
 }
 

@@ -121,4 +121,23 @@ export const getWaterDistribution = (params) => {
   })
 }
 
+// 添加权限检查函数
+export const checkGuestPermission = () => {
+  const userRole = localStorage.getItem('userRole')
+  if (userRole === 'guest') {
+    return false
+  }
+  return true
+}
+
+// 添加统一的权限检查消息
+
+export const GUEST_MESSAGES = {
+  waterDemand: '游客账号不支持需水量预报功能，请登录后使用',
+  waterInflow: '游客账号不支持来水预报功能，请登录后使用',
+  irrigation: '游客账号不支持灌溉预报功能，请登录后使用',
+  decision: '游客账号智能决策功能仅作展示，请登录后使用',
+  distribution: '游客账号水量调配功能仅作展示，请登录后使用'
+}
+
 export default request 

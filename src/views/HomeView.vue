@@ -1,5 +1,7 @@
 <script setup>
 // ... 其他导入保持不变
+import { checkGuestPermission } from '@/api/auth'
+import { ElMessage } from 'element-plus'
 
 // 模拟数据
 const mockData = {
@@ -61,6 +63,29 @@ onMounted(() => {
     isLoading.value = false
   }, 1000)
 })
+
+// 修改需要权限的操作函数
+const handleOperation = async () => {
+  if (!checkGuestPermission()) {
+    ElMessage({
+      type: 'warning',
+      message: '游客账号权限受限，请登录后使用完整功能',
+      duration: 3000
+    })
+    return
+  }
+  
+  // 原有的操作逻辑...
+}
 </script>
 
-<!-- 模板部分保持不变 --> 
+<!-- 模板部分保持不变 -->
+<template>
+  <!-- 可以选择性地禁用或隐藏某些按钮 -->
+  <button 
+    @click="handleOperation"
+    :class="{ 'opacity-50 cursor-not-allowed': !checkGuestPermission() }"
+  >
+    开始分析
+  </button>
+</template> 
