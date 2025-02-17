@@ -104,7 +104,7 @@
           </div>
 
           <!-- 邮箱输入框 -->
-          <div>
+          <!-- <div>
             <label for="email" class="block text-sm font-medium text-white/90">邮箱</label>
             <div class="mt-1 relative">
               <input
@@ -122,28 +122,65 @@
               </div>
             </div>
             <p v-if="errors.email" class="mt-2 text-sm text-red-400">{{ errors.email }}</p>
-          </div>
+          </div> -->
 
           <!-- 手机号输入框 -->
           <div>
             <label for="phone" class="block text-sm font-medium text-white/90">手机号</label>
+            <div class="mt-1 relative flex items-center space-x-2">
+              <div class="flex-1 relative">
+                <input
+                  id="phone"
+                  v-model="registerForm.phone"
+                  type="tel"
+                  required
+                  pattern="^1[3-9]\d{9}$"
+                  class="appearance-none block w-full px-3 py-2 border border-white/30 rounded-lg 
+                         bg-white/10 text-white placeholder-white/50
+                         focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+                  :class="{ 'border-red-500': errors.phone }"
+                  placeholder="请输入手机号"
+                />
+                <div v-if="errors.phone" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                  <exclamation-circle-icon class="h-5 w-5 text-red-500" />
+                </div>
+              </div>
+              <!-- 获取验证码按钮 -->
+              <button
+                type="button"
+                @click="handleSendCode"
+                :disabled="!isPhoneValid || countdown > 0 || isLoading"
+                class="px-4 py-2 rounded-lg bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] text-white text-sm font-medium 
+                       hover:from-[#00B3FF] hover:to-[#00F5FF] transition-all duration-300 whitespace-nowrap
+                       disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0 min-w-[120px]"
+              >
+                {{ countdown > 0 ? `${countdown}s后重试` : '获取验证码' }}
+              </button>
+            </div>
+            <p v-if="errors.phone" class="mt-2 text-sm text-red-400">{{ errors.phone }}</p>
+          </div>
+
+          <!-- 添加验证码输入框 -->
+          <div>
+            <label for="verifyCode" class="block text-sm font-medium text-white/90">验证码</label>
             <div class="mt-1 relative">
               <input
-                id="phone"
-                v-model="registerForm.phone"
-                type="tel"
+                id="verifyCode"
+                v-model="registerForm.verifyCode"
+                type="text"
                 required
-                pattern="^1[3-9]\d{9}$"
+                maxlength="6"
                 class="appearance-none block w-full px-3 py-2 border border-white/30 rounded-lg 
                        bg-white/10 text-white placeholder-white/50
                        focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
-                :class="{ 'border-red-500': errors.phone }"
+                :class="{ 'border-red-500': errors.verifyCode }"
+                placeholder="请输入验证码"
               />
-              <div v-if="errors.phone" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+              <div v-if="errors.verifyCode" class="absolute inset-y-0 right-0 pr-3 flex items-center">
                 <exclamation-circle-icon class="h-5 w-5 text-red-500" />
               </div>
             </div>
-            <p v-if="errors.phone" class="mt-2 text-sm text-red-400">{{ errors.phone }}</p>
+            <p v-if="errors.verifyCode" class="mt-2 text-sm text-red-400">{{ errors.verifyCode }}</p>
           </div>
 
           <!-- 注册按钮 -->
@@ -180,10 +217,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { register } from '@/api/auth'
+import { register, sendVerifyCode } from '@/api/auth'
 import { 
   EyeIcon, 
   EyeOffIcon,
@@ -199,23 +236,31 @@ const showPassword = ref(false)
 const registerForm = reactive({
   username: '',
   password: '',
-  email: '',
-  phone: ''
+  // email: '',
+  phone: '',
+  verifyCode: ''
 })
 
 const errors = reactive({
   username: '',
   password: '',
-  email: '',
-  phone: ''
+  // email: '',
+  phone: '',
+  verifyCode: ''
+})
+
+const isPhoneValid = computed(() => {
+  const phoneRegex = /^1[3-9]\d{9}$/
+  return phoneRegex.test(registerForm.phone)
 })
 
 const validateForm = () => {
   let isValid = true
   errors.username = ''
   errors.password = ''
-  errors.email = ''
+  // errors.email = ''
   errors.phone = ''
+  errors.verifyCode = ''
 
   if (!registerForm.username.trim()) {
     errors.username = '请输入用户名'
@@ -230,19 +275,27 @@ const validateForm = () => {
     isValid = false
   }
 
-  if (!registerForm.email) {
-    errors.email = '请输入邮箱'
-    isValid = false
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(registerForm.email)) {
-    errors.email = '请输入有效的邮箱地址'
-    isValid = false
-  }
+  // if (!registerForm.email) {
+  //   errors.email = '请输入邮箱'
+  //   isValid = false
+  // } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(registerForm.email)) {
+  //   errors.email = '请输入有效的邮箱地址'
+  //   isValid = false
+  // }
 
   if (!registerForm.phone) {
     errors.phone = '请输入手机号'
     isValid = false
   } else if (!/^1[3-9]\d{9}$/.test(registerForm.phone)) {
     errors.phone = '请输入有效的手机号'
+    isValid = false
+  }
+
+  if (!registerForm.verifyCode) {
+    errors.verifyCode = '请输入验证码'
+    isValid = false
+  } else if (registerForm.verifyCode.length !== 6) {
+    errors.verifyCode = '验证码长度不正确'
     isValid = false
   }
 
@@ -280,6 +333,35 @@ let dataPaths = [], energyFields = []
 let hologramGrid, particles = []
 let time = 0
 const is3DEnabled = ref(true)
+
+// 添加验证码相关状态
+const countdown = ref(0)
+
+// 发送验证码处理
+const handleSendCode = async () => {
+  if (!isPhoneValid.value || countdown.value > 0) return
+  
+  try {
+    const response = await sendVerifyCode(registerForm.phone)
+    if (response.code === 200) {
+      ElMessage.success('验证码已发送')
+      startCountdown()
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '发送验证码失败')
+  }
+}
+
+// 倒计时处理
+const startCountdown = () => {
+  countdown.value = 60
+  const timer = setInterval(() => {
+    countdown.value--
+    if (countdown.value <= 0) {
+      clearInterval(timer)
+    }
+  }, 1000)
+}
 
 // 初始化3D场景
 const initThree = () => {

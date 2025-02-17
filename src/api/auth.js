@@ -67,6 +67,15 @@ export const register = (data) => {
   })
 }
 
+//发送验证码 TODO
+export const sendVerifyCode = (data) => {
+  return request({
+    url: '/users/sendVerifyCode',
+    method: 'post',
+    data
+  })
+}
+
 // 需水量预测接口
 export const getWaterDemand = (params) => {
   return request({

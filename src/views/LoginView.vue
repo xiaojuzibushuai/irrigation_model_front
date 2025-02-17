@@ -126,18 +126,39 @@
             </div>
           </div>
 
-          <!-- 登录按钮 -->
-          <div>
-            <button
+          <!-- 在登录按钮下方添加游客入口 -->
+          <div class="flex flex-col space-y-4">
+            <!-- 原有的登录按钮 -->
+            <button 
               type="submit"
+              class="w-full py-3 px-4 bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] text-white font-semibold rounded-lg hover:from-[#00B3FF] hover:to-[#00F5FF] transition-all duration-300 flex items-center justify-center"
+              :class="{ 'opacity-70 cursor-not-allowed': isLoading }"
               :disabled="isLoading"
-              class="w-full flex justify-center py-2 px-4 border border-transparent rounded-lg 
-                     text-sm font-medium text-white bg-gradient-to-r from-cyan-500 to-blue-500 
-                     hover:from-cyan-600 hover:to-blue-600 transform hover:scale-[1.02] transition-all
-                     focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
             >
-              <spinner-icon v-if="isLoading" class="animate-spin -ml-1 mr-2 h-5 w-5" />
-              {{ isLoading ? '登录中...' : '登录' }}
+              <span v-if="!isLoading">登 录</span>
+              <div v-else class="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
+            </button>
+
+            <!-- 添加游客入口 -->
+            <div class="relative">
+              <div class="absolute inset-0 flex items-center">
+                <div class="w-full border-t border-gray-300/10"></div>
+              </div>
+              <div class="relative flex justify-center text-sm">
+                <span class="px-2 text-gray-400 bg-[#001B3D]">或</span>
+              </div>
+            </div>
+
+            <!-- 游客按钮 -->
+            <button 
+              type="button"
+              @click="handleGuestLogin"
+              class="w-full py-3 px-4 bg-gradient-to-r from-[#001B3D]/50 to-[#003A7C]/50 text-cyan-400 font-medium rounded-lg hover:from-[#001B3D]/60 hover:to-[#003A7C]/60 transition-all duration-300 flex items-center justify-center group border border-cyan-400/20"
+            >
+              <svg class="w-5 h-5 mr-2 text-cyan-400/70 group-hover:text-cyan-400 transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+              </svg>
+              游客访问
             </button>
           </div>
         </form>
@@ -177,6 +198,8 @@ const loginForm = reactive({
 })
 
 const handleLogin = async () => {
+  if (isLoading.value) return
+  
   try {
     isLoading.value = true
     const response = await login(loginForm)
@@ -185,6 +208,10 @@ const handleLogin = async () => {
       ElMessage.success('登录成功')
       localStorage.setItem('access_token', response.access_token)
       localStorage.setItem('user', JSON.stringify(response.user))
+      
+      // 设置正式用户角色
+      localStorage.setItem('userRole', 'user')
+      localStorage.setItem('isLoggedIn', 'true')
       
       const redirect = route.query.redirect || '/'
       router.push(redirect)
@@ -567,6 +594,29 @@ const handleResize = () => {
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
   renderer.setSize(window.innerWidth, window.innerHeight)
+}
+
+// 修改游客登录处理函数
+const handleGuestLogin = () => {
+  try {
+    // 设置游客状态
+    localStorage.setItem('userRole', 'guest')
+    localStorage.setItem('isLoggedIn', 'true')
+    localStorage.setItem('username', 'Guest')
+    
+    // 显示欢迎消息
+    ElMessage({
+      message: '欢迎以游客身份访问系统',
+      type: 'success',
+      duration: 2000
+    })
+
+    // 跳转到与正常登录相同的数据面板页面
+    const redirect = route.query.redirect || '/'
+    router.push(redirect)
+  } catch (error) {
+    ElMessage.error('游客访问出错，请重试')
+  }
 }
 
 onMounted(() => {
