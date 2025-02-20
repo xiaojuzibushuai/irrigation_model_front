@@ -104,7 +104,11 @@ const routes = [
       requiresAuth: false
     }
   },
-
+  {
+    path: '/teacher/:id',
+    name: 'TeacherDetail',
+    component: () => import('../views/TeacherDetail.vue')
+  },
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',

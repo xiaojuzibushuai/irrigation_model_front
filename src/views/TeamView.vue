@@ -54,15 +54,35 @@
                 <div class="relative w-full h-full">
                   <div class="absolute inset-0 bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] animate-pulse-slow opacity-50"></div>
                   <!-- 图片容器 -->
-                  <div class="w-full h-full flex items-center justify-center p-3">
-                    <div class="relative max-w-full max-h-full  ">
-                      <img
-                        :src="teacher.avatar"
-                        :alt="`${teacher.name}教授`"
-                        class="teacher-image cursor-pointer"
-                        @load="handleTeacherImageLoad"
+                  <div class="w-full h-full flex items-center justify-center p-3 ">
+                    <div 
+                      class="relative max-w-full max-h-full "
+                    >
 
-                      >
+                      <div class="relative max-w-full max-h-full  cursor-pointer" >
+                        <img
+                          :src="teacher.avatar"
+                          :alt="`${teacher.name}教授`"
+                          class="teacher-image"
+                          @load="handleTeacherImageLoad"
+                        >
+                        
+                        <!-- 悬浮预览效果 -->
+                        <!-- <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-10"> -->
+                          <!-- 预览内容 -->
+                              <!-- <div class="relative flex flex-col items-center transform scale-95 group-hover:scale-100 transition-all duration-300">
+                                <div class="p-3 rounded-full bg-black/40 backdrop-blur-sm mb-2">
+                                  <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                  </svg>
+                                </div>
+                                <span class="text-cyan-400 text-sm font-medium px-3 py-1 rounded-full bg-black/40 backdrop-blur-sm">
+                                  查看详情
+                                </span>
+                              </div>
+                            </div> -->
+                      </div>
+
 
                     </div>
                   </div>
@@ -145,6 +165,7 @@
                                 :src="student.avatar"
                                 :alt="student.name"
                                 class="w-full h-full object-contain"
+                                @load="handleStudentImageLoad"
                               >
                             </div>
                           </div>
@@ -231,6 +252,7 @@
                                 :src="student.avatar"
                                 :alt="student.name"
                                 class="w-full h-full object-contain"
+                                @load="handleStudentImageLoad"
                               >
                             </div>
                           </div>
@@ -499,14 +521,16 @@ const teachers = ref([
     name: '罗玉峰',
     title: '教授/博导',
     avatar: new URL('@/assets/images/teachers/luo.jpg', import.meta.url).href,
-    description: '武汉大学水利水电学院教授，博士生导师。主要研究方向：智慧水利、数字孪生、节水灌溉理论与技术、现代灌区建设。'
+    description: '武汉大学水利水电学院教授，博士生导师。主要研究方向：智慧水利、数字孪生、节水灌溉理论与技术、现代灌区建设。',
+    website: 'https://swrh.whu.edu.cn/info/1623/10142.htm'
   },
   {
     id: 2,
     name: '崔远来',
     title: '教授/博导',
     avatar: new URL('@/assets/images/teachers/cui.png', import.meta.url).href,
-    description: '武汉大学水利水电学院教授，博士生导师。主要研究方向：节水灌溉及其环境效应、水资源系统最优规划与管理、灌排系统现代化。'
+    description: '武汉大学水利水电学院教授，博士生导师。主要研究方向：节水灌溉及其环境效应、水资源系统最优规划与管理、灌排系统现代化。',
+    website: 'https://swrh.whu.edu.cn/info/1081/3033.htm'
   }
 ])
 
@@ -517,35 +541,35 @@ const currentStudents = ref([
     name: '华克骥',
     avatar: new URL('@/assets/images/students/huakeji.png', import.meta.url).href,
     degree: '博士研究生',
-    research: '智能灌溉决策系统研究'
+    research: '智能灌溉决策模型研究'
   },
   {
     id: 2,
     name: '林恩',
-    avatar: new URL('@/assets/images/students/linen.png', import.meta.url).href,
+    avatar: new URL('@/assets/images/students/linen.jpg', import.meta.url).href,
     degree: '博士研究生',
-    research: ''
+    research: '智慧灌溉排水模型研究'
   },
   {
     id: 3,
     name: '胡旭铧',
     avatar: new URL('@/assets/images/students/huxuhua.png', import.meta.url).href,
     degree: '博士研究生',
-    research: ''
+    research: '智慧水利'
   },
   {
     id: 4,
     name: '杨怡汀',
-    avatar: new URL('@/assets/images/students/yangyiting.png', import.meta.url).href,
+    avatar: new URL('@/assets/images/students/yangyiting.jpg', import.meta.url).href,
     degree: '硕士研究生',
-    research: ''
+    research: '智慧灌溉模型研究'
   },
   {
     id: 5,
     name: '邓轩盈',
-    avatar: new URL('@/assets/images/students/dengxuanying.png', import.meta.url).href,
+    avatar: new URL('@/assets/images/students/dengxuanying.jpg', import.meta.url).href,
     degree: '硕士研究生',
-    research: ''
+    research: '智慧灌溉模型研究'
   },
   {
     id: 6,
@@ -557,23 +581,23 @@ const currentStudents = ref([
   {
     id: 7,
     name: '魏含津',
-    avatar: new URL('@/assets/images/students/weihanjin.png', import.meta.url).href,
+    avatar: new URL('@/assets/images/students/weihanjin.jpg', import.meta.url).href,
     degree: '硕士研究生',
-    research: ''
+    research: '智慧灌溉系统应用'
   },
   {
     id: 8,
     name: '张恒',
-    avatar: new URL('@/assets/images/students/zhangheng.png', import.meta.url).href,
+    avatar: new URL('@/assets/images/students/zhangheng.jpg', import.meta.url).href,
     degree: '硕士研究生',
-    research: ''
+    research: '智慧灌溉模型研究'
   },
   {
     id: 9,
     name: '颜秉钧',
     avatar: new URL('@/assets/images/students/yanbingjun.png', import.meta.url).href,
     degree: '硕士研究生',
-    research: ''
+    research: '智慧灌溉系统应用'
   },
   {
     id: 10,
@@ -619,36 +643,36 @@ const graduatedStudents = ref([
     id: 4,
     name: '常晓敏',
     avatar: new URL('@/assets/images/graduate/changxiaomin.png', import.meta.url).href,
-    graduationYear: '',
+    graduationYear: '研究生毕业',
     company: '中国水科院'
   },
   {
     id: 5,
     name: '李丹',
     avatar: new URL('@/assets/images/graduate/lidan.png', import.meta.url).href,
-    graduationYear: '',
+    graduationYear: '研究生毕业',
     company: '山东大学'
   },
   {
     id: 6,
     name: '曹静静',
     avatar: new URL('@/assets/images/graduate/caojingjing.png', import.meta.url).href,
-    graduationYear: '',
+    graduationYear: '研究生毕业',
     company: '黄委设计院'
   },
   {
     id: 7,
     name: '罗万琦',
     avatar: new URL('@/assets/images/graduate/luowanqi.png', import.meta.url).href,
-    graduationYear: '',
+    graduationYear: '研究生毕业',
     company: '四川国开行'
   },
   {
     id: 8,
     name: '吴志炎(左) 陈一飞(右)',
     avatar: new URL('@/assets/images/graduate/wuzhiyan.png', import.meta.url).href,
-    graduationYear: '',
-    company: '黄委设计院'
+    graduationYear: '研究生毕业',
+    company: '黄委设计院 '
   }
   // 可以继续添加更多毕业学生
 ])
@@ -720,7 +744,7 @@ const handleImageLoad = (event, type = 'teacher') => {
     // 根据不同类型设置合适的尺寸
     const sizes = {
       teacher: { maxWidth: 160, maxHeight: 200 },
-      student: { maxWidth: 140, maxHeight: 180 },
+      student: { maxWidth: 180, maxHeight: 200 },
       honor: { maxWidth: 280, maxHeight: 200 }
     }
 
@@ -907,21 +931,21 @@ const onPreviewImageLoad = () => {
 }
 
 // 修改图片点击处理方法
-const handleImageClick = (honor) => {
-  // console.log('Click event triggered') // 添加事件触发日志
+const handleImageClick = (item) => {
+  console.log('Click event triggered') // 添加事件触发日志
   // console.log('Honor object:', honor) // 打印完整的 honor 对象
 
-  if (!honor || !honor.image) {
-    console.warn('Invalid honor object:', honor)
+  if (!item || !item.image) {
+    console.warn('Invalid item object:', item)
     return
   }
 
   try {
     showImagePreview({
-      image: honor.image,
-      title: honor.title,
-      date: honor.date,
-      description: honor.description
+      image: item.image,
+      title: item.title,
+      date: item.date,
+      description: item.description
     })
   } catch (error) {
     console.error('Error in handleImageClick:', error)
@@ -942,15 +966,28 @@ const graduatedSlideInfo = reactive({
   itemsPerPage: 3
 })
 
-// 将学生数据分组
+// 添加一个打乱数组的函数
+const shuffleArray = (array) => {
+  const newArray = [...array]; // 创建一个新数组，避免修改原数组
+  for (let i = newArray.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+  }
+  return newArray;
+}
+
+// 修改研究团队数据的计算属性
 const currentStudentGroups = computed(() => {
   const groups = []
   const itemsPerGroup = currentSlideInfo.itemsPerPage
-
-  for (let i = 0; i < currentStudents.value.length; i += itemsPerGroup) {
-    groups.push(currentStudents.value.slice(i, i + itemsPerGroup))
+  
+  // 对 currentStudents.value 进行打乱
+  const shuffledStudents = shuffleArray(currentStudents.value)
+  
+  for (let i = 0; i < shuffledStudents.length; i += itemsPerGroup) {
+    groups.push(shuffledStudents.slice(i, i + itemsPerGroup))
   }
-
+  
   // 更新总页数
   currentSlideInfo.totalPages = groups.length
   return groups
@@ -959,11 +996,14 @@ const currentStudentGroups = computed(() => {
 const graduatedStudentGroups = computed(() => {
   const groups = []
   const itemsPerGroup = graduatedSlideInfo.itemsPerPage
-
-  for (let i = 0; i < graduatedStudents.value.length; i += itemsPerGroup) {
-    groups.push(graduatedStudents.value.slice(i, i + itemsPerGroup))
+  
+  // 对 graduatedStudents.value 进行打乱
+  const shuffledGraduates = shuffleArray(graduatedStudents.value)
+  
+  for (let i = 0; i < shuffledGraduates.length; i += itemsPerGroup) {
+    groups.push(shuffledGraduates.slice(i, i + itemsPerGroup))
   }
-
+  
   // 更新总页数
   graduatedSlideInfo.totalPages = groups.length
   return groups
@@ -1024,6 +1064,13 @@ watch([currentStudents, graduatedStudents, honors], () => {
   graduatedSlideInfo.currentPage = 0
   honorSlideInfo.currentPage = 0
 })
+
+// 添加简单的跳转方法
+const handleTeacherDetail = (url) => {
+  if (url) {
+    window.open(url, '_blank')
+  }
+}
 
 onMounted(() => {
   try {
