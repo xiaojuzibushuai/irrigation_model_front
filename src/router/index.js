@@ -11,7 +11,7 @@ import WaterDistributionView from '@/views/WaterDistributionView.vue'
 import TeamView from '@/views/TeamView.vue'
 
 // 配置 NProgress
-NProgress.configure({ 
+NProgress.configure({
   showSpinner: false,
   easing: 'ease',
   speed: 500
@@ -27,7 +27,7 @@ const routes = [
         path: '',
         name: 'Home',
         component: DashboardView,
-        meta: { 
+        meta: {
           title: '首页',
           requiresAuth: true
         }
@@ -83,7 +83,7 @@ const routes = [
     path: '/login',
     name: 'Login',
     component: () => import('../views/LoginView.vue'),
-    meta: { 
+    meta: {
       title: '登录 - 智慧灌溉管理系统'
     }
   },
@@ -91,12 +91,12 @@ const routes = [
     path: '/register',
     name: 'Register',
     component: () => import('../views/RegisterView.vue'),
-    meta: { 
+    meta: {
       title: '注册 - 智慧灌溉管理系统'
     }
   },
     {
-    path: '/team',  
+    path: '/team',
     name: 'Team',
     component: TeamView,
     meta: {
@@ -105,15 +105,10 @@ const routes = [
     }
   },
   {
-    path: '/teacher/:id',
-    name: 'TeacherDetail',
-    component: () => import('../views/TeacherDetail.vue')
-  },
-  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: () => import('../views/NotFoundView.vue'),
-    meta: { 
+    meta: {
       title: '404 - 页面未找到'
     }
   }
@@ -160,4 +155,4 @@ router.afterEach(() => {
   NProgress.done()
 })
 
-export default router 
+export default router
