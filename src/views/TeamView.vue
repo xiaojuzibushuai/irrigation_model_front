@@ -434,7 +434,11 @@
               <img
                 :src="previewImage?.url"
                 :alt="previewImage?.title"
-                class="max-h-[80vh] w-auto object-contain mx-auto transform scale-[1.8] transition-all duration-500"
+                class="max-h-[80vh] w-auto object-contain mx-auto transform transition-all duration-500"
+                :style="{
+                  maxWidth: '90vw',  // 最大宽度为视窗宽度的90%
+                  transform: 'scale(1)'  // 移除固定的放大比例
+                }"
                 :class="{ 'opacity-0': isImageLoading }"
                 @load="onPreviewImageLoad"
               >
