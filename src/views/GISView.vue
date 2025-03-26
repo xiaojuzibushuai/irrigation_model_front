@@ -1,59 +1,2747 @@
 <template>
-  <div class="h-full flex flex-col">
-    <!-- 顶部工具栏 -->
-    <div class="bg-white border-b border-gray-200 px-4 py-3">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-4">
-          <h2 class="text-lg font-medium text-gray-900">地理信息系统</h2>
-          <div class="flex items-center space-x-2">
-            <button
-              v-for="view in viewOptions"
-              :key="view.id"
-              @click="currentView = view.id"
+  <!-- 添加 overflow-hidden 到根容器 -->
+  <div class="w-full h-screen overflow-hidden">
+    <!-- 地图容器 -->
+    <div class="relative w-full h-full transition-all duration-500"
+         :class="{ 'pr-[400px]': showPanel }">
+      <!-- 3D 场景容器 -->
+      <canvas ref="threeCanvas" class="w-full h-full"></canvas>
+      
+      <!-- 地图标题 -->
+      <div class="absolute top-5 left-1/2 transform -translate-x-1/2 z-40
+                  px-8 py-4 rounded-xl bg-black/20 backdrop-blur-md border border-white/10">
+        <h1 class="text-2xl font-bold">
+          <span class="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+             铜山源灌区水资源智能调度需水预测
+          </span>
+        </h1>
+      </div>
+      
+      <!-- 恢复作物配置按钮原来的样式 -->
+      <button v-if="!showPanel"
+              class="absolute right-6 top-24 p-4 rounded-xl bg-gradient-to-r from-cyan-500/80 to-blue-500/80 
+                     backdrop-blur-md hover:from-cyan-400 hover:to-blue-400 
+                     transition-all duration-300 shadow-lg hover:shadow-cyan-500/25
+                     flex items-center gap-2 z-40"
+              @click="showPanel = true">
+        <el-icon class="text-white text-xl">
+          <Setting />
+        </el-icon>
+        <span class="text-white text-sm font-medium">作物配置</span>
+      </button>
+    </div>
+
+    <!-- 作物筛选面板 -->
+    <Transition
+      enter-active-class="transition-all duration-500 ease-out"
+      leave-active-class="transition-all duration-500 ease-in"
+      enter-from-class="translate-x-full"
+      leave-to-class="translate-x-full"
+    >
+      <div v-show="showPanel" 
+           class="absolute right-6 top-24 bottom-6 w-[360px] transform z-50 
+                  bg-black/20 backdrop-blur-md rounded-xl border border-white/10">
+        <!-- 面板内容 -->
+        <div class="relative h-full flex flex-col">
+          <!-- 可滚动的内容区域 -->
+          <div class="flex-1 overflow-y-auto scrollbar-thin p-6 relative">
+            <!-- 作物选择区域 -->
+            <div class="mb-8">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm text-white/60">选择作物类型</h3>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-white/40">
+                    已选 {{ selectedCrops.length }}/10
+                  </span>
+                  <button class="p-1.5 hover:bg-white/10 rounded-full transition-colors text-white/60"
+                          @click="showPanel = false">
+                    <el-icon><Close /></el-icon>
+                  </button>
+                </div>
+              </div>
+              
+              <!-- 作物选择网格 -->
+              <div class="grid grid-cols-3 gap-2">
+                <button v-for="crop in availableCrops" 
+                        :key="crop.value"
+                        :disabled="selectedCrops.length >= 10 && !selectedCrops.includes(crop.value)"
+                        class="relative group p-3 rounded-lg border transition-all duration-300
+                               hover:scale-105 hover:shadow-lg"
               :class="[
-                'px-3 py-1.5 text-sm font-medium rounded-md',
-                currentView === view.id
-                  ? 'bg-blue-100 text-blue-700'
-                  : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-              ]"
-            >
-              {{ view.name }}
+                          selectedCrops.includes(crop.value)
+                            ? 'border-cyan-500/50 bg-gradient-to-br from-cyan-500/30 to-blue-500/30 shadow-cyan-500/25' 
+                            : 'border-white/10 hover:bg-white/10',
+                          selectedCrops.length >= 10 && !selectedCrops.includes(crop.value)
+                            ? 'opacity-50 cursor-not-allowed'
+                            : ''
+                        ]"
+                        @click="toggleCrop(crop)">
+                  <!-- 作物图标和名称布局优化 -->
+                  <div class="flex flex-col items-center">
+                    <div class="text-2xl mb-1 transform transition-transform group-hover:scale-110">
+                      {{ crop.icon }}
+                    </div>
+                    <div class="text-xs font-medium text-white">{{ crop.label }}</div>
+                  </div>
+                  
+                  <!-- 选中状态指示器 -->
+                  <div class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-cyan-500 transform scale-0 transition-transform duration-300"
+                       :class="{ 'scale-100': selectedCrops.includes(crop.value) }"></div>
             </button>
           </div>
         </div>
-        <div class="flex items-center space-x-2">
-          <button
-            class="inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-          >
-            <refresh-icon class="h-4 w-4 mr-1.5" />
-            刷新数据
+            
+            <!-- 已选作物面积设置 -->
+            <div class="space-y-4">
+              <TransitionGroup
+                enter-active-class="transition-all duration-300 ease-out"
+                enter-from-class="opacity-0 -translate-y-4"
+                leave-active-class="transition-all duration-300 ease-in"
+                leave-to-class="opacity-0 translate-y-4"
+              >
+                <div v-for="crop in selectedCropDetails" 
+                     :key="crop.value"
+                     class="p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xl">{{ crop.icon }}</span>
+                      <span class="text-sm text-white/90">{{ crop.label }}</span>
+                    </div>
+                    <button class="p-1 hover:bg-white/10 rounded-full transition-colors"
+                            @click="removeCrop(crop)">
+                      <el-icon class="text-white/60"><Close /></el-icon>
           </button>
-          <button
-            class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-          >
-            <download-icon class="h-4 w-4 mr-1.5" />
-            导出数据
+          </div>
+                  
+                  <!-- 面积输入 -->
+                  <div class="flex items-center gap-4">
+                    <div class="flex-1">
+                      <el-slider
+                        v-model="cropAreas[crop.value]"
+                        :min="0"
+                        :max="2000"
+                        :step="10"
+                        :show-tooltip="false"
+                        @input="updateWaterDemand"
+                      />
+        </div>
+                    <div class="w-32 flex-shrink-0">
+                      <el-input-number
+                        v-model="cropAreas[crop.value]"
+                        :min="0"
+                        :max="2000"
+                        :step="10"
+                        size="small"
+                        class="w-full"
+                        @change="updateWaterDemand"
+                      >
+                        <template #suffix>亩</template>
+                      </el-input-number>
+                    </div>
+                  </div>
+                </div>
+              </TransitionGroup>
+            </div>
+
+          </div>
+
+          <!-- 固定的底部按钮 -->
+          <div class="flex-none px-6 py-4">
+            <button class="w-full py-3 px-6 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 
+                         hover:from-cyan-400 hover:to-blue-400 transition-colors font-medium
+                         shadow-lg hover:shadow-cyan-500/25"
+                    @click="applyChanges">
+              应用更改
           </button>
         </div>
       </div>
     </div>
+    </Transition>
+    
+    <!-- 数据面板 -->
+    <div v-if="selectedTownship" 
+         class="absolute left-80 top-28 w-[360px]
+                bg-black/40 backdrop-blur-lg rounded-xl border border-cyan-500/30 
+                shadow-lg shadow-black/20 z-40">
+      <div class="p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-white text-lg font-bold">{{ selectedTownship.name }}</h3>
+          <button class="p-2 hover:bg-white/10 rounded-full transition-colors text-white/60"
+                  @click="selectedTownship = null">
+            <el-icon><Close /></el-icon>
+          </button>
+    </div>
+        
+        <!-- 需水量数据 -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="text-center p-3 bg-white/5 rounded-lg">
+            <div class="text-cyan-400 text-sm mb-1">当前需水量</div>
+            <div class="text-white text-lg">
+              <animated-number :value="selectedTownship.waterDemand" /> m³
+  </div>
+          </div>
+          <div class="text-center p-3 bg-white/5 rounded-lg">
+            <div class="text-cyan-400 text-sm mb-1">预测趋势</div>
+            <div :class="getTrendClass(selectedTownship.trend)">
+              {{ selectedTownship.trend > 0 ? '+' : '' }}{{ selectedTownship.trend }}%
+            </div>
+          </div>
+        </div>
+        
+        <!-- 修改未来趋势图表 -->
+        <div class="mt-4">
+          <div class="text-sm text-cyan-400 mb-2 flex items-center justify-between">
+            <span>未来7天需水预测</span>
+            <span class="text-xs text-white/60">单位: 万m³/天</span>
+          </div>
+          <div ref="chartContainer" class="w-full h-48 bg-black/20 rounded-lg p-2"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 悬浮提示 -->
+    <div v-if="hoveredTownship && !selectedTownship"
+         :style="{ left: hoverPos.x + 'px', top: hoverPos.y + 'px' }"
+         class="absolute z-50 bg-black/80 text-white p-3 rounded pointer-events-none">
+      <div class="font-bold mb-1">{{ hoveredTownship.name }}</div>
+      <div class="text-sm">需水量: {{ hoveredTownship.waterDemand }}m³</div>
+      <div v-if="hoveredTownship.isWarning" 
+           class="text-red-400 text-sm mt-1">
+        ⚠️ 低于安全阈值
+      </div>
+    </div>
+    
+    <!-- 加载状态 -->
+    <div v-if="isLoading"
+         class="absolute inset-0 flex items-center justify-center bg-black/50">
+      <el-icon class="text-4xl text-cyan-500 animate-spin">
+        <svg viewBox="0 0 1024 1024" class="loading">
+          <path fill="currentColor" d="M512 64a32 32 0 0 1 32 32v192a32 32 0 0 1-64 0V96a32 32 0 0 1 32-32zm0 640a32 32 0 0 1 32 32v192a32 32 0 1 1-64 0V736a32 32 0 0 1 32-32zm448-192a32 32 0 0 1-32 32H736a32 32 0 1 1 0-64h192a32 32 0 0 1 32 32zm-640 0a32 32 0 0 1-32 32H96a32 32 0 0 1 0-64h192a32 32 0 0 1 32 32zM195.2 195.2a32 32 0 0 1 45.248 0L376.32 331.008a32 32 0 0 1-45.248 45.248L195.2 240.448a32 32 0 0 1 0-45.248zm452.544 452.544a32 32 0 0 1 45.248 0L828.8 783.552a32 32 0 0 1-45.248 45.248L647.744 692.992a32 32 0 0 1 0-45.248zM828.8 195.264a32 32 0 0 1 0 45.184L692.992 376.32a32 32 0 0 1-45.248-45.248l135.808-135.808a32 32 0 0 1 45.248 0zm-452.544 452.48a32 32 0 0 1 0 45.248L240.448 828.8a32 32 0 0 1-45.248-45.248l135.808-135.808a32 32 0 0 1 45.248 0z"/>
+        </svg>
+      </el-icon>
+    </div>
 
-    <!-- 地图容器 -->
-    <div class="flex-1 relative">
-      <a-map-container />
+    <!-- 添加乡镇标签组件 -->
+    <div v-for="label in townshipLabels" 
+         :key="label.name"
+         :style="label.style"
+         :class="[
+           'township-label',
+           { 'is-selected': selectedTownship?.name === label.name }
+         ]"
+         @click="selectTownship(label.township)"
+         @mouseenter="handleLabelHover(label, true)"
+         @mouseleave="handleLabelHover(label, false)">
+      <div class="label-content">
+        <span class="label-text">{{ label.name }}</span>
+        <span class="label-value">{{ label.waterDemand.toLocaleString() }}m³</span>
+      </div>
+      <div class="label-arrow"></div>
     </div>
   </div>
+
+  <!-- 区域总需水量展示面板 -->
+  <div class="region-stats-panel">
+    <!-- 总需水量卡片 -->
+    <div class="stat-card total-card">
+      <div class="stat-header">
+        <div class="region-name">灌区（未来一周需水）</div>
+        <div class="stat-icon bg-gradient-to-br from-blue-500/20 to-cyan-500/20">
+          <span class="text-2xl">💧</span>
+        </div>
+      </div>
+      <div class="stat-value">
+        <span class="number">{{ totalWeeklyDemandData }}</span>
+        <span class="unit">万m³/周</span>
+      </div>
+      <div class="stat-footer">
+        <span class="label">日均需水量</span>
+        <span class="compare text-cyan-400">{{ (totalWeeklyDemandData / 7).toFixed(2) }}万m³</span>
+      </div>
+    </div>
+
+    <!-- 区域卡片 -->
+    <div v-for="region in regionStatsData" :key="region.name"  class="stat-card">
+      <div class="stat-header" >
+        <div class="region-name">{{ region.name }}（未来一周需水）</div>
+        <div class="stat-icon" :class="region.iconBg">
+          <span class="text-2xl">💧</span>
+        </div>
+      </div>
+      <div class="stat-value">
+        <span class="number">{{ region.weeklyDemand }}</span>
+        <span class="unit">万m³/周</span>
+      </div>
+      <div class="stat-footer">
+        <span class="label">占总需水量</span>
+        <span class="compare text-cyan-400">{{ region.percentage }}%</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 添加搜索框组件 -->
+  <div class="township-search-panel">
+    <div class="search-box">
+      <el-input
+        v-model="searchQuery"
+        placeholder="搜索乡镇名称"
+        clearable
+        @clear="handleSearchClear"
+        @input="handleSearchInput"
+      >
+        <template #prefix>
+          <el-icon><Search /></el-icon>
+        </template>
+      </el-input>
+      <!-- 修改下拉列表样式 -->
+      <div v-show="showSearchResults && filteredTownships.length > 0" class="search-results">
+        <div
+          v-for="township in filteredTownships"
+          :key="township.name"
+          class="search-result-item"
+          :class="{ active: selectedTownship?.name === township.name }"
+          @click="handleTownshipSelect(township)"
+        >
+          <span>{{ township.name }}</span>
+          <span class="township-region">{{ township.parentRegion }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { RefreshIcon, DownloadIcon } from '@heroicons/vue/outline'
-import AMapContainer from '@/components/AMapContainer.vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
+import * as THREE from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
+import * as echarts from 'echarts'
+import AnimatedNumber from '../components/AnimatedNumber.vue'
+import { 
+  Close, 
+  Setting, 
+  Loading, 
+  ArrowDown, 
+  List, 
+  Search, 
+  ArrowRight
+} from '@element-plus/icons-vue'
+import gsap from 'gsap'
+import { ElButton, ElIcon } from 'element-plus'
+import { MOCK_WATER_DEMAND_DATA } from '@/mock/waterDemandData'
 
-const currentView = ref('satellite')
-const viewOptions = [
-  { id: 'satellite', name: '卫星影像' },
-  { id: 'terrain', name: '地形图' },
-  { id: 'road', name: '路网图' }
+// 响应式状态
+const threeCanvas = ref(null)
+const chartContainer = ref(null)
+const isLoading = ref(true)
+const hoveredTownship = ref(null)
+const selectedTownship = ref(null)
+const hoverPos = ref({ x: 0, y: 0 })
+const showPanel = ref(false)
+const isDragging = ref(false)
+const selectedCrops = ref([])
+const cropAreas = ref({})
+const showTownshipList = ref(false)
+const searchQuery = ref('')
+const showSearchResults = ref(false)
+const trendChartRef = ref(null)
+const trendChart = ref(null)
+
+// 添加 townshipObjects 的响应式引用
+const townshipObjects = ref([])
+
+// 计算属性
+const cropAreaPercentage = computed(() => (cropAreas.value[selectedCrops.value[0]] / 1000) * 283)
+
+// Three.js 变量
+let scene, camera, renderer, controls
+let chart = null
+
+// 配置常量
+const SCALE_FACTOR = 1000
+const CENTER_LNG = 119.0
+const CENTER_LAT = 29.0
+
+// 区域样式配置
+const REGION_STYLES = {
+  '柯城区': {
+    baseColor: 0x3366CC,
+    glowColor: 0x4377FD,
+    baseHeight: 2,
+    opacity: 0.8,
+    center: [118.874138,28.936937]
+  },
+  '衢江区': {
+    baseColor: 0x00A89C,
+    glowColor: 0x00FFE1,
+    baseHeight: 2,
+    opacity: 0.8,
+    center: [118.959139,28.980356]
+  },
+  '龙游县': {
+    baseColor: 0x0047AB,
+    glowColor: 0x00A3FF,
+    baseHeight: 2,
+    opacity: 0.8,
+    center: [119.171716,29.029038]
+  }
+}
+
+// 添加乡镇配置
+const TOWNSHIP_STYLES = {
+  // 柯城区下的乡镇
+  '九华乡': { 
+    baseHeight: 4,
+    baseColor: 0x3366CC,
+    parentRegion: '柯城区',
+    center: [118.871, 28.973]
+  },
+  '万田乡': {
+    baseHeight: 4,
+    baseColor: 0x3366CC,
+    parentRegion: '柯城区',
+    center: [118.854, 28.989]
+  },
+  // 衢江区
+  '周家乡': {
+    baseHeight: 3.5,
+    baseColor: 0x00A89C,
+    parentRegion: '衢江区',
+    center: [118.907577, 29.083146]
+  },
+  '云溪乡': {
+    baseHeight: 3.5,
+    baseColor: 0x00A89C,
+    parentRegion: '衢江区',
+    center: [118.94568, 29.028591]
+  },
+  '浮石街道': {
+    baseHeight: 3.5,
+    baseColor: 0x00A89C,
+    parentRegion: '衢江区',
+    center: [118.895463, 28.985453]
+  },
+  '杜泽镇': {
+    baseHeight: 3.5,
+    baseColor: 0x00A89C,
+    parentRegion: '衢江区',
+    center: [118.948941,29.120305]
+  },
+  '峡川镇': {
+    baseHeight: 3.5,
+    baseColor: 0x00A89C,
+    parentRegion: '衢江区',
+    center: [118.997273, 29.141751]
+  },
+  '莲花镇': {
+    baseHeight: 3.5,
+    baseColor: 0x00A89C,
+    parentRegion: '衢江区',
+    center: [119.013627, 29.07188]
+  },
+  '高家镇': {
+    baseHeight: 3.5,
+    baseColor: 0x00A89C,
+    parentRegion: '衢江区',
+    center: [119.033171,28.999569]
+  },
+  // 龙游县
+  '横山镇': {
+    baseHeight: 3,
+    baseColor: 0x0047AB,
+    parentRegion: '龙游县',
+    center: [119.211015,29.174175]
+  },
+  '塔石镇': {
+    baseHeight: 3,
+    baseColor: 0x0047AB,
+    parentRegion: '龙游县',
+    center: [119.159633, 29.130734]
+  },
+  '石佛乡': {
+    baseHeight: 3,
+    baseColor: 0x0047AB,
+    parentRegion: '龙游县',
+    center: [119.112908, 29.164765]
+  },
+  '模环乡': {
+    baseHeight: 3,
+    baseColor: 0x0047AB,
+    parentRegion: '龙游县',
+    center: [119.204337, 29.140866]
+  },
+  '小南海镇': {
+    baseHeight: 3,
+    baseColor: 0x0047AB,
+    parentRegion: '龙游县',
+    center: [119.169176, 29.054469]
+  }
+}
+
+// 作物类型配置
+const availableCrops = [
+  { 
+    label: '水稻',
+    value: 'rice',
+    icon: '🌾',
+    baseWaterDemand: 0.8,
+    color: '#3b82f6',
+    description: '主要粮食作物'
+  },
+  { 
+    label: '玉米',
+    value: 'corn',
+    icon: '🌽',
+    baseWaterDemand: 0.5,
+    color: '#10b981',
+    description: '耐旱作物'
+  },
+  { 
+    label: '蔬菜',
+    value: 'vegetables',
+    icon: '🥦',
+    baseWaterDemand: 0.6,
+    color: '#22c55e',
+    description: '多样蔬菜'
+  },
+  { 
+    label: '小麦',
+    value: 'wheat',
+    icon: '🌾',
+    baseWaterDemand: 0.7,
+    color: '#eab308',
+    description: '冬季作物'
+  },
+  { 
+    label: '大豆',
+    value: 'soybean',
+    icon: '🫘',
+    baseWaterDemand: 0.4,
+    color: '#84cc16',
+    description: '豆类作物'
+  },
+  { 
+    label: '甘蔗',
+    value: 'sugarcane',
+    icon: '🍬',
+    baseWaterDemand: 0.9,
+    color: '#f472b6',
+    description: '经济作物'
+  },
+  { 
+    label: '棉花',
+    value: 'cotton',
+    icon: '☁️',
+    baseWaterDemand: 0.5,
+    color: '#e5e7eb',
+    description: '纤维作物'
+  },
+  { 
+    label: '果树',
+    value: 'fruit',
+    icon: '🍏',
+    baseWaterDemand: 0.7,
+    color: '#4ade80',
+    description: '果木类'
+  },
+  { 
+    label: '油菜',
+    value: 'rapeseed',
+    icon: '🌼',
+    baseWaterDemand: 0.5,
+    color: '#facc15',
+    description: '油料作物'
+  },
+  { 
+    label: '花卉',
+    value: 'flowers',
+    icon: '🌺',
+    baseWaterDemand: 0.6,
+    color: '#fb7185',
+    description: '观赏作物'
+  }
 ]
+
+// 计算已选作物详情
+const selectedCropDetails = computed(() => 
+  selectedCrops.value.map(value => 
+    availableCrops.find(crop => crop.value === value)
+  )
+)
+
+
+// 增强版坐标转换（考虑地球曲率补偿）
+const convertCoord = ([lng, lat]) => {
+  const dx = (lng - CENTER_LNG) * 111319.488 * Math.cos(CENTER_LAT * Math.PI/180)
+  const dy = (lat - CENTER_LAT) * 111319.488
+  return {
+    x: dx / SCALE_FACTOR,
+    y: dy / SCALE_FACTOR
+  }
+}
+
+// 修改图表初始化函数
+const initChart = () => {
+  if (!chartContainer.value) return null
+  
+  const chartInstance = echarts.init(chartContainer.value)
+  
+  // 基础配置
+  const option = {
+    backgroundColor: 'transparent',
+    grid: {
+      top: 30,
+      right: 20,
+      bottom: 30,
+      left: 50,
+      containLabel: true
+    },
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: 'rgba(0, 0, 0, 0.8)',
+      borderColor: 'rgba(255, 255, 255, 0.1)',
+      textStyle: { color: 'white' },
+      formatter: (params) => {
+        const data = params[0]
+        return `${data.name}<br/>预计需水量: ${data.value.toLocaleString()}m³/天`
+      }
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: [],
+      axisLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.2)' } },
+      axisLabel: {
+        color: 'rgba(255, 255, 255, 0.6)',
+        fontSize: 10,
+        margin: 12
+      }
+    },
+    yAxis: {
+      type: 'value',
+      name: '需水量',
+      nameTextStyle: {
+        color: 'rgba(255, 255, 255, 0.6)',
+        fontSize: 10,
+        padding: [0, 0, 0, -30]
+      },
+      axisLine: {
+        show: true,
+        lineStyle: { color: 'rgba(255, 255, 255, 0.2)' }
+      },
+      axisLabel: {
+        color: 'rgba(255, 255, 255, 0.6)',
+        fontSize: 10,
+        formatter: (value) => value.toLocaleString()
+      },
+      splitLine: {
+        lineStyle: { color: 'rgba(255, 255, 255, 0.1)' }
+      }
+    },
+    series: [{
+      type: 'line',
+      name: '需水量',
+      data: [],
+      smooth: true,
+      symbol: 'circle',
+      symbolSize: 8,
+      lineStyle: {
+        width: 3,
+        color: '#06b6d4'
+      },
+      itemStyle: {
+        color: '#06b6d4',
+        borderWidth: 2,
+        borderColor: '#fff'
+      },
+      areaStyle: {
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: 'rgba(6, 182, 212, 0.3)' },
+          { offset: 1, color: 'rgba(6, 182, 212, 0.05)' }
+        ])
+      }
+    }]
+  }
+  
+  chartInstance.setOption(option)
+  
+  // 监听窗口大小变化
+  window.addEventListener('resize', () => {
+    chartInstance.resize()
+  })
+  
+  return chartInstance
+}
+
+// 修改预测数据生成函数
+const generatePredictData = (baseValue) => {
+  if (!baseValue || isNaN(baseValue)) return null
+  
+  // 生成未来7天的日期
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date()
+    date.setDate(date.getDate() + i)
+    return date.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })
+  })
+  
+  // 生成预测值，第一天使用实际需水量
+  const values = []
+  values.push(baseValue) // 第一天使用当前需水量
+  
+  // 生成后续6天的预测数据，基于当前需水量进行波动
+  const weatherFactors = [1, 1.1, 0.9, 1.05, 0.95, 1, 1.02] // 天气影响因子
+  const seasonalTrend = Math.random() > 0.5 ? 1.05 : 0.95 // 随机季节趋势
+  
+  for (let i = 1; i < 7; i++) {
+    const dayFactor = 1 + Math.sin((i / 6) * Math.PI) * 0.1 // 日变化
+    const weatherFactor = weatherFactors[i] // 天气影响
+    const trendFactor = Math.pow(seasonalTrend, i) // 累积趋势
+    const randomFactor = 0.98 + Math.random() * 0.04 // 随机波动
+    
+    // 基于前一天的值计算，保持连续性
+    const previousValue = values[i - 1]
+    const nextValue = Math.round(previousValue * dayFactor * weatherFactor * trendFactor * randomFactor)
+    values.push(nextValue)
+  }
+  
+  return { days, values }
+}
+
+// 修改图表更新函数
+const updateChart = (waterDemand) => {
+  if (!waterDemand || isNaN(waterDemand)) {
+    console.warn('Invalid water demand:', waterDemand)
+    return
+  }
+  
+  try {
+    if (!chart) {
+      chart = initChart()
+    }
+    
+    const { days, values } = generatePredictData(waterDemand)
+    if (!days || !values) return
+    
+    const color = getBlendedColor()
+    
+    // 更新配置
+    const option = {
+      xAxis: {
+        data: days
+      },
+      series: [{
+        type: 'line',
+        name: '需水量',
+        data: values,
+        smooth: true,
+        symbol: 'circle',
+        symbolSize: 8,
+        lineStyle: {
+          width: 3,
+          color: color
+        },
+        itemStyle: {
+          color: color,
+          borderWidth: 2,
+          borderColor: '#fff'
+        },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: color.replace('rgb', 'rgba').replace(')', ', 0.3)') },
+            { offset: 1, color: color.replace('rgb', 'rgba').replace(')', ', 0.05)') }
+          ])
+        }
+      }]
+    }
+    
+    nextTick(() => {
+      if (chart) {
+        chart.setOption(option, { notMerge: false })
+      }
+    })
+  } catch (error) {
+    console.error('Error updating chart:', error)
+  }
+}
+
+// 修改选中乡镇的监听
+watch(selectedTownship, (newValue) => {
+  nextTick(() => {
+    try {
+      if (newValue?.waterDemand) {
+        if (!chart || !chart.getDom()) {
+          chart = initChart()
+        }
+        updateChart(newValue.waterDemand)
+      } else if (chart) {
+        chart.clear()
+      }
+    } catch (error) {
+      console.error('Error in township watch:', error)
+    }
+  })
+})
+
+// 在组件卸载时清理图表
+onBeforeUnmount(() => {
+  if (chart) {
+    chart.dispose()
+    chart = null
+  }
+})
+
+// 添加获取混合颜色的辅助函数
+const getBlendedColor = () => {
+  const blendedColor = new THREE.Color()
+  let totalWeight = 0
+  
+  selectedCrops.value.forEach(cropValue => {
+    const cropType = availableCrops.find(c => c.value === cropValue)
+    const area = cropAreas.value[cropValue] || 0
+    if (cropType && area > 0) {
+      const weight = area / Object.values(cropAreas.value).reduce((a, b) => a + b, 0)
+      const color = new THREE.Color(cropType.color)
+      blendedColor.r += color.r * weight
+      blendedColor.g += color.g * weight
+      blendedColor.b += color.b * weight
+      totalWeight += weight
+    }
+  })
+  
+  if (totalWeight === 0) {
+    return 'rgb(6, 182, 212)' // 默认颜色
+  }
+  
+  return `rgb(${Math.round(blendedColor.r * 255)}, ${Math.round(blendedColor.g * 255)}, ${Math.round(blendedColor.b * 255)})`
+}
+
+// 修改生成历史数据的函数
+const generateHistoryData = (currentValue) => {
+  const data = []
+  const baseValue = currentValue * 0.8
+  
+  for (let i = 0; i < 12; i++) {
+    // 添加季节性波动
+    const seasonalFactor = 1 + Math.sin((i / 11) * Math.PI * 2) * 0.2
+    const randomFactor = 0.9 + Math.random() * 0.2
+    
+    data.push({
+      month: `${i + 1}月`,
+      value: Math.round(baseValue * seasonalFactor * randomFactor)
+    })
+  }
+  
+  return data
+}
+
+// 添加默认需水量初始化函数
+const initDefaultWaterDemand = () => {
+  // 默认选择水稻
+  selectedCrops.value = ['rice']
+  cropAreas.value = {
+    rice: 500 // 默认500亩
+  }
+  
+  // 为每个乡镇设置随机的初始需水量
+  scene.traverse((object) => {
+    if (object.userData?.type === 'township') {
+      const baseWaterDemand = availableCrops.find(c => c.value === 'rice').baseWaterDemand
+      const seasonFactor = getSeasonFactor('rice')
+      const soilFactor = getSoilFactor(object.userData.parentRegion)
+      const randomFactor = 0.8 + Math.random() * 0.4
+      
+      const initialWaterDemand = baseWaterDemand * 500 * seasonFactor * soilFactor * randomFactor
+      
+      // 更新柱状图高度
+      const height = (initialWaterDemand / 100) * object.userData.baseHeight
+      const cylinder = object.children[0]
+      const edges = object.children[1]
+      const label = object.children[2]
+      
+      cylinder.scale.y = height / object.userData.baseHeight
+      cylinder.position.y = height / 2
+      label.position.y = height + 10
+      
+      // 更新用户数据
+      object.userData.waterDemand = Math.round(initialWaterDemand)
+      object.userData.historyData = generateHistoryData(initialWaterDemand)
+    }
+  })
+}
+
+// 初始化 Three.js 场景
+const initThreeJS = async () => {
+  try {
+    // 创建场景
+    scene = new THREE.Scene()
+    scene.background = new THREE.Color(0x001B3D)
+    
+    // 修改相机参数
+    camera = new THREE.PerspectiveCamera(
+      25, // 缩小视角角度为30度，获得更好的俯视效果
+      window.innerWidth / window.innerHeight,
+      0.1,
+      1000
+    )
+    
+    // 调整相机位置和观察点
+    camera.position.set(0, 150, 30) // 调整相机位置
+    camera.lookAt(new THREE.Vector3(0, 0, 0))
+    
+    // 创建渲染器
+    renderer = new THREE.WebGLRenderer({
+      canvas: threeCanvas.value,
+      antialias: true
+    })
+    renderer.setSize(window.innerWidth, window.innerHeight)
+    renderer.setPixelRatio(window.devicePixelRatio)
+    renderer.shadowMap.enabled = true
+    
+    // 添加环境光
+    const ambientLight = new THREE.AmbientLight(0x404040, 2)
+    scene.add(ambientLight)
+    
+    // 添加平行光（模拟太阳光）
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1)
+    directionalLight.position.set(50, 100, 50)
+    directionalLight.castShadow = true
+    scene.add(directionalLight)
+    
+    // 修改控制器参数
+    controls = new OrbitControls(camera, renderer.domElement)
+    controls.enableDamping = true
+    controls.dampingFactor = 0.05 // 保持阻尼效果
+    controls.maxPolarAngle = Math.PI / 2.5 // 限制俯仰角
+    controls.minPolarAngle = Math.PI / 6 // 限制最小俯仰角
+    controls.minDistance = 120 // 增加最小距离
+    controls.maxDistance = 300 // 限制最大距离
+    
+    // 设置初始旋转角度和速度
+    controls.target.set(0, 0, 0)
+    controls.rotateSpeed = 0.5 // 减慢旋转速度
+    controls.zoomSpeed = 0.8 // 调整缩放速度
+    controls.panSpeed = 0.8 // 调整平移速度
+    
+    // 禁用自动旋转
+    controls.autoRotate = false
+    controls.enablePan = true // 允许平移
+    
+    // 设置初始视角
+    controls.update()
+    
+    // 开始动画循环
+    animate()
+    
+  } catch (error) {
+    console.error('初始化场景失败:', error)
+  }
+}
+
+// 修改动画循环函数
+const animate = () => {
+  requestAnimationFrame(animate)
+  
+  // 平滑更新控制器
+  controls.update()
+  
+  // 限制相机高度范围
+  camera.position.y = Math.max(50, Math.min(150, camera.position.y))
+  
+  renderer.render(scene, camera)
+  updateLabels()
+}
+
+// 添加相机位置重置函数
+const resetCamera = () => {
+  gsap.to(camera.position, {
+    x: 40,
+    y: 100,
+    z: 100,
+    duration: 1.5,
+    ease: 'power2.inOut',
+    onUpdate: () => {
+      camera.lookAt(new THREE.Vector3(0, 0, 0))
+      controls.update()
+    }
+  })
+}
+
+// 修改创建区域函数
+const createRegion = (feature) => {
+  try {
+    const name = feature.properties.name
+    const isHighlight = ['柯城区', '衢江区', '龙游县'].includes(name)
+    
+    // 获取样式配置
+    const style = isHighlight ? REGION_STYLES[name] : {
+      baseColor: 0x666666,
+      glowColor: 0x888888,
+      baseHeight: 0.5,
+      opacity: 0.3
+    }
+    
+    // 创建区域几何体
+    const shape = new THREE.Shape()
+    const coordinates = feature.geometry.coordinates[0][0]
+    
+    // 转换第一个点
+    const firstPoint = convertCoord([coordinates[0][0], coordinates[0][1]])
+    shape.moveTo(firstPoint.x, firstPoint.y)
+    
+    // 转换其余点
+    for (let i = 1; i < coordinates.length; i++) {
+      const point = convertCoord([coordinates[i][0], coordinates[i][1]])
+      shape.lineTo(point.x, point.y)
+    }
+    
+    // 创建拉伸几何体
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: style.baseHeight,
+      bevelEnabled: true,
+      bevelSegments: 1,
+      steps: 1,
+      bevelSize: 0.2,
+      bevelThickness: 0.2
+    })
+    
+    // 创建材质
+    const material = new THREE.MeshPhongMaterial({
+      color: style.baseColor,
+      transparent: true,
+      opacity: style.opacity,
+      shininess: 90,
+      specular: 0x444444,
+      emissive: style.glowColor,
+      emissiveIntensity: 0.3
+    })
+    
+    // 创建网格
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.rotation.x = -Math.PI / 2 // 将区域平放
+    mesh.name = name
+    
+    // 添加发光边缘
+    const edges = new THREE.EdgesGeometry(geometry)
+    const line = new THREE.LineSegments(
+      edges,
+      new THREE.LineBasicMaterial({
+        color: style.glowColor,
+        transparent: true,
+        opacity: 0.6
+      })
+    )
+    mesh.add(line)
+    
+    // 如果是高亮区域，添加文字标签
+    if (isHighlight) {
+      // 创建更大的画布
+      const canvas = document.createElement('canvas')
+      const context = canvas.getContext('2d')
+      canvas.width = 512  // 增加画布大小
+      canvas.height = 128
+      
+      // 设置更大更醒目的文字样式
+      context.font = 'bold 100px Arial'  // 保持大字体
+      context.fillStyle = '#ffffff'
+      context.strokeStyle = '#000000'
+      context.lineWidth = 28
+      context.textAlign = 'center'
+      context.textBaseline = 'middle'
+      
+      // 添加更强的发光效果
+      context.shadowColor = 'rgba(0, 157, 255, 0.9)'
+      context.shadowBlur = 20
+      context.shadowOffsetX = 0
+      context.shadowOffsetY = 0
+      
+      // 绘制文字描边和填充
+      context.strokeText(name, 256, 64)
+      context.fillText(name, 256, 64)
+      
+      const texture = new THREE.CanvasTexture(canvas)
+      const spriteMaterial = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 1,
+        depthTest: false
+      })
+      
+      const sprite = new THREE.Sprite(spriteMaterial)
+      sprite.scale.set(15, 4, 1)  // 增大标签尺寸
+      
+      const center = new THREE.Vector3()
+      geometry.computeBoundingBox()
+      geometry.boundingBox.getCenter(center)
+      
+      // 将标签位置调高
+      sprite.position.set(center.x, 8, center.z)  // y值从2增加到4，使文字更高
+      
+      mesh.add(sprite)
+    }
+    
+    // 添加用户数据
+    mesh.userData = {
+      type: 'region',
+      name: name,
+      isHighlight
+    }
+
+    scene.add(mesh)
+    return mesh
+
+  } catch (error) {
+    console.error('创建区域失败:', error)
+    return null
+  }
+}
+
+// 加载地图数据
+const loadMap = async () => {
+  try {
+    isLoading.value = true
+    
+    // 清空现有的 townshipObjects
+    townshipObjects.value = []
+    
+    // 加载 GeoJSON 数据
+    const response = await fetch('/data/kecheng.json')
+    const geoData = await response.json()
+    
+    // 创建地图组
+    const mapGroup = new THREE.Group()
+    
+    // 添加区域
+    geoData.features.forEach(feature => {
+      const region = createRegion(feature)
+      if (region) {
+        mapGroup.add(region)
+      }
+    })
+    
+    // 添加乡镇标记
+    Object.entries(TOWNSHIP_STYLES).forEach(([name, style]) => {
+      const township = createTownshipMarker(name, style)
+      mapGroup.add(township)
+    })
+    
+    // 添加到场景
+    scene.add(mapGroup)
+    
+    console.log('已创建的乡镇数量:', townshipObjects.value.length) // 调试用
+    console.log('乡镇对象:', townshipObjects.value) // 调试用
+    
+    // 在地图加载完成后初始化需水量
+    initDefaultWaterDemand()
+    
+    // 添加区域名称标签
+    addRegionLabels()
+    
+  } catch (error) {
+    console.error('加载地图失败:', error)
+  } finally {
+    isLoading.value = false
+  }
+}
+
+// 修改需水量颜色分级配置，使用更美观的颜色和高度
+const WATER_DEMAND_LEVELS = {
+  low: {
+    threshold: 100,
+    color: 0x00a65a,    //  - 需水量较低
+    emissive: 0x00a65a,
+    opacity: 0.75,
+    heightUnit: 3       // 增加基础高度
+  },
+  medium: {
+    threshold: 200,
+    color: 0x16a34a,    //  - 需水量适中
+    emissive: 0x16a34a,
+    opacity: 0.75,
+    heightUnit: 5       // 适当增加高度差
+  },
+  high: {
+    threshold: 300,
+    color: 0xd97706,    //  - 需水量较高
+    emissive: 0xd97706,
+    opacity: 0.75,
+    heightUnit: 7
+  },
+  critical: {
+    threshold: Infinity,
+    color: 0xdc2626,    //  - 需水量警戒
+    emissive: 0xdc2626,
+    opacity: 0.75,
+    heightUnit: 9
+  }
+}
+
+// 添加需水量计算方法
+const calculateWaterDemand = (townshipData) => {
+  if (!townshipData || !townshipData.weeklyDemand) return 0
+  
+  // 计算一周的总需水量（单位：万立方米）
+  const totalDemand = townshipData.weeklyDemand.reduce((sum, day) => sum  + day.demand, 0)
+  // 计算平均每日需水量
+  return totalDemand / 7
+}
+
+// 修改需水量等级判断函数
+const getWaterDemandLevel = (demand) => {
+  let level, config
+  
+  if (demand <= 100) {
+    level = 'low'
+    config = WATER_DEMAND_LEVELS.low
+  } else if (demand <= 200) {
+    level = 'medium'
+    config = WATER_DEMAND_LEVELS.medium
+  } else if (demand <= 300) {
+    level = 'high'
+    config = WATER_DEMAND_LEVELS.high
+  } else {
+    level = 'critical'
+    config = WATER_DEMAND_LEVELS.critical
+  }
+  
+  // 返回等级和配置，包括固定高度单位
+  return { level, config }
+}
+
+// 修改乡镇创建函数中的高度计算
+const createTownshipMarker = (name, style) => {
+  const group = new THREE.Group()
+  
+  // 计算需水量（单位：万立方米）
+  const townshipData = MOCK_WATER_DEMAND_DATA.data[name]
+  const waterDemand = calculateWaterDemand(townshipData)
+  
+  const { level, config: levelConfig } = getWaterDemandLevel(waterDemand)
+  
+  const height = levelConfig.heightUnit
+  
+  // 创建水柱主体 - 使用更细的圆柱体
+  const geometry = new THREE.CylinderGeometry(0.8, 0.8, height, 32, 1, false)
+  const material = new THREE.MeshPhongMaterial({
+    color: levelConfig.color,
+    transparent: true,
+    opacity: levelConfig.opacity,
+    shininess: 100,     // 增加光泽度
+    emissive: levelConfig.color,
+    emissiveIntensity: 0.3,
+    side: THREE.FrontSide,
+    depthWrite: true,
+    wireframe: false
+  })
+  
+  const cylinder = new THREE.Mesh(geometry, material)
+  cylinder.position.y = height / 2
+  group.add(cylinder)
+  
+  // 创建水柱边缘 - 使用更细的线条
+  const edgesGeometry = new THREE.EdgesGeometry(geometry)
+  const edgesMaterial = new THREE.LineBasicMaterial({
+    color: levelConfig.color,
+    transparent: true,
+    opacity: 0.5,       // 降低边缘线透明度
+    linewidth: 1
+  })
+  const edges = new THREE.LineSegments(edgesGeometry, edgesMaterial)
+  edges.position.y = height / 2
+  group.add(edges)
+  
+  // 创建底部圆环效果
+  const ringGeometry = new THREE.RingGeometry(0.7, 0.9, 32)
+  const ringMaterial = new THREE.MeshBasicMaterial({
+    color: levelConfig.color,
+    transparent: true,
+    opacity: 0.3,
+    side: THREE.DoubleSide
+  })
+  const ring = new THREE.Mesh(ringGeometry, ringMaterial)
+  ring.rotation.x = -Math.PI / 2
+  ring.position.y = 0.01  // 略微抬高以避免z-fighting
+  group.add(ring)
+  
+  // 优化标签显示
+  const labelCanvas = document.createElement('canvas')
+  const ctx = labelCanvas.getContext('2d')
+  labelCanvas.width = 256
+  labelCanvas.height = 64
+  
+  // 添加渐变背景
+  const gradient = ctx.createLinearGradient(0, 0, 0, 64)
+  gradient.addColorStop(0, 'rgba(0, 0, 0, 0.8)')
+  gradient.addColorStop(1, 'rgba(0, 0, 0, 0.6)')
+  ctx.fillStyle = gradient
+  ctx.roundRect(0, 0, 256, 64, 8)
+  ctx.fill()
+  
+  // 添加文字阴影
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.5)'
+  ctx.shadowBlur = 4
+  ctx.shadowOffsetX = 0
+  ctx.shadowOffsetY = 2
+  
+  ctx.fillStyle = '#ffffff'
+  ctx.font = 'bold 32px Arial'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(name, 128, 32)
+  
+  const labelTexture = new THREE.CanvasTexture(labelCanvas)
+  const label = new THREE.Mesh(
+    new THREE.PlaneGeometry(6, 1.5),
+    new THREE.MeshBasicMaterial({
+      map: labelTexture,
+      transparent: true,
+      depthTest: false,
+      opacity: 0.9
+    })
+  )
+  
+  label.position.y = height + 10
+  label.rotation.x = -Math.PI / 2
+  group.add(label)
+  
+  // 添加历史数据
+  const historyData = generateHistoryData(waterDemand)
+  
+  // 更新用户数据
+  group.userData = {
+    type: 'township',
+    name: name,
+    waterDemand: waterDemand,
+    parentRegion: style.parentRegion,
+    baseHeight: style.baseHeight,
+    historyData: historyData,
+    demandLevel: level
+  }
+  
+  // 转换坐标
+  const coords = convertCoord(style.center)
+  group.position.set(coords.x, 0, coords.y)
+  
+  // 将对象添加到 townshipObjects 数组
+  townshipObjects.value.push(group)
+  
+  return group
+}
+
+// 添加鼠标悬浮事件处理
+const handleMouseMove = (event) => {
+  if (!camera || !scene) return
+  
+  const mouse = new THREE.Vector2()
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1
+  
+  const raycaster = new THREE.Raycaster()
+  raycaster.setFromCamera(mouse, camera)
+  
+  const intersects = raycaster.intersectObjects(scene.children, true)
+  
+  // 重置所有高亮效果
+  scene.traverse((object) => {
+    if (object.userData?.type === 'township') {
+      const cylinder = object.children[0]
+      const edges = object.children[1]
+      
+      // 恢复默认状态
+      cylinder.material.emissiveIntensity = 0.3
+      edges.material.opacity = 0.6
+      
+      // 如果是选中的乡镇，保持高亮
+      if (selectedTownship.value?.name === object.userData.name) {
+        cylinder.material.emissiveIntensity = 0.8
+        edges.material.opacity = 1
+      }
+    }
+  })
+  
+  if (intersects.length > 0) {
+    let targetObject = intersects[0].object
+    while (targetObject && !targetObject.userData?.type) {
+      targetObject = targetObject.parent
+    }
+    
+    if (targetObject?.userData?.type === 'township') {
+      // 不是当前选中的乡镇才显示悬浮效果
+      if (selectedTownship.value?.name !== targetObject.userData.name) {
+        // 高亮效果
+        const cylinder = targetObject.children[0]
+        const edges = targetObject.children[1]
+        
+        cylinder.material.emissiveIntensity = 0.6
+        edges.material.opacity = 0.8
+        
+        // 更新悬停信息
+        hoveredTownship.value = {
+          name: targetObject.userData.name,
+          waterDemand: targetObject.userData.waterDemand * 500 ,
+          parentRegion: targetObject.userData.parentRegion,
+          isWarning: targetObject.userData.waterDemand * 500 > 150 // 示例阈值
+        }
+        
+        // 更新提示框位置
+        hoverPos.value = {
+          x: event.clientX + 10,
+          y: event.clientY + 10
+        }
+        
+        // 预加载历史数据到图表
+        if (chart && !selectedTownship.value) {
+          const historyData = targetObject.userData.historyData
+          chart.setOption({
+            series: [{
+              data: historyData.map(item => item.value),
+              itemStyle: {
+                color: new THREE.Color(TOWNSHIP_STYLES[targetObject.userData.name].baseColor).getHexString()
+              }
+            }]
+          }, true) // 使用 true 参数避免完全重绘
+        }
+      }
+    }
+  } else {
+    hoveredTownship.value = null
+  }
+}
+
+// 添加获取射线相交对象的辅助函数
+const getIntersects = (event) => {
+  if (!camera || !scene) return []
+  
+  const mouse = new THREE.Vector2()
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1
+  
+  const raycaster = new THREE.Raycaster()
+  raycaster.setFromCamera(mouse, camera)
+  
+  return raycaster.intersectObjects(scene.children, true)
+}
+
+// 添加获取点击对象的辅助函数
+const getClickedObject = (intersects) => {
+  if (!intersects.length) return null
+  
+  let targetObject = intersects[0].object
+  while (targetObject && !targetObject.userData?.type) {
+    targetObject = targetObject.parent
+  }
+  
+  return targetObject
+}
+
+
+// 优化需水量更新函数
+const updateWaterDemand = async () => {
+  if (!scene) return
+  
+  isLoading.value = true
+  
+  try {
+    scene.traverse((object) => {
+      if (object.userData?.type === 'township') {
+        // 计算总需水量
+        const totalWaterDemand = calculateTotalWaterDemand(object)
+        
+        // 获取需水量等级和对应的固定高度
+        const { level, config: levelConfig } = getWaterDemandLevel(totalWaterDemand)
+        const height = levelConfig.heightUnit * object.userData.baseHeight
+        
+        const cylinder = object.children[0]
+        const edges = object.children[1]
+        const label = object.children[2]
+        
+        // 更新柱状图高度和颜色
+        gsap.to(cylinder.material.color, {
+          r: new THREE.Color(levelConfig.color).r,
+          g: new THREE.Color(levelConfig.color).g,
+          b: new THREE.Color(levelConfig.color).b,
+          duration: 0.5
+        })
+        
+        gsap.to(cylinder.material.emissive, {
+          r: new THREE.Color(levelConfig.emissive).r,
+          g: new THREE.Color(levelConfig.emissive).g,
+          b: new THREE.Color(levelConfig.emissive).b,
+          duration: 0.5
+        })
+        
+        // 更新柱状图高度
+        gsap.to(cylinder.scale, {
+          y: height / object.userData.baseHeight,
+          duration: 0.5,
+          ease: 'power2.out'
+        })
+        
+        // 更新边缘线
+        gsap.to(edges.material.color, {
+          r: new THREE.Color(levelConfig.emissive).r,
+          g: new THREE.Color(levelConfig.emissive).g,
+          b: new THREE.Color(levelConfig.emissive).b,
+          duration: 0.5
+        })
+        
+        gsap.to(edges.scale, {
+          y: height / object.userData.baseHeight,
+          duration: 0.5,
+          ease: 'power2.out'
+        })
+        
+        // 更新标签位置
+        gsap.to(label.position, {
+          y: height + 5,
+          duration: 0.5,
+          ease: 'power2.out'
+        })
+        
+        // 更新用户数据
+        object.userData.waterDemand = totalWaterDemand
+        object.userData.demandLevel = level
+        object.userData.historyData = generateHistoryData(totalWaterDemand)
+        
+        // 如果是当前选中的乡镇，更新数据面板
+        if (selectedTownship.value?.name === object.userData.name) {
+          selectedTownship.value = {
+            ...selectedTownship.value,
+            waterDemand: totalWaterDemand
+          }
+        }
+      }
+    })
+    
+    // 更新区域统计数据
+    updateRegionStats()
+    
+  } finally {
+    isLoading.value = false
+  }
+}
+
+// 修改作物面积变化处理函数
+const handleAreaChange = (cropValue, area) => {
+  cropAreas.value[cropValue] = area
+  // 不需要在这里直接调用 updateWaterDemand，因为 watch 会处理
+}
+
+// 修改作物选择处理函数
+const handleCropSelect = (crop) => {
+  if (selectedCrops.value.includes(crop.value)) {
+    // 移除作物
+    selectedCrops.value = selectedCrops.value.filter(value => value !== crop.value)
+    delete cropAreas.value[crop.value]
+  } else {
+    // 添加作物
+    if (selectedCrops.value.length < 10) {
+      selectedCrops.value.push(crop.value)
+      cropAreas.value[crop.value] = 0 // 初始面积为0
+    }
+  }
+  // 不需要在这里直接调用 updateWaterDemand，因为 watch 会处理
+}
+
+// 添加季节因子计算
+const getSeasonFactor = (cropType) => {
+  const month = new Date().getMonth()
+  switch (cropType) {
+    case 'rice':
+      return month >= 4 && month <= 8 ? 1.2 : 0.8 // 夏季需水量增加
+    case 'corn':
+      return month >= 5 && month <= 7 ? 1.1 : 0.9 // 生长期需水量增加
+    case 'wheat':
+      return month >= 2 && month <= 5 ? 1.1 : 0.9 // 春季需水量增加
+    default:
+      return 1
+  }
+}
+
+// 添加土壤因子计算
+const getSoilFactor = (region) => {
+  switch (region) {
+    case '柯城区':
+      return 1.1 // 土壤保水性较好
+    case '衢江区':
+      return 0.9 // 土壤偏砂质
+    case '龙游县':
+      return 1.0 // 土壤适中
+    default:
+      return 1
+  }
+}
+
+// 切换作物选择
+const toggleCrop = (crop) => {
+  const index = selectedCrops.value.indexOf(crop.value)
+  if (index === -1) {
+    if (selectedCrops.value.length < 10) {
+      selectedCrops.value.push(crop.value)
+      cropAreas.value[crop.value] = 0
+    }
+  } else {
+    removeCrop(crop)
+  }
+}
+
+// 移除作物
+const removeCrop = (crop) => {
+  const index = selectedCrops.value.indexOf(crop.value)
+  if (index > -1) {
+    selectedCrops.value.splice(index, 1)
+    delete cropAreas.value[crop.value]
+    updateWaterDemand()
+  }
+}
+
+// 应用更改方法
+const applyChanges = () => {
+  updateWaterDemand()
+  showPanel.value = false
+}
+
+// 添加乡镇分组数据
+const TOWNSHIP_DATA = {
+  '柯城区': [
+    { name: '九华乡', waterDemand: 4500 },
+    { name: '万田乡', waterDemand: 5200 }
+  ],
+  '衢江区': [
+    { name: '周家乡', waterDemand: 5100 },
+    { name: '云溪乡', waterDemand: 4700 },
+    { name: '浮石街道', waterDemand: 4300 },
+    { name: '杜泽镇', waterDemand: 5500 },
+    { name: '浮石街道', waterDemand: 4300 },
+    { name: '莲花镇', waterDemand: 5900 },
+    { name: '高家镇', waterDemand: 4400 },
+    { name: '峡川镇', waterDemand: 4900 }
+  ],
+  '龙游县': [
+    { name: '横山镇', waterDemand: 5300 },
+    { name: '塔石镇', waterDemand: 4600 },
+    { name: '石佛乡', waterDemand: 5000 },
+    { name: '小南海镇', waterDemand: 5000 },
+    { name: '模环乡', waterDemand: 4200 }
+  ]
+}
+
+// 计算分组后的乡镇列表
+const groupedTownships = computed(() => {
+  const query = searchQuery.value.toLowerCase().trim()
+  const grouped = {}
+  
+  Object.entries(TOWNSHIP_DATA).forEach(([region, townships]) => {
+    const filtered = townships.filter(township => 
+      !query || township.name.toLowerCase().includes(query)
+    )
+    if (filtered.length > 0) {
+      grouped[region] = filtered
+    }
+  })
+  
+  return grouped
+})
+
+// 优化选择乡镇函数
+const selectTownship = (township) => {
+  // 使用射线检测优化选中
+  const raycaster = new THREE.Raycaster()
+  const townshipObjects = scene.children.filter(obj => 
+    obj.userData?.type === 'township'
+  )
+  
+  const targetObject = townshipObjects.find(obj => 
+    obj.userData.name === township.name
+  )
+  
+  if (targetObject) {
+    // 更新选中状态
+    selectedTownship.value = {
+      ...township,
+      ...targetObject.userData
+    }
+    
+    // 相机动画
+    const targetPos = targetObject.position.clone()
+    const cameraOffset = new THREE.Vector3(15, 15, 15)
+    const targetCameraPos = targetPos.clone().add(cameraOffset)
+    
+    gsap.to(camera.position, {
+      x: targetCameraPos.x,
+      y: targetCameraPos.y,
+      z: targetCameraPos.z,
+      duration: 1.5,
+      ease: 'power2.inOut',
+      onUpdate: () => {
+        camera.lookAt(targetPos)
+        controls.target.copy(targetPos)
+      }
+    })
+    
+    // 高亮动画
+    townshipObjects.forEach(obj => {
+      const isTarget = obj === targetObject
+      const cylinder = obj.children[0]
+      const edges = obj.children[1]
+      
+      gsap.to(cylinder.scale, {
+        x: isTarget ? 1.2 : 1,
+        y: 1,
+        z: isTarget ? 1.2 : 1,
+        duration: 0.3,
+        ease: 'back.out'
+      })
+      
+      gsap.to(cylinder.material, {
+        opacity: isTarget ? 1 : 0.3,
+        duration: 0.3
+      })
+      
+      gsap.to(edges.material, {
+        opacity: isTarget ? 1 : 0.1,
+        duration: 0.3
+      })
+    })
+    
+    // 显示数据面板
+    nextTick(() => {
+      updateChart(township.waterDemand)
+    })
+  }
+}
+
+// 添加标签管理
+const townshipLabels = ref([])
+
+// 更新标签位置
+const updateLabels = () => {
+  const labels = Object.values(TOWNSHIP_DATA).flat().map(township => {
+    const obj = scene.children.find(obj => 
+      obj.userData?.type === 'township' && obj.userData.name === township.name
+    )
+    
+    if (!obj) return null
+    
+    const position = obj.position.clone()
+    position.project(camera)
+    
+    const widthHalf = window.innerWidth / 2
+    const heightHalf = window.innerHeight / 2
+    const x = (position.x * widthHalf) + widthHalf
+    const y = -(position.y * heightHalf) + heightHalf
+    
+    return {
+      name: township.name,
+      waterDemand: township.waterDemand,
+      township,
+      position: { x, y },
+      style: {
+        position: 'absolute',
+        left: `${x}px`,
+        top: `${y}px`,
+        transform: 'translate(-50%, -100%) translateY(-20px)',
+        zIndex: Math.floor((-position.z + 1) * 1000)
+      }
+    }
+  }).filter(Boolean)
+  
+  // 避免标签重叠
+  const spacing = 40
+  labels.sort((a, b) => a.position.y - b.position.y)
+  
+  for (let i = 1; i < labels.length; i++) {
+    const current = labels[i]
+    const prev = labels[i - 1]
+    
+    if (Math.abs(current.position.y - prev.position.y) < spacing) {
+      const offset = spacing - Math.abs(current.position.y - prev.position.y)
+      current.style.top = `${current.position.y + offset}px`
+    }
+  }
+  
+  townshipLabels.value = labels
+}
+
+// 处理标签悬停
+const handleLabelHover = (label, isHover) => {
+  const obj = scene.children.find(obj => 
+    obj.userData?.type === 'township' && obj.userData.name === label.name
+  )
+  
+  if (obj && obj !== selectedTownship.value) {
+    const cylinder = obj.children[0]
+    const edges = obj.children[1]
+    
+    gsap.to(cylinder.scale, {
+      x: isHover ? 1.1 : 1,
+      z: isHover ? 1.1 : 1,
+      duration: 0.3,
+      ease: 'back.out'
+    })
+    
+    gsap.to(cylinder.material, {
+      opacity: isHover ? 0.8 : 0.6,
+      duration: 0.3
+    })
+    
+    gsap.to(edges.material, {
+      opacity: isHover ? 0.8 : 0.4,
+      duration: 0.3
+    })
+  }
+}
+
+// 添加区域名称标签显示
+const addRegionLabels = () => {
+  townshipObjects.value.forEach(obj => {
+    // 创建文字精灵
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d')
+    canvas.width = 256
+    canvas.height = 64
+    
+    // 设置文字样式
+    // context.font = 'bold 32px Arial'
+    context.fillStyle = 'white'
+    context.textAlign = 'center'
+    context.textBaseline = 'middle'
+    
+    // 绘制文字
+    context.fillText(obj.userData.name, 128, 32)
+    
+    // 创建纹理
+    const texture = new THREE.CanvasTexture(canvas)
+    const spriteMaterial = new THREE.SpriteMaterial({ 
+      map: texture,
+      transparent: true,
+      opacity: 0.8
+    })
+    
+    // 创建精灵
+    const sprite = new THREE.Sprite(spriteMaterial)
+    sprite.scale.set(5, 1.25, 1) // 调整大小
+    
+    // 设置位置(略微上移以避免遮挡)
+    sprite.position.copy(obj.position)
+    sprite.position.y += 2
+    
+    scene.add(sprite)
+  })
+}
+
+// 生命周期钩子
+onMounted(async () => {
+  await initThreeJS()
+  await loadMap()
+  chart = initChart()
+  window.addEventListener('mousemove', handleMouseMove)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('mousemove', handleMouseMove)
+  if (chart) {
+    chart.dispose()
+  }
+  if (renderer) {
+    renderer.dispose()
+  }
+})
+
+
+// 计算区域统计数据
+// 添加响应式状态
+const regionStatsData = ref([])
+
+const regionStats = computed(() => {
+
+
+  console.log('计算统计时的乡镇数量:', townshipObjects.value.length) // 调试用
+  if (!townshipObjects.value.length) return []
+
+  const calculateRegionDemand = (regionName) => {
+    const townships = townshipObjects.value.filter(t => t.userData.parentRegion === regionName)
+    console.log(`${regionName} 的乡镇:`, townships.length) // 调试用
+    return townships.reduce((sum, t) => sum + t.userData.waterDemand, 0) / 10000
+  }
+
+  // 计算各区域一周需水量
+  const kechengDemand = calculateRegionDemand('柯城区');
+  const qujiangDemand = calculateRegionDemand('衢江区');
+  const longyouDemand = calculateRegionDemand('龙游县');
+  const totalDemand = kechengDemand + qujiangDemand + longyouDemand;
+
+  return [
+    {
+      name: '柯城区',
+      weeklyDemand: kechengDemand.toFixed(2),
+      percentage: ((kechengDemand / totalDemand) * 100).toFixed(1),
+      iconBg: `bg-[#${getWaterDemandLevel(kechengDemand * 10000).config.color.toString(16)}]/20`,
+      trendColor: `text-[#${getWaterDemandLevel(kechengDemand * 10000).config.color.toString(16)}]`
+    },
+    {
+      name: '衢江区',
+      weeklyDemand: qujiangDemand.toFixed(2),
+      percentage: ((qujiangDemand / totalDemand) * 100).toFixed(1),
+      iconBg: `bg-[#${getWaterDemandLevel(qujiangDemand * 10000).config.color.toString(16)}]/20`,
+      trendColor: `text-[#${getWaterDemandLevel(qujiangDemand * 10000).config.color.toString(16)}]`
+    },
+    {
+      name: '龙游县',
+      weeklyDemand: longyouDemand.toFixed(2),
+      percentage: ((longyouDemand / totalDemand) * 100).toFixed(1),
+      iconBg: `bg-[#${getWaterDemandLevel(longyouDemand * 10000).config.color.toString(16)}]/20`,
+      trendColor: `text-[#${getWaterDemandLevel(longyouDemand * 10000).config.color.toString(16)}]`
+    }
+  ];
+});
+
+const totalWeeklyDemandData = ref('0.00')
+
+// 计算总需水量
+const totalWeeklyDemand = computed(() => {
+  if (!regionStats.value.length) return '0.00' // 添加空值检查
+  return regionStats.value.reduce((sum, region) => sum + parseFloat(region.weeklyDemand), 0).toFixed(2);
+});
+
+// 在组件挂载时初始化 Three.js
+onMounted(() => {
+  initThreeJS()
+})
+
+// 添加计算总需水量的函数
+const calculateTotalWaterDemand = (object) => {
+  let totalWaterDemand = 0
+  
+  // 计算所有选中作物的需水量总和
+  selectedCrops.value.forEach(cropValue => {
+    const cropType = availableCrops.find(c => c.value === cropValue)
+    const area = cropAreas.value[cropValue] || 0
+    
+    if (cropType && area > 0) {
+      const baseWaterDemand = cropType.baseWaterDemand
+      const seasonFactor = getSeasonFactor(cropType.value)
+      const soilFactor = getSoilFactor(object.userData.parentRegion)
+      const randomFactor = 0.8 + Math.random() * 0.4
+      
+      totalWaterDemand += baseWaterDemand * area * seasonFactor * soilFactor * randomFactor
+    }
+  })
+  
+  return Math.round(totalWaterDemand)
+}
+
+
+// 添加计算总需水量的函数
+const calculateTotalWaterDemand1 = (parentRegion,baseWaterDemand) => {
+  let totalWaterDemand = 0
+  
+  // 计算所有选中作物的需水量总和
+  selectedCrops.value.forEach(cropValue => {
+    const cropType = availableCrops.find(c => c.value === cropValue)
+    const area = cropAreas.value[cropValue] || 0
+    
+    if (cropType && area > 0) {
+      const seasonFactor = getSeasonFactor(cropType.value)
+      const soilFactor = getSoilFactor(parentRegion)
+      const randomFactor = 0.8 + Math.random() * 0.4
+      
+      totalWaterDemand += baseWaterDemand * area * seasonFactor * soilFactor * randomFactor
+    }
+  })
+  
+  return Math.round(totalWaterDemand)
+}
+
+// 添加对作物面积和选择的监听
+watch([cropAreas, selectedCrops], () => {
+  // 当作物面积或选择发生变化时，更新需水量
+  updateWaterDemand()
+}, { deep: true })
+
+// 更新区域统计数据
+const updateRegionStats = () => {
+  // 在这里添加更新区域统计数据的逻辑
+  calculateRegionStats()
+  console.log('区域统计数据已更新')
+}
+
+// 修改计算区域统计数据的函数
+const calculateRegionStats = () => {
+  const regions = {
+    '柯城区': { weeklyDemand: 0, iconBg: 'bg-gradient-to-br from-blue-500/20 to-cyan-500/20', townships: [] },
+    '衢江区': { weeklyDemand: 0, iconBg: 'bg-gradient-to-br from-green-500/20 to-emerald-500/20', townships: [] },
+    '龙游县': { weeklyDemand: 0, iconBg: 'bg-gradient-to-br from-orange-500/20 to-amber-500/20', townships: [] }
+  }
+
+  // 遍历场景中的乡镇对象，累计各区域的需水量
+  scene.traverse((object) => {
+    if (object.userData?.type === 'township') {
+      const parentRegion = object.userData.parentRegion
+      const waterDemand = object.userData.waterDemand || 0
+      
+      if (regions[parentRegion]) {
+        const actualDemand = waterDemand * 500
+        regions[parentRegion].weeklyDemand += actualDemand
+        regions[parentRegion].townships.push({
+          name: object.userData.name,
+          waterDemand: actualDemand
+        })
+      }
+    }
+  })
+
+  // 计算三个区的总需水量
+  const subRegionsTotalDemand = Object.values(regions).reduce((sum, region) => sum + region.weeklyDemand, 0)
+
+  // 添加灌区数据（作为三个区的汇总）
+  regions['灌区'] = {
+    weeklyDemand: subRegionsTotalDemand,
+    iconBg: 'bg-gradient-to-br from-blue-500/20 to-cyan-500/20',
+    townships: Object.values(regions).flatMap(region => region.townships)
+  }
+
+  // 计算百分比并格式化数据
+  const stats = Object.entries(regions).map(([name, data]) => ({
+    name,
+    weeklyDemand: Math.round(data.weeklyDemand).toString(),
+    percentage: ((data.weeklyDemand / (subRegionsTotalDemand || 1)) * 100).toFixed(1),
+    iconBg: data.iconBg,
+    townships: data.townships.map(t => ({
+      ...t,
+      waterDemand: Math.round(t.waterDemand)
+    }))
+  }))
+
+  // 更新响应式数据
+  console.log("更新响应式统计数据",stats);
+  regionStats.value = stats
+  totalWeeklyDemand.value = Math.round(subRegionsTotalDemand).toString()
+
+  const filteredStats = stats.filter(stat => stat.name !== '灌区');
+
+  regionStatsData.value = filteredStats
+  totalWeeklyDemandData.value = Math.round(subRegionsTotalDemand).toString()
+
+
+  return {
+    stats,
+    totalWeeklyDemand: Math.round(subRegionsTotalDemand).toString()
+  }
+}
+
+// 修改初始化函数
+const initData = async () => {
+  try {
+    isLoading.value = true
+    const response = await fetchWaterDemandData()
+    
+    if (response.code === 200) {
+      // 先更新水柱
+      updateWaterColumns()
+      
+      // 水柱更新后会自动更新区域统计数据
+      const { stats, totalWeeklyDemand: total } = calculateRegionStats()
+      regionStats.value = stats
+      totalWeeklyDemand.value = total
+    }
+  } catch (error) {
+    console.error('获取需水量数据失败:', error)
+  } finally {
+    isLoading.value = false
+  }
+}
+
+// 在组件挂载时初始化数据
+onMounted(() => {
+  initData()
+})
+
+// 模拟API调用
+const fetchWaterDemandData = () => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(MOCK_WATER_DEMAND_DATA)
+    }, 500)
+  })
+}
+
+// 修改更新水柱显示函数
+const updateWaterColumns = () => {
+  if (!scene) return
+  
+  const totalArea = Object.values(cropAreas.value).reduce((sum, area) => sum + area, 0)
+  
+  scene.traverse((object) => {
+    if (object.userData?.type === 'township') {
+      const townshipData = MOCK_WATER_DEMAND_DATA.data[object.userData.name]
+      if (!townshipData) return
+
+      let waterDemand = calculateWaterDemand(townshipData)
+      
+      if (totalArea === 0) {
+        waterDemand = 0
+      }
+      
+      const { level, config: levelConfig } = getWaterDemandLevel(waterDemand)
+      
+      const cylinder = object.children[0]
+      const edges = object.children[1]
+      const label = object.children[2]
+      
+      // 更新水柱颜色和材质
+      cylinder.material.color.setHex(levelConfig.color)
+      cylinder.material.emissive.setHex(levelConfig.color)
+      cylinder.material.opacity = levelConfig.opacity
+      cylinder.material.needsUpdate = true
+      
+      // 更新边缘线颜色
+      edges.material.color.setHex(levelConfig.color)
+      edges.material.needsUpdate = true
+      
+      // 计算水柱高度，当总面积为0时使用最小高度
+      const height = totalArea === 0 ? 
+        WATER_DEMAND_LEVELS.low.heightUnit : 
+        levelConfig.heightUnit * object.userData.baseHeight
+      
+      // 更新水柱高度和位置
+      gsap.to(cylinder.scale, {
+        y: height / object.userData.baseHeight,
+        duration: 0.5,
+        ease: 'power2.out'
+      })
+      
+      gsap.to(cylinder.position, {
+        y: height / 2,  // 从地面开始
+        duration: 0.5,
+        ease: 'power2.out'
+      })
+      
+      // 更新边缘线
+      gsap.to(edges.position, {
+        y: height / 2,
+        duration: 0.5,
+        ease: 'power2.out'
+      })
+      
+      gsap.to(edges.scale, {
+        y: height / object.userData.baseHeight,
+        duration: 0.5,
+        ease: 'power2.out'
+      })
+      
+      // 更新用户数据
+      object.userData.waterDemand = waterDemand
+      object.userData.demandLevel = level
+    }
+  })
+  
+  // 直接调用 calculateRegionStats 更新统计数据
+  calculateRegionStats()
+}
+
+// 监听作物面积变化
+watch(cropAreas, () => {
+  updateWaterColumns() // 这会同时更新水柱和区域统计数据
+}, { deep: true })
+
+// 过滤乡镇列表
+const filteredTownships = computed(() => {
+  if (!searchQuery.value) return []
+  
+  const query = searchQuery.value.toLowerCase()
+  return Object.entries(TOWNSHIP_STYLES)
+    .map(([name, style]) => ({
+      name,
+      parentRegion: style.parentRegion,
+      ...style
+    }))
+    .filter(township => 
+      township.name.toLowerCase().includes(query) ||
+      township.parentRegion.toLowerCase().includes(query)
+    )
+})
+
+// 处理搜索相关事件
+const handleSearchClear = () => {
+  searchQuery.value = ''
+  showSearchResults.value = false
+  selectedTownship.value = null
+  clearTownshipHighlight()
+}
+
+// 修改处理乡镇选择的函数
+const handleTownshipSelect = (township) => {
+  // 获取乡镇的需水量数据
+  let townshipData = MOCK_WATER_DEMAND_DATA.data[township.name]
+
+  // console.log("乡镇数据",townshipData);
+
+  // 计算总需水量
+  townshipData.weeklyDemand.forEach(day => {
+  day.demand = calculateTotalWaterDemand1(townshipData.parentRegion, day.demand);
+});
+
+
+  console.log("乡镇数据",townshipData);
+  
+  // 构建完整的乡镇数据对象
+  selectedTownship.value = {
+    ...township,
+    waterDemand: townshipData?.weeklyDemand?.[0]?.demand || 0,
+    yearDemand: townshipData?.yearDemand || 0,
+    weeklyDemand: townshipData?.weeklyDemand || [],
+    trend: calculateTrend(townshipData?.weeklyDemand || [])
+  }
+  
+  highlightTownship(township.name)
+  updateTrendChart(selectedTownship.value)
+  showSearchResults.value = false
+}
+
+// 计算趋势
+const calculateTrend = (weeklyData) => {
+  if (!weeklyData || weeklyData.length < 2) return 0
+  const first = weeklyData[0].demand
+  const last = weeklyData[weeklyData.length - 1].demand
+  return Number((((last - first) / first) * 100).toFixed(1))
+}
+
+// 获取趋势样式类
+const getTrendClass = (trend) => {
+  if (trend > 0) return 'text-red-400'
+  if (trend < 0) return 'text-green-400'
+  return 'text-white'
+}
+
+// 更新趋势图
+const updateTrendChart = (township) => {
+  if (!township || !township.weeklyDemand || !chartContainer.value) return
+  
+  if (!chart) {
+    chart = echarts.init(chartContainer.value)
+  }
+  
+  const option = {
+    grid: {
+      top: 8,
+      right: 8,
+      bottom: 24,
+      left: 40,
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: township.weeklyDemand.map((_, index) => `Day ${index + 1}`),
+      axisLine: {
+        lineStyle: { color: 'rgba(255,255,255,0.2)' }
+      },
+      axisLabel: { color: 'rgba(255,255,255,0.6)' }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: {
+        lineStyle: { color: 'rgba(255,255,255,0.2)' }
+      },
+      splitLine: {
+        lineStyle: { color: 'rgba(255,255,255,0.1)' }
+      },
+      axisLabel: { color: 'rgba(255,255,255,0.6)' }
+    },
+    series: [{
+      data: township.weeklyDemand.map(day => day.demand),
+      type: 'line',
+      smooth: true,
+      symbol: 'circle',
+      symbolSize: 8,
+      lineStyle: {
+        width: 3,
+        color: '#0ea5e9'
+      },
+      itemStyle: {
+        color: '#0ea5e9',
+        borderWidth: 2,
+        borderColor: '#fff'
+      },
+      areaStyle: {
+        opacity: 0.2,
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: '#0ea5e9' },
+          { offset: 1, color: 'rgba(14, 165, 233, 0.1)' }
+        ])
+      }
+    }]
+  }
+  
+  chart.setOption(option)
+}
+
+// 在组件卸载时销毁图表
+onBeforeUnmount(() => {
+  if (chart) {
+    chart.dispose()
+    chart = null
+  }
+})
+
+// 监听窗口大小变化
+window.addEventListener('resize', () => {
+  if (chart) {
+    chart.resize()
+  }
+})
+
+// 高亮选中的乡镇
+const highlightTownship = (townshipName) => {
+  scene.traverse((object) => {
+    if (object.userData?.type === 'township') {
+      const material = object.children[0].material
+      if (object.userData.name === townshipName) {
+        material.emissiveIntensity = 0.8
+        gsap.to(object.position, {
+          y: 2,
+          duration: 0.5,
+          ease: 'power2.out'
+        })
+      } else {
+        material.emissiveIntensity = 0.3
+        gsap.to(object.position, {
+          y: 0,
+          duration: 0.5,
+          ease: 'power2.out'
+        })
+      }
+    }
+  })
+}
+
+// 清除高亮效果
+const clearTownshipHighlight = () => {
+  scene.traverse((object) => {
+    if (object.userData?.type === 'township') {
+      const material = object.children[0].material
+      material.emissiveIntensity = 0.3
+      gsap.to(object.position, {
+        y: 0,
+        duration: 0.5,
+        ease: 'power2.out'
+      })
+    }
+  })
+}
+
+// 添加搜索相关的处理函数
+const handleSearchInput = () => {
+  showSearchResults.value = searchQuery.value.length > 0
+}
+
 </script> 
+
+<style scoped>
+/* 添加全局滚动限制 */
+:deep(body) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+}
+
+/* 自定义滚动条样式 */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 2px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 输入框样式优化 */
+:deep(.el-input-number) {
+  width: 100% !important;
+}
+
+:deep(.el-input-number .el-input__wrapper) {
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:deep(.el-input-number .el-input__wrapper:hover) {
+  border-color: #06b6d4;
+}
+
+:deep(.el-input-number .el-input__inner) {
+  color: white !important;
+  text-align: center;
+}
+
+/* 添加乡镇标签组件 */
+.township-label {
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  pointer-events: auto;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transform-origin: center bottom;
+}
+
+.township-label:hover {
+  transform: translate(-50%, -100%) translateY(-20px) scale(1.05);
+  background: rgba(0, 0, 0, 0.8);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2),
+              0 0 20px rgba(6, 182, 212, 0.3);
+}
+
+.township-label.is-selected {
+  background: linear-gradient(45deg, rgba(6, 182, 212, 0.8), rgba(59, 130, 246, 0.8));
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 16px rgba(6, 182, 212, 0.3);
+  animation: pulse 2s infinite;
+}
+
+.label-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.label-text {
+  font-weight: 500;
+}
+
+.label-value {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.label-arrow {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid rgba(0, 0, 0, 0.6);
+}
+
+@keyframes pulse {
+  0% { transform: translate(-50%, -100%) translateY(-20px) scale(1); }
+  50% { transform: translate(-50%, -100%) translateY(-20px) scale(1.05); }
+  100% { transform: translate(-50%, -100%) translateY(-20px) scale(1); }
+}
+
+/* 修改面板位置和样式 */
+.region-stats-panel {
+  position: absolute;
+  top: 170px;  /* 调整到标题下方合适位置 */
+  left: 55%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(280px, 1fr));
+  gap: 1.25rem;
+  padding: 0 2rem;
+  margin: 0 auto;
+  max-width: 1400px;
+  z-index: 10;
+}
+
+/* 优化卡片样式 */
+.stat-card {
+  background: rgba(15, 23, 42, 0.7);  /* 稍微增加不透明度 */
+  backdrop-filter: blur(12px);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* 总量卡片特殊样式 */
+.total-card {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(13, 25, 48, 0.8));
+  border-color: rgba(6, 182, 212, 0.2);
+  box-shadow: 0 8px 32px rgba(6, 182, 212, 0.1);
+}
+
+/* 响应式布局优化 */
+@media (max-width: 1600px) {
+  .region-stats-panel {
+    grid-template-columns: repeat(2, minmax(280px, 1fr));
+    max-width: 1200px;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .region-stats-panel {
+    grid-template-columns: 1fr;
+    padding: 0 1rem;
+    top: 100px;
+  }
+  
+  .stat-card {
+    min-width: unset;
+  }
+}
+
+.stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.region-name {
+  font-size: 1rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-value {
+  margin-bottom: 1rem;
+}
+
+.stat-value .number {
+  font-size: 2rem;
+  font-weight: bold;
+  color: white;
+  margin-right: 0.5rem;
+}
+
+.stat-value .unit {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.stat-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.stat-footer .label {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.stat-footer .compare {
+  font-weight: 500;
+}
+
+.township-detail-panel {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 320px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.panel-header {
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.panel-header h3 {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.close-btn {
+  padding: 4px;
+  border-radius: 6px;
+  transition: all 0.3s;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.panel-content {
+  padding: 16px;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+}
+
+.detail-item .label {
+  opacity: 0.6;
+}
+
+.detail-item .value {
+  font-weight: 500;
+}
+
+/* 添加需水量等级的指示器样式 */
+.demand-level-indicator {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.demand-level-low {
+  background-color: #00ff00;
+  box-shadow: 0 0 8px rgba(0, 255, 0, 0.5);
+}
+
+.demand-level-medium {
+  background-color: #00bcd4;
+  box-shadow: 0 0 8px rgba(0, 188, 212, 0.5);
+}
+
+.demand-level-high {
+  background-color: #ffa726;
+  box-shadow: 0 0 8px rgba(255, 167, 38, 0.5);
+}
+
+.demand-level-critical {
+  background-color: #ff5252;
+  box-shadow: 0 0 8px rgba(255, 82, 82, 0.5);
+}
+
+.township-search-panel {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  width: 300px;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 12px;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.search-box {
+  position: relative;
+}
+
+/* 修改搜索结果列表样式 */
+.search-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 300px;
+  overflow-y: auto;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  z-index: 1001;
+}
+
+.search-result-item {
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.search-result-item:hover,
+.search-result-item.active {
+  background: #f0f9ff;
+  color: #0ea5e9;
+}
+
+.township-region {
+  font-size: 0.875rem;
+  color: #666;
+}
+
+/* 修改趋势图面板样式 */
+.trend-chart-panel {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 400px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  padding: 16px;
+  transform: translateX(120%);
+  transition: transform 0.3s;
+  z-index: 1000;
+}
+
+.trend-chart-panel.panel-visible {
+  transform: translateX(0);
+}
+
+.trend-chart {
+  height: 300px;
+}
+
+/* 添加输入框样式 */
+:deep(.el-input__wrapper) {
+  background: white !important;
+  box-shadow: 0 0 0 1px #e5e7eb !important;
+}
+
+:deep(.el-input__wrapper:hover) {
+  box-shadow: 0 0 0 1px #0ea5e9 !important;
+}
+
+:deep(.el-input__inner) {
+  height: 40px;
+}
+
+:deep(.el-input__prefix) {
+  color: #9ca3af;
+}
+</style>
+

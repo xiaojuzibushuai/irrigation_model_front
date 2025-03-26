@@ -76,6 +76,15 @@ const routes = [
           title: '水量调配',
           requiresAuth: true
         }
+      },
+      {
+        path: 'water-resource',
+        name: 'WaterResource',
+        component: () => import('../views/GISView.vue'),
+        meta: {
+          title: '水资源智能可视化',
+          requiresAuth: true
+        }
       }
     ]
   },

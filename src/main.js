@@ -6,6 +6,7 @@ import ChartContainer from '@/components/ChartContainer.vue'
 import 'element-plus/dist/index.css'
 import './assets/main.css'
 import 'tailwindcss/tailwind.css'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
 const app = createApp(App)
 
@@ -21,6 +22,11 @@ app.component('ChartContainer', ChartContainer)
 // 使用插件
 app.use(router)
 app.use(ElementPlus)
+
+// 全局注册所有图标
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+  app.component(key, component)
+}
 
 // 挂载应用
 app.mount('#app')

@@ -84,7 +84,8 @@ import {
   LightningBoltIcon,
   AdjustmentsIcon,
   ChartPieIcon,
-  LightBulbIcon
+  LightBulbIcon,
+  GlobeIcon
 } from '@heroicons/vue/outline'  // 使用 outline 风格的图标
 import BreadcrumbNav from '@/components/BreadcrumbNav.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
@@ -124,6 +125,11 @@ const menuItems = [
     name: '水量调配',
     path: '/water-distribution',
     icon: BeakerIcon
+  },
+  {
+    name: '水资源智能可视化',
+    path: '/water-resource',
+    icon: GlobeIcon
   }
 ]
 
