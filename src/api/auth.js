@@ -137,7 +137,8 @@ export const GUEST_MESSAGES = {
   waterInflow: '游客账号不支持来水预报功能，请登录后使用',
   irrigation: '游客账号不支持灌溉预报功能，请登录后使用',
   decision: '游客账号智能决策功能仅作展示，请登录后使用',
-  distribution: '游客账号水量调配功能仅作展示，请登录后使用'
+  distribution: '游客账号水量调配功能仅作展示，请登录后使用',
+  gisView: '游客账号水资源智能可视化功能仅作展示，请登录后使用',
 }
 
 export default request 
