@@ -4562,7 +4562,7 @@ watch(currentStep, async (newStep) => {
 .page-title {
   position: fixed;
   top: 5.25rem;
-  left: 55%;
+  left: 60%;
   transform: translateX(-50%);
   z-index: 1000;
   padding: 1rem 2rem;
