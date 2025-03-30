@@ -11,11 +11,10 @@
       <canvas ref="threeCanvas" class="w-full h-full"></canvas>
       
       <!-- 地图标题 -->
-      <div class="absolute top-5 left-1/2 transform -translate-x-1/2 z-40
-                  px-8 py-4 rounded-xl bg-black/20 backdrop-blur-md border border-white/10">
-        <h1 class="text-2xl font-bold">
+      <div class="page-title">
+        <h1>
           <span class="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-             铜山源灌区水资源智能调度需水预测
+            铜山源灌区水资源智能调度需水预测
           </span>
         </h1>
       </div>
@@ -43,8 +42,9 @@
       leave-to-class="translate-x-full"
     >
       <div v-show="showPanel" 
-           class="absolute right-6 top-24 bottom-6 w-[360px] transform z-50 
-                  bg-black/20 backdrop-blur-md rounded-xl border border-white/10">
+      class="crop-panel">
+           <!-- class="absolute right-6 top-24 bottom-6 w-[360px] transform z-50 
+                  bg-black/20 backdrop-blur-md rounded-xl border border-white/10"> -->
         <!-- 面板内容 -->
         <div class="relative h-full flex flex-col">
           <!-- 可滚动的内容区域 -->
@@ -164,10 +164,10 @@
 
     <!-- 数据面板 -->
     <div v-if="selectedTownship" 
-      :style="{ top: '265px',left:'300px' }"
-         class="absolute w-[360px]
+      class="township-detail-panel"
+>         <!-- class="absolute w-[360px]
                 bg-black/40 backdrop-blur-lg rounded-xl border border-cyan-500/30 
-                shadow-lg shadow-black/20 z-1000">
+                shadow-lg shadow-black/20 z-1000" -->
       <div class="p-6">
         <div class="flex justify-between items-center mb-4">
           <h3 class="text-white text-lg font-bold">{{ selectedTownship.name }}</h3>
@@ -3692,17 +3692,6 @@ watch(currentStep, async (newStep) => {
   }
 }
 
-.township-detail-panel {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  width: 320px;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(12px);
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: white;
-}
 
 .panel-header {
   padding: 16px;
@@ -3809,6 +3798,7 @@ watch(currentStep, async (newStep) => {
   border: 1px solid rgba(14, 165, 233, 0.2);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   overflow: hidden;
+  z-index: 1500;  /* 与搜索容器保持同级 */
 }
 
 .search-result-item {
@@ -3872,15 +3862,7 @@ watch(currentStep, async (newStep) => {
   color: #9ca3af;
 }
 
-/* 搜索面板样式优化 */
-.search-panel {
-  position: fixed;
-  top: 165px;
-  left: 500px;
-  transform: translateX(-50%);
-  width: 320px;
-  z-index: 1000;
-}
+
 
 .search-container {
   position: relative;
@@ -3889,6 +3871,7 @@ watch(currentStep, async (newStep) => {
   border-radius: 12px;
   padding: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 1500;  /* 提高搜索容器的层级 */
 }
 
 /* 搜索框样式 */
@@ -3919,6 +3902,7 @@ watch(currentStep, async (newStep) => {
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   overflow: hidden;
+  z-index: 1500;  /* 确保搜索结果列表在最上层 */
 }
 
 .search-results-header {
@@ -4011,13 +3995,41 @@ watch(currentStep, async (newStep) => {
 /* 经纬度输入面板 */
 .coordinate-input-panel {
   position: fixed;
-  top: 155px;
-  left: 310px;
-  width: 320px;
+  top: calc(9.5rem); /* 搜索面板下方固定距离 */
+  left: 30.5em; /* 与搜索面板对齐 */
+  /* width: 320px; */
+  transform: translateX(-50%);
+  width: 20rem;
   z-index: 1000;
+
+
+  /* 
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.75rem; */
+
+  
+  /* 响应式布局 */
+  @media (max-width: 64rem) {
+    width: 18rem;
+  }
+  
+  @media (max-width: 48rem) {
+    width: 16rem;
+  }
+  
+  @media (max-width: 40rem) {
+    width: 90%;
+    left: 50%;
+    transform: translateX(-50%);
+    top: auto;
+    bottom: 10rem; /* 在移动端时，保持在搜索面板和数据面板之间 */
+  }
 }
 
-.input-container {
+/* .input-container {
   display: flex;
   gap: 12px;
   align-items: flex-end;
@@ -4032,7 +4044,7 @@ watch(currentStep, async (newStep) => {
 .input-group label {
   font-size: 12px;
   color: rgba(255, 255, 255, 0.6);
-}
+} */
 
 /* 点位需水量面板 */
 .point-demand-panel {
@@ -4045,6 +4057,7 @@ watch(currentStep, async (newStep) => {
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  z-index: 1200;
 }
 
 .panel-header {
@@ -4313,5 +4326,370 @@ watch(currentStep, async (newStep) => {
     font-size: 0.875rem;
   }
 }
+
+/* 添加父容器样式 */
+.gis-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 地图容器样式 */
+.map-container {
+  width: 100%;
+  height: 100%;
+}
+
+
+
+/* 区域统计面板样式 */
+.stats-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  gap: 12px;
+  padding: 0 24px;
+  width: fit-content;
+  max-width: calc(100vw - 48px);
+  overflow-x: auto;
+  
+  /* 隐藏滚动条但保持功能 */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* 统计卡片样式 */
+.stat-card {
+  flex: 0 0 auto;
+  width: 220px;
+  min-width: 200px;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(12px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px;
+  transition: all 0.3s ease;
+  
+  /* 响应式调整 */
+  @media (min-width: 1920px) {
+    width: 280px;
+    padding: 16px;
+  }
+  
+  @media (max-width: 1440px) {
+    width: 200px;
+    padding: 10px;
+  }
+  
+  @media (max-width: 640px) {
+    width: 180px;
+    padding: 8px;
+  }
+}
+
+/* 切换按钮组样式 */
+/* 切换按钮组 */
+.toggle-button-group {
+  position: absolute;
+  top: 5rem;
+  right: 50%;
+  transform: translateX(50%);
+  z-index: 1000;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(0.75rem);
+  border-radius: 0.5rem;
+  
+  @media (max-width: 40rem) {
+    width: 90%;
+    justify-content: center;
+    top: auto;
+    bottom: 22rem;
+  }
+} 
+
+/* 趋势图面板样式 */
+.trend-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 480px;
+  max-height: calc(100vh - 200px);
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  border-radius: 12px;
+  border: 1px solid rgba(6, 182, 212, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  z-index: 1100;
+  overflow-y: auto;
+  
+  @media (max-width: 640px) {
+    width: calc(100% - 32px);
+    max-height: calc(100vh - 160px);
+  }
+}
+
+/* 搜索面板样式 - 放在切换按钮组下方 */
+.search-panel {
+  position: fixed;
+  top: 10rem;
+  left: 30.5em;
+  transform: translateX(-50%);
+  width: 20rem;
+  max-width: 90%;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 1600;  /* 确保在详情面板之上 */
+  
+  @media (max-width: 64rem) {
+    width: 18rem;
+  }
+  
+  @media (max-width: 48rem) {
+    width: 16rem;
+  }
+  
+  @media (max-width: 40rem) {
+    width: 90%;
+    left: 50%;
+    transform: translateX(-50%);
+    top: auto;
+    bottom: 8rem;
+  }
+}
+
+/* 区域统计面板样式 */
+.stats-container {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0 1.5rem;
+  width: fit-content;
+  max-width: 90%;
+  overflow-x: auto;
+}
+
+/* 数据面板样式 */
+.township-detail-panel {
+  position: fixed;
+  top: calc(10rem + 6rem); /* 搜索面板下方固定距离 */
+  left: 30.5em; /* 与搜索面板对齐 */
+  transform: translateX(-50%);
+  width: 22.5rem;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  border-radius: 0.75rem;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.2);
+  z-index: 1300;  /* 保持详情面板在较低层级 */
+  color: white;
+  overflow-y: auto;
+  transition: all 0.3s ease;
+  
+  /* 响应式布局 */
+  @media (max-width: 64rem) {
+    width: 20rem;
+  }
+  
+  @media (max-width: 48rem) {
+    width: 18rem;
+  }
+  
+  @media (max-width: 40rem) {
+    width: 90%;
+    left: 50%;
+    top: auto;
+    bottom: 15rem; /* 在移动端时，保持在搜索面板上方 */
+    max-height: 40vh;
+  }
+}
+
+/* 趋势图面板样式 */
+.trend-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 30rem;
+  max-height: calc(100vh - 12.5rem);
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  border-radius: 0.75rem;
+  border: 1px solid rgba(6, 182, 212, 0.2);
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.3);
+  z-index: 1100;
+  overflow-y: auto;
+  
+  @media (max-width: 40rem) {
+    width: calc(100% - 2rem);
+    max-height: calc(100vh - 10rem);
+  }
+}
+
+/* 统一的父容器 */
+.gis-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 地图容器 */
+.map-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* 地图标题 */
+.page-title {
+  position: fixed;
+  top: 5.25rem;
+  left: 55%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  padding: 1rem 2rem;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.2);
+  text-align: center;
+  width: fit-content;
+  max-width: calc(100% - 3rem);
+  
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    
+    @media (max-width: 64rem) {
+      font-size: 1.25rem;
+    }
+  }
+  
+  /* 响应式布局 */
+  @media (max-width: 64rem) {
+    padding: 0.75rem 1.5rem;
+  }
+  
+  @media (max-width: 48rem) {
+    padding: 0.75rem 1.25rem;
+    top: 1rem;
+  }
+  
+  @media (max-width: 40rem) {
+    width: calc(100% - 2rem);
+    padding: 0.5rem 1rem;
+    
+    h1 {
+      font-size: 1.125rem;
+    }
+  }
+}
+
+/* 作物筛选面板 */
+.crop-panel {
+  position: fixed;
+  top: 6rem;
+  right: 1.5rem;
+  width: 22.5rem;
+  height: calc(100vh - 12rem);
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  border-radius: 0.75rem;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.2);
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* 修改为 hidden */
+
+  /* 响应式布局部分保持不变... */
+}
+
+/* 作物面板内容区域 */
+.crop-panel-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  gap: 1rem;
+  overflow: hidden; /* 修改为 hidden */
+}
+
+/* 作物选择区域 - 固定高度 */
+.crop-selection {
+  flex: 0 0 auto;
+  max-height: 12rem; /* 限制作物选择区域高度 */
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  
+  /* 滚动条样式保持不变... */
+}
+
+/* 已选作物区域 - 可滚动区域 */
+.selected-crops {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  
+  /* 限制显示高度为两个项目 */
+  max-height: calc(5.5rem * 2 + 1rem); /* 每个项目高度5.5rem + 间距1rem */
+  
+  /* 滚动条样式保持不变... */
+}
+
+/* 作物项样式 */
+.crop-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  height: 5.5rem; /* 固定每个项目的高度 */
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+
+/* 区域统计面板 */
+.stats-container {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0 1.5rem;
+  width: fit-content;
+  max-width: 90%;
+  overflow-x: auto;
+  
+  @media (max-width: 40rem) {
+    bottom: 1rem;
+  }
+}
+
+
 </style>
 

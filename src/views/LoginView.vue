@@ -165,10 +165,13 @@
       </div>
     </div>
 
-    <!-- 修改版权信息位置和样式 -->
-    <div class="fixed bottom-0 left-0 right-0 mx-auto w-full py-4 text-center text-white/70 text-sm backdrop-blur-sm bg-black/10">
-      <p>武汉大学罗玉峰课题组(水利水电学院/国家水资源重点实验室)研制</p>
-      <p class="mt-1 text-xs">© {{ new Date().getFullYear() }} All Rights Reserved</p>
+    <!-- 版权信息 -->
+    <div class="copyright-container">
+      <div class="copyright-text">
+        <span class="org-name">武汉大学罗玉峰课题组(水利水电学院/国家水资源重点实验室)</span>
+        <br/>
+        <span class="year">© {{ new Date().getFullYear() }} All Rights Reserved</span>
+      </div>
     </div>
   </div>
 </template>
@@ -183,7 +186,6 @@ import {
   EyeOffIcon,
   UserIcon
 } from '@heroicons/vue/outline'
-import SpinnerIcon from '@/components/icons/SpinnerIcon.vue'
 import * as THREE from 'three'
 
 const router = useRouter()
@@ -688,6 +690,235 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+/* 登录页面容器 */
+.min-h-screen {
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* 主要内容区域 */
+.sm\:mx-auto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 2rem 0;
+}
+
+/* 版权信息容器 */
+.copyright-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  padding: 1rem;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(8px);
+  
+  @media (max-width: 64rem) {
+    padding: 0.875rem;
+  }
+  
+  @media (max-width: 48rem) {
+    padding: 0.75rem;
+  }
+  
+  @media (max-width: 40rem) {
+    background: transparent;
+    backdrop-filter: none;
+  }
+  
+  /* 版权文本 */
+  .copyright-text {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    max-width: 90%;
+    margin: 0 auto;
+    
+    @media (max-width: 48rem) {
+      font-size: 0.75rem;
+    }
+    
+    /* 机构名称 */
+    .org-name {
+      display: inline-block;
+      
+      @media (max-width: 40rem) {
+        display: block;
+        margin-bottom: 0.25rem;
+      }
+    }
+    
+    /* 年份 */
+    .year {
+      font-size: 0.75rem;
+      opacity: 0.8;
+      display: inline-block;
+      
+      @media (max-width: 48rem) {
+        font-size: 0.675rem;
+      }
+    }
+  }
+}
+
+/* 登录页面容器 */
+.login-container {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  
+  @media (min-width: 640px) {
+    padding: 3rem;
+  }
+}
+
+/* Logo容器 */
+.logo-container {
+  width: 100%;
+  max-width: 24rem;
+  margin: 0 auto;
+  text-align: center;
+  
+  .logo-wrapper {
+    width: 8rem;
+    height: 8rem;
+    margin: 0 auto;
+    
+    @media (min-width: 640px) {
+      width: 10rem;
+      height: 10rem;
+    }
+  }
+  
+  h2 {
+    margin-top: 1.5rem;
+    font-size: 1.875rem;
+    
+    @media (max-width: 640px) {
+      font-size: 1.5rem;
+    }
+  }
+  
+  p {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    
+    @media (max-width: 640px) {
+      font-size: 0.75rem;
+    }
+  }
+}
+
+/* 登录表单容器 */
+.form-container {
+  width: 100%;
+  max-width: 24rem;
+  margin: 2rem auto 0;
+  padding: 2rem;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  
+  @media (max-width: 640px) {
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  
+  .input-group {
+    margin-bottom: 1.5rem;
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      
+      @media (max-width: 640px) {
+        font-size: 0.75rem;
+      }
+    }
+    
+    input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      
+      @media (max-width: 640px) {
+        padding: 0.5rem 0.75rem;
+      }
+    }
+  }
+  
+  .remember-forgot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    
+    @media (max-width: 640px) {
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+  }
+  
+  .button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      
+      @media (max-width: 640px) {
+        padding: 0.625rem;
+      }
+    }
+  }
+}
+
+/* 3D背景容器 */
+.background-container {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  
+  canvas {
+    width: 100%;
+    height: 100%;
+    filter: blur(0.5px);
+  }
+  
+  .gradient-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center,
+      rgba(0, 163, 255, 0) 0%,
+      rgba(0, 43, 77, 0.3) 50%,
+      rgba(0, 27, 61, 0.5) 100%
+    );
+  }
+}
+
 /* 渐变遮罩 - 高科技感配色 */
 .bg-gradient-radial {
   background: radial-gradient(circle at center, 
