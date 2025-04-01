@@ -34,7 +34,7 @@
       </button> -->
     </div>
 
-    <!-- 作物筛选面板 -->
+    <!-- 作物配置面板 -->
     <Transition
       enter-active-class="transition-all duration-500 ease-out"
       leave-active-class="transition-all duration-500 ease-in"
@@ -454,123 +454,123 @@
   </div>
 
   <!-- 作物配置面板 -->
-  <div v-show="activePanel === 'crop'" class="crop-config-panel">
-    <div class="relative h-full flex flex-col">
-      <!-- 可滚动的内容区域 -->
-      <div class="flex-1 overflow-y-auto scrollbar-thin p-6 relative">
-        <!-- 作物选择区域 -->
-        <div class="mb-8">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm text-white/60">选择作物类型</h3>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-white/40">
-                已选 {{ selectedCrops.length }}/10
-              </span>
-              <button class="p-1.5 hover:bg-white/10 rounded-full transition-colors text-white/60"
-                      @click="showPanel = false">
-                <el-icon><Close /></el-icon>
-              </button>
-            </div>
-          </div>
+<!--  <div v-show="activePanel === 'crop'" class="crop-config-panel">-->
+<!--    <div class="relative h-full flex flex-col">-->
+<!--      &lt;!&ndash; 可滚动的内容区域 &ndash;&gt;-->
+<!--      <div class="flex-1 overflow-y-auto scrollbar-thin p-6 relative">-->
+<!--        &lt;!&ndash; 作物选择区域 &ndash;&gt;-->
+<!--        <div class="mb-8">-->
+<!--          <div class="flex items-center justify-between mb-3">-->
+<!--            <h3 class="text-sm text-white/60">选择作物类型</h3>-->
+<!--            <div class="flex items-center gap-2">-->
+<!--              <span class="text-xs text-white/40">-->
+<!--                已选 {{ selectedCrops.length }}/10-->
+<!--              </span>-->
+<!--              <button class="p-1.5 hover:bg-white/10 rounded-full transition-colors text-white/60"-->
+<!--                      @click="showPanel = false">-->
+<!--                <el-icon><Close /></el-icon>-->
+<!--              </button>-->
+<!--            </div>-->
+<!--          </div>-->
 
-          <!-- 作物选择网格 -->
-          <div class="grid grid-cols-3 gap-2">
-            <button v-for="crop in availableCrops"
-                    :key="crop.value"
-                    :disabled="selectedCrops.length >= 10 && !selectedCrops.includes(crop.value)"
-                    class="relative group p-3 rounded-lg border transition-all duration-300
-                           hover:scale-105 hover:shadow-lg"
-            :class="[
-                        selectedCrops.includes(crop.value)
-                          ? 'border-cyan-500/50 bg-gradient-to-br from-cyan-500/30 to-blue-500/30 shadow-cyan-500/25'
-                          : 'border-white/10 hover:bg-white/10',
-                        selectedCrops.length >= 10 && !selectedCrops.includes(crop.value)
-                          ? 'opacity-50 cursor-not-allowed'
-                          : ''
-                      ]"
-                      @click="toggleCrop(crop)">
-              <!-- 作物图标和名称布局优化 -->
-              <div class="flex flex-col items-center">
-                <div class="text-2xl mb-1 transform transition-transform group-hover:scale-110">
-                  {{ crop.icon }}
-                </div>
-                <div class="text-xs font-medium text-white">{{ crop.label }}</div>
-              </div>
+<!--          &lt;!&ndash; 作物选择网格 &ndash;&gt;-->
+<!--          <div class="grid grid-cols-3 gap-2">-->
+<!--            <button v-for="crop in availableCrops"-->
+<!--                    :key="crop.value"-->
+<!--                    :disabled="selectedCrops.length >= 10 && !selectedCrops.includes(crop.value)"-->
+<!--                    class="relative group p-3 rounded-lg border transition-all duration-300-->
+<!--                           hover:scale-105 hover:shadow-lg"-->
+<!--            :class="[-->
+<!--                        selectedCrops.includes(crop.value)-->
+<!--                          ? 'border-cyan-500/50 bg-gradient-to-br from-cyan-500/30 to-blue-500/30 shadow-cyan-500/25'-->
+<!--                          : 'border-white/10 hover:bg-white/10',-->
+<!--                        selectedCrops.length >= 10 && !selectedCrops.includes(crop.value)-->
+<!--                          ? 'opacity-50 cursor-not-allowed'-->
+<!--                          : ''-->
+<!--                      ]"-->
+<!--                      @click="toggleCrop(crop)">-->
+<!--              &lt;!&ndash; 作物图标和名称布局优化 &ndash;&gt;-->
+<!--              <div class="flex flex-col items-center">-->
+<!--                <div class="text-2xl mb-1 transform transition-transform group-hover:scale-110">-->
+<!--                  {{ crop.icon }}-->
+<!--                </div>-->
+<!--                <div class="text-xs font-medium text-white">{{ crop.label }}</div>-->
+<!--              </div>-->
 
-              <!-- 选中状态指示器 -->
-              <div class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-cyan-500 transform scale-0 transition-transform duration-300"
-                   :class="{ 'scale-100': selectedCrops.includes(crop.value) }">
-              </div>
-            </button>
-          </div>
-        </div>
+<!--              &lt;!&ndash; 选中状态指示器 &ndash;&gt;-->
+<!--              <div class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-cyan-500 transform scale-0 transition-transform duration-300"-->
+<!--                   :class="{ 'scale-100': selectedCrops.includes(crop.value) }">-->
+<!--              </div>-->
+<!--            </button>-->
+<!--          </div>-->
+<!--        </div>-->
 
-        <!-- 已选作物面积设置 -->
-        <div class="space-y-4">
-          <TransitionGroup
-            enter-active-class="transition-all duration-300 ease-out"
-            enter-from-class="opacity-0 -translate-y-4"
-            leave-active-class="transition-all duration-300 ease-in"
-            leave-to-class="opacity-0 translate-y-4"
-          >
-            <div v-for="crop in selectedCropDetails"
-                 :key="crop.value"
-                 class="p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-              <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                  <span class="text-xl">{{ crop.icon }}</span>
-                  <span class="text-sm text-white/90">{{ crop.label }}</span>
-                </div>
-                <button class="p-1 hover:bg-white/10 rounded-full transition-colors"
-                        @click="removeCrop(crop)">
-                  <el-icon class="text-white/60"><Close /></el-icon>
-              </button>
-              </div>
+<!--        &lt;!&ndash; 已选作物面积设置 &ndash;&gt;-->
+<!--        <div class="space-y-4">-->
+<!--          <TransitionGroup-->
+<!--            enter-active-class="transition-all duration-300 ease-out"-->
+<!--            enter-from-class="opacity-0 -translate-y-4"-->
+<!--            leave-active-class="transition-all duration-300 ease-in"-->
+<!--            leave-to-class="opacity-0 translate-y-4"-->
+<!--          >-->
+<!--            <div v-for="crop in selectedCropDetails"-->
+<!--                 :key="crop.value"-->
+<!--                 class="p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">-->
+<!--              <div class="flex items-center justify-between mb-3">-->
+<!--                <div class="flex items-center gap-2">-->
+<!--                  <span class="text-xl">{{ crop.icon }}</span>-->
+<!--                  <span class="text-sm text-white/90">{{ crop.label }}</span>-->
+<!--                </div>-->
+<!--                <button class="p-1 hover:bg-white/10 rounded-full transition-colors"-->
+<!--                        @click="removeCrop(crop)">-->
+<!--                  <el-icon class="text-white/60"><Close /></el-icon>-->
+<!--              </button>-->
+<!--              </div>-->
 
-              <!-- 面积输入 -->
-              <div class="flex items-center gap-4">
-                <div class="flex-1">
-                  <el-slider
-                    v-model="cropAreas[crop.value]"
-                    :min="0"
-                    :max="2000"
-                    :step="10"
-                    :show-tooltip="false"
-                    @input="updateWaterDemand"
-                  />
-                </div>
-                <div class="w-32 flex-shrink-0">
-                  <el-input-number
-                    v-model="cropAreas[crop.value]"
-                    :min="0"
-                    :max="2000"
-                    :step="10"
-                    size="small"
-                    class="w-full"
-                    @change="updateWaterDemand"
-                  >
-                    <template #suffix>亩</template>
-                  </el-input-number>
-                </div>
-              </div>
-            </div>
-          </TransitionGroup>
-        </div>
-      </div>
+<!--              &lt;!&ndash; 面积输入 &ndash;&gt;-->
+<!--              <div class="flex items-center gap-4">-->
+<!--                <div class="flex-1">-->
+<!--                  <el-slider-->
+<!--                    v-model="cropAreas[crop.value]"-->
+<!--                    :min="0"-->
+<!--                    :max="2000"-->
+<!--                    :step="10"-->
+<!--                    :show-tooltip="false"-->
+<!--                    @input="updateWaterDemand"-->
+<!--                  />-->
+<!--                </div>-->
+<!--                <div class="w-32 flex-shrink-0">-->
+<!--                  <el-input-number-->
+<!--                    v-model="cropAreas[crop.value]"-->
+<!--                    :min="0"-->
+<!--                    :max="2000"-->
+<!--                    :step="10"-->
+<!--                    size="small"-->
+<!--                    class="w-full"-->
+<!--                    @change="updateWaterDemand"-->
+<!--                  >-->
+<!--                    <template #suffix>亩</template>-->
+<!--                  </el-input-number>-->
+<!--                </div>-->
+<!--              </div>-->
+<!--            </div>-->
+<!--          </TransitionGroup>-->
+<!--        </div>-->
+<!--      </div>-->
 
-      <!-- 固定的底部按钮 -->
-      <div class="flex-none px-6 py-4">
-        <button class="w-full py-3 px-6 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500
-                       hover:from-cyan-400 hover:to-blue-400 transition-colors font-medium
-                       shadow-lg hover:shadow-cyan-500/25"
-                @click="applyChanges">
-          应用更改
-        </button>
-      </div>
-    </div>
-  </div>
+<!--      &lt;!&ndash; 固定的底部按钮 &ndash;&gt;-->
+<!--      <div class="flex-none px-6 py-4">-->
+<!--        <button class="w-full py-3 px-6 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500-->
+<!--                       hover:from-cyan-400 hover:to-blue-400 transition-colors font-medium-->
+<!--                       shadow-lg hover:shadow-cyan-500/25"-->
+<!--                @click="applyChanges">-->
+<!--          应用更改-->
+<!--        </button>-->
+<!--      </div>-->
+<!--    </div>-->
+<!--  </div>-->
 
-    <!-- 2. 添加点位趋势图面板 -->
+    <!-- 添加点位趋势图面板 -->
     <Transition
     enter-active-class="transition-all duration-300 ease-out"
     leave-active-class="transition-all duration-300 ease-in"
