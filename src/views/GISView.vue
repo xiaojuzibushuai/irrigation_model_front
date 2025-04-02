@@ -1,77 +1,79 @@
 <template>
 
-<!-- 统一的父容器，确保所有元素相对它定位 -->
-<div class="relative w-full h-screen overflow-hidden">
-  <!-- 添加 overflow-hidden 到根容器 -->
-  <div class="w-full h-screen overflow-hidden">
-    <!-- 地图容器 -->
-    <div class="relative w-full h-full transition-all duration-500"
-         :class="{ 'pr-[400px]': showPanel }">
-      <!-- 3D 场景容器 -->
-      <canvas ref="threeCanvas" class="w-full h-full"></canvas>
+  <!-- 统一的父容器，确保所有元素相对它定位 -->
+  <div class="relative w-full h-screen overflow-hidden">
+    <!-- 添加 overflow-hidden 到根容器 -->
+    <div class="w-full h-screen overflow-hidden">
+      <!-- 地图容器 -->
+      <div class="relative w-full h-full transition-all duration-500"
+           :class="{ 'pr-[400px]': showPanel }">
+        <!-- 3D 场景容器 -->
+        <canvas ref="threeCanvas" class="w-full h-full"></canvas>
 
-      <!-- 地图标题 -->
-      <div class="page-title">
-        <h1>
+        <!-- 地图标题 -->
+        <div class="page-title">
+          <h1>
           <span class="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
             铜山源灌区水资源智能调度需水预测
           </span>
-        </h1>
+          </h1>
+        </div>
+
+        <!-- 恢复作物配置按钮原来的样式
+        <button v-if="!showPanel"
+        :style="{ right: '80px',top:'38px' }"
+                class="absolute p-4 rounded-xl bg-gradient-to-r from-cyan-500/80 to-blue-500/80
+                       backdrop-blur-md hover:from-cyan-400 hover:to-blue-400
+                       transition-all duration-300 shadow-lg hover:shadow-cyan-500/25
+                       flex items-center gap-2 z-40"
+                @click="showPanel = true">
+          <el-icon class="text-white text-xl">
+            <Setting />
+          </el-icon>
+          <span class="text-white text-sm font-medium">作物配置</span>
+        </button> -->
       </div>
 
-      <!-- 恢复作物配置按钮原来的样式
-      <button v-if="!showPanel"
-      :style="{ right: '80px',top:'38px' }"
-              class="absolute p-4 rounded-xl bg-gradient-to-r from-cyan-500/80 to-blue-500/80
-                     backdrop-blur-md hover:from-cyan-400 hover:to-blue-400
-                     transition-all duration-300 shadow-lg hover:shadow-cyan-500/25
-                     flex items-center gap-2 z-40"
-              @click="showPanel = true">
-        <el-icon class="text-white text-xl">
-          <Setting />
-        </el-icon>
-        <span class="text-white text-sm font-medium">作物配置</span>
-      </button> -->
-    </div>
-
-    <!-- 作物筛选面板 -->
-    <Transition
-      enter-active-class="transition-all duration-500 ease-out"
-      leave-active-class="transition-all duration-500 ease-in"
-      enter-from-class="translate-x-full"
-      leave-to-class="translate-x-full"
-    >
-      <div v-show="showPanel"
-      class="crop-panel">
-           <!-- class="absolute right-6 top-24 bottom-6 w-[360px] transform z-50
-                  bg-black/20 backdrop-blur-md rounded-xl border border-white/10"> -->
-        <!-- 面板内容 -->
-        <div class="relative h-full flex flex-col">
-          <!-- 可滚动的内容区域 -->
-          <div class="flex-1 overflow-y-auto scrollbar-thin p-6 relative">
-            <!-- 作物选择区域 -->
-            <div class="mb-8">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="text-sm text-white/60">选择作物类型</h3>
-                <div class="flex items-center gap-2">
+      <!-- 作物筛选面板 -->
+      <Transition
+          enter-active-class="transition-all duration-500 ease-out"
+          leave-active-class="transition-all duration-500 ease-in"
+          enter-from-class="translate-x-full"
+          leave-to-class="translate-x-full"
+      >
+        <div v-show="showPanel"
+             class="crop-panel">
+          <!-- class="absolute right-6 top-24 bottom-6 w-[360px] transform z-50
+                 bg-black/20 backdrop-blur-md rounded-xl border border-white/10"> -->
+          <!-- 面板内容 -->
+          <div class="relative h-full flex flex-col">
+            <!-- 可滚动的内容区域 -->
+            <div class="flex-1 overflow-y-auto scrollbar-thin p-6 relative">
+              <!-- 作物选择区域 -->
+              <div class="mb-8">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm text-white/60">选择作物类型</h3>
+                  <div class="flex items-center gap-2">
                   <span class="text-xs text-white/40">
                     已选 {{ selectedCrops.length }}/10
                   </span>
-                  <button class="p-1.5 hover:bg-white/10 rounded-full transition-colors text-white/60"
-                          @click="showPanel = false">
-                    <el-icon><Close /></el-icon>
-                  </button>
+                    <button class="p-1.5 hover:bg-white/10 rounded-full transition-colors text-white/60"
+                            @click="showPanel = false">
+                      <el-icon>
+                        <Close/>
+                      </el-icon>
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <!-- 作物选择网格 -->
-              <div class="grid grid-cols-3 gap-2">
-                <button v-for="crop in availableCrops"
-                        :key="crop.value"
-                        :disabled="selectedCrops.length >= 10 && !selectedCrops.includes(crop.value)"
-                        class="relative group p-3 rounded-lg border transition-all duration-300
+                <!-- 作物选择网格 -->
+                <div class="grid grid-cols-3 gap-2">
+                  <button v-for="crop in availableCrops"
+                          :key="crop.value"
+                          :disabled="selectedCrops.length >= 10 && !selectedCrops.includes(crop.value)"
+                          class="relative group p-3 rounded-lg border transition-all duration-300
                                hover:scale-105 hover:shadow-lg"
-              :class="[
+                          :class="[
                           selectedCrops.includes(crop.value)
                             ? 'border-cyan-500/50 bg-gradient-to-br from-cyan-500/30 to-blue-500/30 shadow-cyan-500/25'
                             : 'border-white/10 hover:bg-white/10',
@@ -79,701 +81,617 @@
                             ? 'opacity-50 cursor-not-allowed'
                             : ''
                         ]"
-                        @click="toggleCrop(crop)">
-                  <!-- 作物图标和名称布局优化 -->
-                  <div class="flex flex-col items-center">
-                    <div class="text-2xl mb-1 transform transition-transform group-hover:scale-110">
-                      {{ crop.icon }}
+                          @click="toggleCrop(crop)">
+                    <!-- 作物图标和名称布局优化 -->
+                    <div class="flex flex-col items-center">
+                      <div class="text-2xl mb-1 transform transition-transform group-hover:scale-110">
+                        {{ crop.icon }}
+                      </div>
+                      <div class="text-xs font-medium text-white">{{ crop.label }}</div>
                     </div>
-                    <div class="text-xs font-medium text-white">{{ crop.label }}</div>
-                  </div>
 
-                  <!-- 选中状态指示器 -->
-                  <div class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-cyan-500 transform scale-0 transition-transform duration-300"
-                       :class="{ 'scale-100': selectedCrops.includes(crop.value) }"></div>
-            </button>
-          </div>
-        </div>
-
-            <!-- 已选作物面积设置 -->
-            <div class="space-y-4">
-              <TransitionGroup
-                enter-active-class="transition-all duration-300 ease-out"
-                enter-from-class="opacity-0 -translate-y-4"
-                leave-active-class="transition-all duration-300 ease-in"
-                leave-to-class="opacity-0 translate-y-4"
-              >
-                <div v-for="crop in selectedCropDetails"
-                     :key="crop.value"
-                     class="p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                  <div class="flex items-center justify-between mb-3">
-                    <div class="flex items-center gap-2">
-                      <span class="text-xl">{{ crop.icon }}</span>
-                      <span class="text-sm text-white/90">{{ crop.label }}</span>
-                    </div>
-                    <button class="p-1 hover:bg-white/10 rounded-full transition-colors"
-                            @click="removeCrop(crop)">
-                      <el-icon class="text-white/60"><Close /></el-icon>
-            </button>
-          </div>
-
-                  <!-- 面积输入 -->
-                  <div class="flex items-center gap-4">
-                    <div class="flex-1">
-                      <el-slider
-                        v-model="cropAreas[crop.value]"
-                        :min="0"
-                        :max="2000"
-                        :step="10"
-                        :show-tooltip="false"
-                        @input="updateWaterDemand"
-                      />
-        </div>
-                    <div class="w-32 flex-shrink-0">
-                      <el-input-number
-                        v-model="cropAreas[crop.value]"
-                        :min="0"
-                        :max="2000"
-                        :step="10"
-                        size="small"
-                        class="w-full"
-                        @change="updateWaterDemand"
-                      >
-                        <template #suffix>亩</template>
-                      </el-input-number>
-                    </div>
-                  </div>
+                    <!-- 选中状态指示器 -->
+                    <div
+                        class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-cyan-500 transform scale-0 transition-transform duration-300"
+                        :class="{ 'scale-100': selectedCrops.includes(crop.value) }"></div>
+                  </button>
                 </div>
-              </TransitionGroup>
+              </div>
+
+              <!-- 已选作物面积设置 -->
+              <div class="space-y-4">
+                <TransitionGroup
+                    enter-active-class="transition-all duration-300 ease-out"
+                    enter-from-class="opacity-0 -translate-y-4"
+                    leave-active-class="transition-all duration-300 ease-in"
+                    leave-to-class="opacity-0 translate-y-4"
+                >
+                  <div v-for="crop in selectedCropDetails"
+                       :key="crop.value"
+                       class="p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                    <div class="flex items-center justify-between mb-3">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xl">{{ crop.icon }}</span>
+                        <span class="text-sm text-white/90">{{ crop.label }}</span>
+                      </div>
+                      <button class="p-1 hover:bg-white/10 rounded-full transition-colors"
+                              @click="removeCrop(crop)">
+                        <el-icon class="text-white/60">
+                          <Close/>
+                        </el-icon>
+                      </button>
+                    </div>
+
+                    <!-- 面积输入 -->
+                    <div class="flex items-center gap-4">
+                      <div class="flex-1">
+                        <el-slider
+                            v-model="cropAreas[crop.value]"
+                            :min="0"
+                            :max="2000"
+                            :step="10"
+                            :show-tooltip="false"
+                            @input="updateWaterDemand"
+                        />
+                      </div>
+                      <div class="w-32 flex-shrink-0">
+                        <el-input-number
+                            v-model="cropAreas[crop.value]"
+                            :min="0"
+                            :max="2000"
+                            :step="10"
+                            size="small"
+                            class="w-full"
+                            @change="updateWaterDemand"
+                        >
+                          <template #suffix>亩</template>
+                        </el-input-number>
+                      </div>
+                    </div>
+                  </div>
+                </TransitionGroup>
+              </div>
+
             </div>
 
-          </div>
-
-          <!-- 固定的底部按钮 -->
-          <div class="flex-none px-6 py-4">
-            <button class="w-full py-3 px-6 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500
+            <!-- 固定的底部按钮 -->
+            <div class="flex-none px-6 py-4">
+              <button class="w-full py-3 px-6 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500
                          hover:from-cyan-400 hover:to-blue-400 transition-colors font-medium
                          shadow-lg hover:shadow-cyan-500/25"
-                    @click="applyChanges">
-              应用更改
-          </button>
-        </div>
-      </div>
-    </div>
-    </Transition>
-
-    <!-- 数据面板 -->
-    <div v-if="selectedTownship"
-      class="township-detail-panel"
->         <!-- class="absolute w-[360px]
-                bg-black/40 backdrop-blur-lg rounded-xl border border-cyan-500/30
-                shadow-lg shadow-black/20 z-1000" -->
-      <div class="p-6">
-        <div class="flex justify-between items-center mb-4">
-          <h3 class="text-white text-lg font-bold">{{ selectedTownship.name }}</h3>
-          <button class="p-2 hover:bg-white/10 rounded-full transition-colors text-white/60"
-                  @click="selectedTownship = null">
-            <el-icon><Close /></el-icon>
-          </button>
-    </div>
-
-        <!-- 需水量数据 -->
-        <div class="grid grid-cols-2 gap-4 mb-6">
-          <div class="text-center p-3 bg-white/5 rounded-lg">
-            <div class="text-cyan-400 text-sm mb-1">当前需水量</div>
-            <div class="text-white text-lg">
-              <animated-number :value="selectedTownship.waterDemand" /> 万m³
-  </div>
-          </div>
-          <div class="text-center p-3 bg-white/5 rounded-lg">
-            <div class="text-cyan-400 text-sm mb-1">预测趋势</div>
-            <div :class="getTrendClass(selectedTownship.trend)">
-              {{ selectedTownship.trend > 0 ? '+' : '' }}{{ selectedTownship.trend }}%
-            </div>
-          </div>
-        </div>
-
-        <!-- 修改未来趋势图表 -->
-        <div class="mt-4">
-          <div class="text-sm text-cyan-400 mb-2 flex items-center justify-between">
-            <span>未来7天需水预测</span>
-            <span class="text-xs text-white/60">单位: 万m³/天</span>
-          </div>
-          <div ref="chartContainer" class="w-full h-48 bg-black/20 rounded-lg p-2"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 悬浮提示 -->
-    <div v-if="hoveredTownship && !selectedTownship"
-         :style="{ left: hoverPos.x + 'px', top: hoverPos.y + 'px' }"
-         class="absolute z-50 bg-black/80 text-white p-3 rounded pointer-events-none">
-      <div class="font-bold mb-1">{{ hoveredTownship.name }}</div>
-      <div class="text-sm">需水量: {{ hoveredTownship.waterDemand }}万m³/天</div>
-      <div v-if="hoveredTownship.isWarning"
-           class="text-red-400 text-sm mt-1">
-        ⚠️ 低于安全阈值
-      </div>
-    </div>
-
-    <!-- 加载状态 -->
-    <div v-if="isLoading"
-         class="absolute inset-0 flex items-center justify-center bg-black/50">
-      <el-icon class="text-4xl text-cyan-500 animate-spin">
-        <svg viewBox="0 0 1024 1024" class="loading">
-          <path fill="currentColor" d="M512 64a32 32 0 0 1 32 32v192a32 32 0 0 1-64 0V96a32 32 0 0 1 32-32zm0 640a32 32 0 0 1 32 32v192a32 32 0 1 1-64 0V736a32 32 0 0 1 32-32zm448-192a32 32 0 0 1-32 32H736a32 32 0 1 1 0-64h192a32 32 0 0 1 32 32zm-640 0a32 32 0 0 1-32 32H96a32 32 0 0 1 0-64h192a32 32 0 0 1 32 32zM195.2 195.2a32 32 0 0 1 45.248 0L376.32 331.008a32 32 0 0 1-45.248 45.248L195.2 240.448a32 32 0 0 1 0-45.248zm452.544 452.544a32 32 0 0 1 45.248 0L828.8 783.552a32 32 0 0 1-45.248 45.248L647.744 692.992a32 32 0 0 1 0-45.248zM828.8 195.264a32 32 0 0 1 0 45.184L692.992 376.32a32 32 0 0 1-45.248-45.248l135.808-135.808a32 32 0 0 1 45.248 0zm-452.544 452.48a32 32 0 0 1 0 45.248L240.448 828.8a32 32 0 0 1-45.248-45.248l135.808-135.808a32 32 0 0 1 45.248 0z"/>
-        </svg>
-      </el-icon>
-    </div>
-
-    <!-- 添加乡镇标签组件 -->
-    <div v-for="label in townshipLabels"
-         :key="label.name"
-         :style="label.style"
-         :class="[
-           'township-label',
-           { 'is-selected': selectedTownship?.name === label.name }
-         ]"
-         @click="selectTownship(label.township)"
-         @mouseenter="handleLabelHover(label, true)"
-         @mouseleave="handleLabelHover(label, false)">
-      <div class="label-content">
-        <span class="label-text">{{ label.name }}</span>
-        <span class="label-value">{{ label.waterDemand.toLocaleString() }}万m³/天</span>
-      </div>
-      <div class="label-arrow"></div>
-    </div>
-  </div>
-
-  <!-- 区域总需水量展示面板 -->
-  <div class="region-stats-panel">
-    <!-- 总需水量卡片 -->
-    <div class="stat-card total-card">
-      <div class="stat-header">
-        <div class="region-name">灌区（未来一周需水）</div>
-        <div class="stat-icon bg-gradient-to-br from-blue-500/20 to-cyan-500/20">
-          <span class="text-2xl">💧</span>
-        </div>
-      </div>
-      <div class="stat-value">
-        <span class="number">{{ totalWeeklyDemandData }}</span>
-        <span class="unit">万m³/周</span>
-      </div>
-      <div class="stat-footer">
-        <span class="label">日均需水量</span>
-        <span class="compare text-cyan-400">{{ (totalWeeklyDemandData / 7).toFixed(2) }}万m³</span>
-      </div>
-    </div>
-
-    <!-- 区域卡片 -->
-    <div v-for="region in regionStatsData" :key="region.name"  class="stat-card">
-      <div class="stat-header" >
-        <div class="region-name">{{ region.name }}（未来一周需水）</div>
-        <div class="stat-icon" :class="region.iconBg">
-          <span class="text-2xl">💧</span>
-        </div>
-      </div>
-      <div class="stat-value">
-        <span class="number">{{ region.weeklyDemand }}</span>
-        <span class="unit">万m³/周</span>
-      </div>
-      <div class="stat-footer">
-        <span class="label">占总需水量</span>
-        <span class="compare text-cyan-400">{{ region.percentage }}%</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- 添加切换按钮组 -->
-  <div class="fixed top-[100px] left-[340px] z-[1000] flex gap-2 bg-black/40 backdrop-blur-xl p-1 rounded-lg border border-cyan-500/20">
-          <button
-      class="px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 flex items-center gap-2"
-      :class="[activePanel === 'search' ? 'bg-cyan-500 text-white' : 'text-white/60 hover:text-white/90']"
-      @click="switchPanel('search')"
-          >
-      <el-icon><Search /></el-icon>
-      <span>搜索乡镇</span>
-          </button>
-          <button
-      class="px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 flex items-center gap-2"
-      :class="[activePanel === 'coordinate' ? 'bg-cyan-500 text-white' : 'text-white/60 hover:text-white/90']"
-      @click="switchPanel('coordinate')"
-    >
-      <el-icon><Location /></el-icon>
-      <span>坐标查询</span>
-    </button>
-    <button
-      class="px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 flex items-center gap-2"
-      :class="[activePanel === 'crop' ? 'bg-cyan-500 text-white' : 'text-white/60 hover:text-white/90']"
-      @click="switchPanel('crop')"
-    >
-      <el-icon><Crop /></el-icon>
-      <span>作物配置</span>
-          </button>
-        </div>
-
-  <!-- 修改面板显示逻辑 -->
-  <!-- 搜索框组件 -->
-  <div v-show="activePanel === 'search'" class="search-panel">
-    <!-- 原有的搜索框内容 -->
-    <div class="search-container">
-      <el-input
-        v-model="searchQuery"
-        placeholder="搜索乡镇（获得乡镇需水量详情）"
-        clearable
-        @clear="handleSearchClear"
-        @input="handleSearchInput"
-      >
-        <template #prefix>
-          <el-icon class="search-icon"><Search /></el-icon>
-        </template>
-        <template #suffix v-if="selectedTownship">
-          <el-tag
-            size="small"
-            closable
-            @close="clearSelection"
-            class="bg-cyan-500/10 border-cyan-500/30 text-cyan-500"
-          >
-            {{ selectedTownship.name }}
-          </el-tag>
-        </template>
-      </el-input>
-
-      <!-- 搜索结果下拉列表 -->
-      <transition
-        enter-active-class="transition-all duration-300 ease-out"
-        enter-from-class="opacity-0 -translate-y-4"
-        leave-active-class="transition-all duration-300 ease-in"
-        leave-to-class="opacity-0 translate-y-4"
-      >
-        <div v-show="showSearchResults && filteredTownships.length > 0"
-             class="search-results">
-          <div class="search-results-header">
-            <span>搜索结果</span>
-            <button class="reset-btn" @click="handleSearchClear">
-              全部乡镇
-            </button>
-          </div>
-          <div class="results-list">
-            <div
-              v-for="township in filteredTownships"
-              :key="township.name"
-              class="result-item"
-              :class="{ active: selectedTownship?.name === township.name }"
-              @click="handleTownshipSelect(township)"
-            >
-              <div class="item-content">
-                <span class="item-name">{{ township.name }}</span>
-                <span class="item-region">{{ township.parentRegion }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </transition>
-      </div>
-    </div>
-
-  <!-- 经纬度输入组件 -->
-  <div v-show="activePanel === 'coordinate'" class="coordinate-input-panel">
-    <!-- 原有的经纬度输入内容 -->
-    <div class="bg-black/40 backdrop-blur-xl p-4 rounded-xl border border-cyan-500/20">
-      <!-- 标题栏 -->
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2">
-          <el-icon class="text-cyan-400"><Location /></el-icon>
-          <span class="text-sm font-medium text-white/90">坐标查询</span>
-    </div>
-        <el-tooltip content="点击地图或输入经纬度进行查询" placement="top">
-          <el-icon class="text-white/40 hover:text-cyan-400 cursor-help transition-colors">
-            <QuestionFilled />
-          </el-icon>
-        </el-tooltip>
-  </div>
-
-      <!-- 输入区域 -->
-      <div class="space-y-3">
-        <!-- 经度输入 -->
-        <div class="relative group">
-          <el-input-number
-            v-model="longitude"
-            :min="118.50"
-            :max="119.21"
-            :precision="6"
-            :step="0.000001"
-            class="w-full coordinate-input"
-            controls-position="right"
-            placeholder="经度 (118.50°E - 119.21°E)"
-          >
-            <template #prefix>
-              <div class="text-cyan-400/80 text-sm font-medium">E</div>
-            </template>
-          </el-input-number>
-          <div class="absolute -bottom-1 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-500/0 via-cyan-500/50 to-cyan-500/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
-        </div>
-
-        <!-- 纬度输入 -->
-        <div class="relative group">
-          <el-input-number
-            v-model="latitude"
-            :min="28.50"
-            :max="29.19"
-            :precision="6"
-            :step="0.000001"
-            class="w-full coordinate-input"
-            controls-position="right"
-            placeholder="纬度 (28.50°N - 29.19°N)"
-          >
-            <template #prefix>
-              <div class="text-cyan-400/80 text-sm font-medium">N</div>
-            </template>
-          </el-input-number>
-          <div class="absolute -bottom-1 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-500/0 via-cyan-500/50 to-cyan-500/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
-        </div>
-
-        <!-- 操作按钮 -->
-        <div class="flex gap-2">
-          <el-button
-            type="primary"
-            :disabled="!isValidCoordinates"
-            @click="calculatePointDemand"
-            class="flex-1 !bg-gradient-to-r from-cyan-500 to-blue-500 border-0 hover:opacity-90"
-          >
-            <div class="flex items-center justify-center gap-2">
-              <el-icon><Search /></el-icon>
-              <span>查询需水量</span>
-            </div>
-          </el-button>
-          <el-button
-            @click="resetCoordinates"
-            class="!bg-white/10 border-0 hover:!bg-white/20"
-          >
-            <el-icon class="text-white/60"><Refresh /></el-icon>
-          </el-button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 作物配置面板 -->
-  <div v-show="activePanel === 'crop'" class="crop-config-panel">
-    <div class="relative h-full flex flex-col">
-      <!-- 可滚动的内容区域 -->
-      <div class="flex-1 overflow-y-auto scrollbar-thin p-6 relative">
-        <!-- 作物选择区域 -->
-        <div class="mb-8">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm text-white/60">选择作物类型</h3>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-white/40">
-                已选 {{ selectedCrops.length }}/10
-              </span>
-              <button class="p-1.5 hover:bg-white/10 rounded-full transition-colors text-white/60"
-                      @click="showPanel = false">
-                <el-icon><Close /></el-icon>
+                      @click="applyChanges">
+                应用更改
               </button>
             </div>
           </div>
+        </div>
+      </Transition>
 
-          <!-- 作物选择网格 -->
-          <div class="grid grid-cols-3 gap-2">
-            <button v-for="crop in availableCrops"
-                    :key="crop.value"
-                    :disabled="selectedCrops.length >= 10 && !selectedCrops.includes(crop.value)"
-                    class="relative group p-3 rounded-lg border transition-all duration-300
-                           hover:scale-105 hover:shadow-lg"
-            :class="[
-                        selectedCrops.includes(crop.value)
-                          ? 'border-cyan-500/50 bg-gradient-to-br from-cyan-500/30 to-blue-500/30 shadow-cyan-500/25'
-                          : 'border-white/10 hover:bg-white/10',
-                        selectedCrops.length >= 10 && !selectedCrops.includes(crop.value)
-                          ? 'opacity-50 cursor-not-allowed'
-                          : ''
-                      ]"
-                      @click="toggleCrop(crop)">
-              <!-- 作物图标和名称布局优化 -->
-              <div class="flex flex-col items-center">
-                <div class="text-2xl mb-1 transform transition-transform group-hover:scale-110">
-                  {{ crop.icon }}
-                </div>
-                <div class="text-xs font-medium text-white">{{ crop.label }}</div>
-              </div>
-
-              <!-- 选中状态指示器 -->
-              <div class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-cyan-500 transform scale-0 transition-transform duration-300"
-                   :class="{ 'scale-100': selectedCrops.includes(crop.value) }">
-              </div>
+      <!-- 数据面板 -->
+      <div v-if="selectedTownship"
+           class="township-detail-panel"
+      >         <!-- class="absolute w-[360px]
+                bg-black/40 backdrop-blur-lg rounded-xl border border-cyan-500/30
+                shadow-lg shadow-black/20 z-1000" -->
+        <div class="p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-white text-lg font-bold">{{ selectedTownship.name }}</h3>
+            <button class="p-2 hover:bg-white/10 rounded-full transition-colors text-white/60"
+                    @click="selectedTownship = null">
+              <el-icon>
+                <Close/>
+              </el-icon>
             </button>
           </div>
-        </div>
 
-        <!-- 已选作物面积设置 -->
-        <div class="space-y-4">
-          <TransitionGroup
+          <!-- 需水量数据 -->
+          <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="text-center p-3 bg-white/5 rounded-lg">
+              <div class="text-cyan-400 text-sm mb-1">当前需水量</div>
+              <div class="text-white text-lg">
+                <animated-number :value="selectedTownship.waterDemand"/>
+                万m³
+              </div>
+            </div>
+            <div class="text-center p-3 bg-white/5 rounded-lg">
+              <div class="text-cyan-400 text-sm mb-1">预测趋势</div>
+              <div :class="getTrendClass(selectedTownship.trend)">
+                {{ selectedTownship.trend > 0 ? '+' : '' }}{{ selectedTownship.trend }}%
+              </div>
+            </div>
+          </div>
+
+          <!-- 修改未来趋势图表 -->
+          <div class="mt-4">
+            <div class="text-sm text-cyan-400 mb-2 flex items-center justify-between">
+              <span>未来7天需水预测</span>
+              <span class="text-xs text-white/60">单位: 万m³/天</span>
+            </div>
+            <div ref="chartContainer" class="w-full h-48 bg-black/20 rounded-lg p-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 悬浮提示 -->
+      <div v-if="hoveredTownship && !selectedTownship"
+           :style="{ left: hoverPos.x + 'px', top: hoverPos.y + 'px' }"
+           class="absolute z-50 bg-black/80 text-white p-3 rounded pointer-events-none">
+        <div class="font-bold mb-1">{{ hoveredTownship.name }}</div>
+        <div class="text-sm">需水量: {{ hoveredTownship.waterDemand }}万m³/天</div>
+        <div v-if="hoveredTownship.isWarning"
+             class="text-red-400 text-sm mt-1">
+          ⚠️ 低于安全阈值
+        </div>
+      </div>
+
+      <!-- 加载状态 -->
+      <div v-if="isLoading"
+           class="absolute inset-0 flex items-center justify-center bg-black/50">
+        <el-icon class="text-4xl text-cyan-500 animate-spin">
+          <svg viewBox="0 0 1024 1024" class="loading">
+            <path fill="currentColor"
+                  d="M512 64a32 32 0 0 1 32 32v192a32 32 0 0 1-64 0V96a32 32 0 0 1 32-32zm0 640a32 32 0 0 1 32 32v192a32 32 0 1 1-64 0V736a32 32 0 0 1 32-32zm448-192a32 32 0 0 1-32 32H736a32 32 0 1 1 0-64h192a32 32 0 0 1 32 32zm-640 0a32 32 0 0 1-32 32H96a32 32 0 0 1 0-64h192a32 32 0 0 1 32 32zM195.2 195.2a32 32 0 0 1 45.248 0L376.32 331.008a32 32 0 0 1-45.248 45.248L195.2 240.448a32 32 0 0 1 0-45.248zm452.544 452.544a32 32 0 0 1 45.248 0L828.8 783.552a32 32 0 0 1-45.248 45.248L647.744 692.992a32 32 0 0 1 0-45.248zM828.8 195.264a32 32 0 0 1 0 45.184L692.992 376.32a32 32 0 0 1-45.248-45.248l135.808-135.808a32 32 0 0 1 45.248 0zm-452.544 452.48a32 32 0 0 1 0 45.248L240.448 828.8a32 32 0 0 1-45.248-45.248l135.808-135.808a32 32 0 0 1 45.248 0z"/>
+          </svg>
+        </el-icon>
+      </div>
+
+      <!-- 添加乡镇标签组件 -->
+      <div v-for="label in townshipLabels"
+           :key="label.name"
+           :style="label.style"
+           :class="[
+           'township-label',
+           { 'is-selected': selectedTownship?.name === label.name }
+         ]"
+           @click="selectTownship(label.township)"
+           @mouseenter="handleLabelHover(label, true)"
+           @mouseleave="handleLabelHover(label, false)">
+        <div class="label-content">
+          <span class="label-text">{{ label.name }}</span>
+          <span class="label-value">{{ label.waterDemand.toLocaleString() }}万m³/天</span>
+        </div>
+        <div class="label-arrow"></div>
+      </div>
+    </div>
+
+    <!-- 区域总需水量展示面板 -->
+    <div class="region-stats-panel">
+      <!-- 总需水量卡片 -->
+      <div class="stat-card total-card">
+        <div class="stat-header">
+          <div class="region-name">灌区（未来一周需水）</div>
+          <div class="stat-icon bg-gradient-to-br from-blue-500/20 to-cyan-500/20">
+            <span class="text-2xl">💧</span>
+          </div>
+        </div>
+        <div class="stat-value">
+          <span class="number">{{ totalWeeklyDemandData }}</span>
+          <span class="unit">万m³/周</span>
+        </div>
+        <div class="stat-footer">
+          <span class="label">日均需水量</span>
+          <span class="compare text-cyan-400">{{ (totalWeeklyDemandData / 7).toFixed(2) }}万m³</span>
+        </div>
+      </div>
+
+      <!-- 区域卡片 -->
+      <div v-for="region in regionStatsData" :key="region.name" class="stat-card">
+        <div class="stat-header">
+          <div class="region-name">{{ region.name }}（未来一周需水）</div>
+          <div class="stat-icon" :class="region.iconBg">
+            <span class="text-2xl">💧</span>
+          </div>
+        </div>
+        <div class="stat-value">
+          <span class="number">{{ region.weeklyDemand }}</span>
+          <span class="unit">万m³/周</span>
+        </div>
+        <div class="stat-footer">
+          <span class="label">占总需水量</span>
+          <span class="compare text-cyan-400">{{ region.percentage }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 添加切换按钮组 -->
+    <div
+        class="fixed top-[100px] left-[340px] z-[1000] flex gap-2 bg-black/40 backdrop-blur-xl p-1 rounded-lg border border-cyan-500/20">
+      <button
+          class="px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 flex items-center gap-2"
+          :class="[activePanel === 'search' ? 'bg-cyan-500 text-white' : 'text-white/60 hover:text-white/90']"
+          @click="switchPanel('search')"
+      >
+        <el-icon>
+          <Search/>
+        </el-icon>
+        <span>搜索乡镇</span>
+      </button>
+      <button
+          class="px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 flex items-center gap-2"
+          :class="[activePanel === 'coordinate' ? 'bg-cyan-500 text-white' : 'text-white/60 hover:text-white/90']"
+          @click="switchPanel('coordinate')"
+      >
+        <el-icon>
+          <Location/>
+        </el-icon>
+        <span>坐标查询</span>
+      </button>
+      <button
+          class="px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 flex items-center gap-2"
+          :class="[activePanel === 'crop' ? 'bg-cyan-500 text-white' : 'text-white/60 hover:text-white/90']"
+          @click="switchPanel('crop')"
+      >
+        <el-icon>
+          <Crop/>
+        </el-icon>
+        <span>作物配置</span>
+      </button>
+    </div>
+
+    <!-- 修改面板显示逻辑 -->
+    <!-- 搜索框组件 -->
+    <div v-show="activePanel === 'search'" class="search-panel">
+      <!-- 原有的搜索框内容 -->
+      <div class="search-container">
+        <el-input
+            v-model="searchQuery"
+            placeholder="搜索乡镇（获得乡镇需水量详情）"
+            clearable
+            @clear="handleSearchClear"
+            @input="handleSearchInput"
+        >
+          <template #prefix>
+            <el-icon class="search-icon">
+              <Search/>
+            </el-icon>
+          </template>
+          <template #suffix v-if="selectedTownship">
+            <el-tag
+                size="small"
+                closable
+                @close="clearSelection"
+                class="bg-cyan-500/10 border-cyan-500/30 text-cyan-500"
+            >
+              {{ selectedTownship.name }}
+            </el-tag>
+          </template>
+        </el-input>
+
+        <!-- 搜索结果下拉列表 -->
+        <transition
             enter-active-class="transition-all duration-300 ease-out"
             enter-from-class="opacity-0 -translate-y-4"
             leave-active-class="transition-all duration-300 ease-in"
             leave-to-class="opacity-0 translate-y-4"
-          >
-            <div v-for="crop in selectedCropDetails"
-                 :key="crop.value"
-                 class="p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-              <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                  <span class="text-xl">{{ crop.icon }}</span>
-                  <span class="text-sm text-white/90">{{ crop.label }}</span>
-                </div>
-                <button class="p-1 hover:bg-white/10 rounded-full transition-colors"
-                        @click="removeCrop(crop)">
-                  <el-icon class="text-white/60"><Close /></el-icon>
+        >
+          <div v-show="showSearchResults && filteredTownships.length > 0"
+               class="search-results">
+            <div class="search-results-header">
+              <span>搜索结果</span>
+              <button class="reset-btn" @click="handleSearchClear">
+                全部乡镇
               </button>
-              </div>
-
-              <!-- 面积输入 -->
-              <div class="flex items-center gap-4">
-                <div class="flex-1">
-                  <el-slider
-                    v-model="cropAreas[crop.value]"
-                    :min="0"
-                    :max="2000"
-                    :step="10"
-                    :show-tooltip="false"
-                    @input="updateWaterDemand"
-                  />
-                </div>
-                <div class="w-32 flex-shrink-0">
-                  <el-input-number
-                    v-model="cropAreas[crop.value]"
-                    :min="0"
-                    :max="2000"
-                    :step="10"
-                    size="small"
-                    class="w-full"
-                    @change="updateWaterDemand"
-                  >
-                    <template #suffix>亩</template>
-                  </el-input-number>
+            </div>
+            <div class="results-list">
+              <div
+                  v-for="township in filteredTownships"
+                  :key="township.name"
+                  class="result-item"
+                  :class="{ active: selectedTownship?.name === township.name }"
+                  @click="handleTownshipSelect(township)"
+              >
+                <div class="item-content">
+                  <span class="item-name">{{ township.name }}</span>
+                  <span class="item-region">{{ township.parentRegion }}</span>
                 </div>
               </div>
             </div>
-          </TransitionGroup>
-        </div>
-      </div>
-
-      <!-- 固定的底部按钮 -->
-      <div class="flex-none px-6 py-4">
-        <button class="w-full py-3 px-6 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500
-                       hover:from-cyan-400 hover:to-blue-400 transition-colors font-medium
-                       shadow-lg hover:shadow-cyan-500/25"
-                @click="applyChanges">
-          应用更改
-        </button>
+          </div>
+        </transition>
       </div>
     </div>
-  </div>
 
-    <!-- 2. 添加点位趋势图面板 -->
+    <!-- 经纬度输入组件 -->
+    <div v-show="activePanel === 'coordinate'" class="coordinate-input-panel">
+      <!-- 原有的经纬度输入内容 -->
+      <div class="bg-black/40 backdrop-blur-xl p-4 rounded-xl border border-cyan-500/20">
+        <!-- 标题栏 -->
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <el-icon class="text-cyan-400">
+              <Location/>
+            </el-icon>
+            <span class="text-sm font-medium text-white/90">坐标查询</span>
+          </div>
+          <el-tooltip content="点击地图或输入经纬度进行查询" placement="top">
+            <el-icon class="text-white/40 hover:text-cyan-400 cursor-help transition-colors">
+              <QuestionFilled/>
+            </el-icon>
+          </el-tooltip>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="space-y-3">
+          <!-- 经度输入 -->
+          <div class="relative group">
+            <el-input-number
+                v-model="longitude"
+                :min="118.50"
+                :max="119.21"
+                :precision="6"
+                :step="0.000001"
+                class="w-full coordinate-input"
+                controls-position="right"
+                placeholder="经度 (118.50°E - 119.21°E)"
+            >
+              <template #prefix>
+                <div class="text-cyan-400/80 text-sm font-medium">E</div>
+              </template>
+            </el-input-number>
+            <div
+                class="absolute -bottom-1 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-500/0 via-cyan-500/50 to-cyan-500/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+          </div>
+
+          <!-- 纬度输入 -->
+          <div class="relative group">
+            <el-input-number
+                v-model="latitude"
+                :min="28.50"
+                :max="29.19"
+                :precision="6"
+                :step="0.000001"
+                class="w-full coordinate-input"
+                controls-position="right"
+                placeholder="纬度 (28.50°N - 29.19°N)"
+            >
+              <template #prefix>
+                <div class="text-cyan-400/80 text-sm font-medium">N</div>
+              </template>
+            </el-input-number>
+            <div
+                class="absolute -bottom-1 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-500/0 via-cyan-500/50 to-cyan-500/0 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+          </div>
+
+          <!-- 操作按钮 -->
+          <div class="flex gap-2">
+            <el-button
+                type="primary"
+                :disabled="!isValidCoordinates"
+                @click="calculatePointDemand"
+                class="flex-1 !bg-gradient-to-r from-cyan-500 to-blue-500 border-0 hover:opacity-90"
+            >
+              <div class="flex items-center justify-center gap-2">
+                <el-icon>
+                  <Search/>
+                </el-icon>
+                <span>查询需水量</span>
+              </div>
+            </el-button>
+            <el-button
+                @click="resetCoordinates"
+                class="!bg-white/10 border-0 hover:!bg-white/20"
+            >
+              <el-icon class="text-white/60">
+                <Refresh/>
+              </el-icon>
+            </el-button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!--添加点位趋势图面板 -->
     <Transition
-    enter-active-class="transition-all duration-300 ease-out"
-    leave-active-class="transition-all duration-300 ease-in"
-    enter-from-class="opacity-0 translate-x-full"
-    leave-to-class="opacity-0 translate-x-full"
-  >
-    <div v-if="showPointDemandPanel"
-         class="point-demand-panel">
-      <div class="panel-header">
-        <h3 class="text-white text-lg">坐标点需水量IDW预测</h3>
-        <div class="coordinates">
-          经度: {{ longitude.toFixed(6) }}
-          纬度: {{ latitude.toFixed(6) }}
+        enter-active-class="transition-all duration-300 ease-out"
+        leave-active-class="transition-all duration-300 ease-in"
+        enter-from-class="opacity-0 translate-x-full"
+        leave-to-class="opacity-0 translate-x-full"
+    >
+      <div v-if="showPointDemandPanel"
+           class="point-demand-panel">
+        <div class="panel-header">
+          <h3 class="text-white text-lg">坐标点需水量IDW预测</h3>
+          <div class="coordinates">
+            经度: {{ longitude.toFixed(6) }}
+            纬度: {{ latitude.toFixed(6) }}
+          </div>
+          <button class="close-btn" @click="resetCoordinates">
+            <el-icon class="text-white/60">
+              <Close/>
+            </el-icon>
+          </button>
         </div>
-        <button class="close-btn" @click="resetCoordinates">
-          <el-icon class="text-white/60"><Close /></el-icon>
-        </button>
+        <!-- 修改图表容器样式，确保有固定高度和宽度 -->
+        <div class="trend-chart" ref="pointChartContainer" style="width: 100%; height: 300px;"></div>
       </div>
-      <!-- 修改图表容器样式，确保有固定高度和宽度 -->
-      <div class="trend-chart" ref="pointChartContainer" style="width: 100%; height: 300px;"></div>
-    </div>
-  </Transition>
+    </Transition>
 
-  <!-- 修改 IDW 计算过程可视化面板 -->
-<div v-if="showIDWProcess" class="idw-process-panel">
-  <div class="panel-header flex items-center justify-between p-4 border-b border-white/10">
-    <div class="flex items-center gap-3">
-      <div class="thinking-icon">
-        <el-icon class="text-2xl text-cyan-400"><Loading /></el-icon>
-      </div>
-      <div>
-        <h3 class="text-white text-lg font-medium">需水量智能计算</h3>
-        <p class="text-sm text-white/60">IDW 空间插值分析</p>
-      </div>
-    </div>
-    <div class="step-progress text-cyan-400">
-      {{ currentStep }}/3
-    </div>
-  </div>
-
-
-       <!-- 添加 ref 到内容区域 -->
-    <div ref="processContent"
-     class="process-content h-[500px] overflow-y-auto custom-scrollbar">
-    <div class="thinking-process space-y-4 p-4">
-      <!-- 步骤 1: 收集参考点 -->
-      <div class="process-step">
-        <div class="step-header cursor-pointer"
-             @click="toggleStep(1)"
-             :class="{ 'border-b border-white/10': currentStep >= 1 }">
-          <div class="flex items-center gap-3 p-4">
-            <div class="step-icon">
-              <el-icon :class="currentStep > 1 ? 'text-green-400' : 'text-cyan-400'">
-                <Check v-if="currentStep > 1" />
-                <Loading v-else class="animate-spin" />
-              </el-icon>
-            </div>
-            <div class="step-title flex-1">
-              <h4 class="text-white">收集参考点数据</h4>
-              <p class="text-sm text-white/60">分析周边乡镇的需水量数据</p>
-            </div>
-            <el-icon class="text-white/60 transition-transform"
-                     :class="{ 'rotate-180': currentStep >= 1 }">
-              <ArrowDown />
+    <!-- 修改 IDW 计算过程可视化面板 -->
+    <div v-if="showIDWProcess" class="idw-process-panel">
+      <div class="panel-header flex items-center justify-between p-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="thinking-icon">
+            <el-icon class="text-2xl text-cyan-400">
+              <Loading/>
             </el-icon>
           </div>
-        </div>
-
-        <!-- 步骤1内容 -->
-        <div v-show="currentStep >= 1"
-             class="step-content p-4 animate-slideDown">
-          <div class="mb-3 text-sm text-white/60">
-            共找到 {{ nearestPoints.length }} 个参考点
+          <div>
+            <h3 class="text-white text-lg font-medium">需水量智能计算</h3>
+            <p class="text-sm text-white/60">IDW 空间插值分析</p>
           </div>
-          <el-scrollbar height="200px" class="reference-points-container">
-            <div class="reference-points grid grid-cols-2 gap-3 p-1">
-              <div v-for="(point, index) in nearestPoints "
-                   :key="index"
-                   class="point-card relative">
-                <div class="absolute top-2 right-2 text-xs text-cyan-400/60">
-                  #{{ index + 1 }}
-                </div>
-                <div class="point-header">
-                  <span class="point-name text-white">{{ point.name }}</span>
-                  <span class="point-distance text-cyan-400">{{ point.distance.toFixed(2) }}km</span>
-                </div>
-                <div class="point-value text-lg text-white/90">
-                  {{ point.waterDemand.toFixed(2) }}
-                  <span class="text-sm text-white/60">万m³/天</span>
-                </div>
-              </div>
-            </div>
-          </el-scrollbar>
+        </div>
+        <div class="step-progress text-cyan-400">
+          {{ currentStep }}/3
         </div>
       </div>
 
-      <!-- 步骤 2: 权重计算 -->
-      <div class="process-step">
-        <div class="step-header cursor-pointer"
-             @click="toggleStep(2)"
-             :class="{ 'border-b border-white/10': currentStep >= 2 }">
-          <div class="flex items-center gap-3 p-4">
-            <div class="step-icon">
-              <el-icon :class="currentStep > 2 ? 'text-green-400' : 'text-cyan-400'">
-                <Check v-if="currentStep > 2" />
-                <Loading v-else class="animate-spin" />
-              </el-icon>
-            </div>
-            <div class="step-title flex-1">
-              <h4 class="text-white">计算距离权重</h4>
-              <p class="text-sm text-white/60">基于距离的反比加权</p>
-            </div>
-            <el-icon class="text-white/60 transition-transform"
-                     :class="{ 'rotate-180': currentStep >= 2 }">
-              <ArrowDown />
-            </el-icon>
-          </div>
-        </div>
 
-        <!-- 步骤2内容 -->
-        <div v-show="currentStep >= 2"
-             class="step-content p-4 animate-slideDown">
-          <div class="weights-calculation space-y-2">
-            <div v-for="(point, index) in nearestPoints "
-                 :key="index"
-                 class="weight-formula">
-              <div class="formula-text text-white/80" >
-                W<sub>{{ index + 1 }}</sub> = 1 / ({{ point.distance.toFixed(2) }})²
-              </div>
-              <div class="formula-result text-white">
-                = {{ point.weight.toFixed(4) }}
+      <!-- 添加 ref 到内容区域 -->
+      <div ref="processContent"
+           class="process-content h-[500px] overflow-y-auto custom-scrollbar">
+        <div class="thinking-process space-y-4 p-4">
+          <!-- 步骤 1: 收集参考点 -->
+          <div class="process-step">
+            <div class="step-header cursor-pointer"
+                 @click="toggleStep(1)"
+                 :class="{ 'border-b border-white/10': currentStep >= 1 }">
+              <div class="flex items-center gap-3 p-4">
+                <div class="step-icon">
+                  <el-icon :class="currentStep > 1 ? 'text-green-400' : 'text-cyan-400'">
+                    <Check v-if="currentStep > 1"/>
+                    <Loading v-else class="animate-spin"/>
+                  </el-icon>
+                </div>
+                <div class="step-title flex-1">
+                  <h4 class="text-white">收集参考点数据</h4>
+                  <p class="text-sm text-white/60">分析周边乡镇的需水量数据</p>
+                </div>
+                <el-icon class="text-white/60 transition-transform"
+                         :class="{ 'rotate-180': currentStep >= 1 }">
+                  <ArrowDown/>
+                </el-icon>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- 步骤 3: 最终结果 -->
-      <div class="process-step">
-        <div class="step-header cursor-pointer"
-             @click="toggleStep(3)"
-             :class="{ 'border-b border-white/10': currentStep >= 3 }">
-          <div class="flex items-center gap-3 p-4">
-            <div class="step-icon">
-              <el-icon :class="currentStep > 3 ? 'text-green-400' : 'text-cyan-400'">
-                <Check v-if="currentStep > 3" />
-                <Loading v-else class="animate-spin" />
-              </el-icon>
+            <!-- 步骤1内容 -->
+            <div v-show="currentStep >= 1"
+                 class="step-content p-4 animate-slideDown">
+              <div class="mb-3 text-sm text-white/60">
+                共找到 {{ nearestPoints.length }} 个参考点
+              </div>
+              <el-scrollbar height="200px" class="reference-points-container">
+                <div class="reference-points grid grid-cols-2 gap-3 p-1">
+                  <div v-for="(point, index) in nearestPoints "
+                       :key="index"
+                       class="point-card relative">
+                    <div class="absolute top-2 right-2 text-xs text-cyan-400/60">
+                      #{{ index + 1 }}
+                    </div>
+                    <div class="point-header">
+                      <span class="point-name text-white">{{ point.name }}</span>
+                      <span class="point-distance text-cyan-400">{{ point.distance.toFixed(2) }}km</span>
+                    </div>
+                    <div class="point-value text-lg text-white/90">
+                      {{ point.waterDemand.toFixed(2) }}
+                      <span class="text-sm text-white/60">万m³/天</span>
+                    </div>
+                  </div>
+                </div>
+              </el-scrollbar>
             </div>
-            <div class="step-title flex-1">
-              <h4 class="text-white">计算最终结果</h4>
-              <p class="text-sm text-white/60">加权平均计算目标点需水量</p>
-            </div>
-            <el-icon class="text-white/60 transition-transform"
-                     :class="{ 'rotate-180': currentStep >= 3 }">
-              <ArrowDown />
-            </el-icon>
           </div>
-        </div>
 
-        <!-- 步骤3内容 -->
-        <div v-show="currentStep >= 3"
-             class="step-content p-4 animate-slideDown">
-          <div class="final-calculation">
-            <div class="calculation-formula">
-              <div class="formula-text text-white/80">
-                目标点需水量 = Σ(W<sub>i</sub> × V<sub>i</sub>) / Σ(W<sub>i</sub>)
+          <!-- 步骤 2: 权重计算 -->
+          <div class="process-step">
+            <div class="step-header cursor-pointer"
+                 @click="toggleStep(2)"
+                 :class="{ 'border-b border-white/10': currentStep >= 2 }">
+              <div class="flex items-center gap-3 p-4">
+                <div class="step-icon">
+                  <el-icon :class="currentStep > 2 ? 'text-green-400' : 'text-cyan-400'">
+                    <Check v-if="currentStep > 2"/>
+                    <Loading v-else class="animate-spin"/>
+                  </el-icon>
+                </div>
+                <div class="step-title flex-1">
+                  <h4 class="text-white">计算距离权重</h4>
+                  <p class="text-sm text-white/60">基于距离的反比加权</p>
+                </div>
+                <el-icon class="text-white/60 transition-transform"
+                         :class="{ 'rotate-180': currentStep >= 2 }">
+                  <ArrowDown/>
+                </el-icon>
               </div>
             </div>
-            <div class="result flex items-center justify-center mt-4">
+
+            <!-- 步骤2内容 -->
+            <div v-show="currentStep >= 2"
+                 class="step-content p-4 animate-slideDown">
+              <div class="weights-calculation space-y-2">
+                <div v-for="(point, index) in nearestPoints "
+                     :key="index"
+                     class="weight-formula">
+                  <div class="formula-text text-white/80">
+                    W<sub>{{ index + 1 }}</sub> = 1 / ({{ point.distance.toFixed(2) }})²
+                  </div>
+                  <div class="formula-result text-white">
+                    = {{ point.weight.toFixed(4) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 步骤 3: 最终结果 -->
+          <div class="process-step">
+            <div class="step-header cursor-pointer"
+                 @click="toggleStep(3)"
+                 :class="{ 'border-b border-white/10': currentStep >= 3 }">
+              <div class="flex items-center gap-3 p-4">
+                <div class="step-icon">
+                  <el-icon :class="currentStep > 3 ? 'text-green-400' : 'text-cyan-400'">
+                    <Check v-if="currentStep > 3"/>
+                    <Loading v-else class="animate-spin"/>
+                  </el-icon>
+                </div>
+                <div class="step-title flex-1">
+                  <h4 class="text-white">计算最终结果</h4>
+                  <p class="text-sm text-white/60">加权平均计算目标点需水量</p>
+                </div>
+                <el-icon class="text-white/60 transition-transform"
+                         :class="{ 'rotate-180': currentStep >= 3 }">
+                  <ArrowDown/>
+                </el-icon>
+              </div>
+            </div>
+
+            <!-- 步骤3内容 -->
+            <div v-show="currentStep >= 3"
+                 class="step-content p-4 animate-slideDown">
+              <div class="final-calculation">
+                <div class="calculation-formula">
+                  <div class="formula-text text-white/80">
+                    目标点需水量 = Σ(W<sub>i</sub> × V<sub>i</sub>) / Σ(W<sub>i</sub>)
+                  </div>
+                </div>
+                <div class="result flex items-center justify-center mt-4">
               <span class="text-2xl font-medium text-cyan-400">
                 {{ interpolatedValue.toFixed(2) }}
               </span>
-              <span class="text-sm text-white/60 ml-2">万m³/天</span>
+                  <span class="text-sm text-white/60 ml-2">万m³/天</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <div class="panel-footer border-t border-white/10 p-4">
-    <div class="flex items-center gap-2">
-      <div v-if="isThinking" class="text-sm text-white/60">
-        正在思考中...
-        <el-icon class="animate-spin ml-1"><Loading /></el-icon>
-      </div>
-      <div v-else class="text-sm text-cyan-400">
-        计算完成
-        <el-icon class="ml-1"><Check /></el-icon>
+      <div class="panel-footer border-t border-white/10 p-4">
+        <div class="flex items-center gap-2">
+          <div v-if="isThinking" class="text-sm text-white/60">
+            正在思考中...
+            <el-icon class="animate-spin ml-1">
+              <Loading/>
+            </el-icon>
+          </div>
+          <div v-else class="text-sm text-cyan-400">
+            计算完成
+            <el-icon class="ml-1">
+              <Check/>
+            </el-icon>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-</div>
 
-</div> <!-- 父级容器 -->
+  </div> <!-- 父级容器 -->
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch, onUnmounted } from 'vue'
+import {ref, computed, onMounted, onBeforeUnmount, nextTick, watch, onUnmounted} from 'vue'
 import * as THREE from 'three'
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls'
 import * as echarts from 'echarts'
 import AnimatedNumber from '../components/AnimatedNumber.vue'
 import {
@@ -792,10 +710,10 @@ import {
   TrendCharts
 } from '@element-plus/icons-vue'
 import gsap from 'gsap'
-import { ElButton, ElIcon } from 'element-plus'
-import { MOCK_WATER_DEMAND_DATA } from '@/mock/waterDemandData'
-import { ElMessage } from 'element-plus'
-import { checkGuestPermission, GUEST_MESSAGES } from '@/api/auth'
+import {ElButton, ElIcon} from 'element-plus'
+import {MOCK_WATER_DEMAND_DATA} from '@/mock/waterDemandData'
+import {ElMessage} from 'element-plus'
+import {checkGuestPermission, GUEST_MESSAGES} from '@/api/auth'
 
 // 响应式状态
 const threeCanvas = ref(null)
@@ -803,22 +721,15 @@ const chartContainer = ref(null)
 const isLoading = ref(true)
 const hoveredTownship = ref(null)
 const selectedTownship = ref(null)
-const hoverPos = ref({ x: 0, y: 0 })
+const hoverPos = ref({x: 0, y: 0})
 const showPanel = ref(false)
-const isDragging = ref(false)
 const selectedCrops = ref([])
 const cropAreas = ref({})
-const showTownshipList = ref(false)
 const searchQuery = ref('')
 const showSearchResults = ref(false)
-const trendChartRef = ref(null)
-const trendChart = ref(null)
 
 // 添加 townshipObjects 的响应式引用
 const townshipObjects = ref([])
-
-// 计算属性
-const cropAreaPercentage = computed(() => (cropAreas.value[selectedCrops.value[0]] / 1000) * 283)
 
 // Three.js 变量
 let scene, camera, renderer, controls
@@ -836,21 +747,21 @@ const REGION_STYLES = {
     glowColor: 0x4377FD,
     baseHeight: 2,
     opacity: 0.8,
-    center: [118.874138,28.936937]
+    center: [118.874138, 28.936937]
   },
   '衢江区': {
     baseColor: 0x00A89C,
     glowColor: 0x00FFE1,
     baseHeight: 2,
     opacity: 0.8,
-    center: [118.959139,28.980356]
+    center: [118.959139, 28.980356]
   },
   '龙游县': {
     baseColor: 0x0047AB,
     glowColor: 0x00A3FF,
     baseHeight: 2,
     opacity: 0.8,
-    center: [119.171716,29.029038]
+    center: [119.171716, 29.029038]
   }
 }
 
@@ -892,7 +803,7 @@ const TOWNSHIP_STYLES = {
     baseHeight: 3.5,
     baseColor: 0x00A89C,
     parentRegion: '衢江区',
-    center: [118.948941,29.120305]
+    center: [118.948941, 29.120305]
   },
   '峡川镇': {
     baseHeight: 3.5,
@@ -910,14 +821,14 @@ const TOWNSHIP_STYLES = {
     baseHeight: 3.5,
     baseColor: 0x00A89C,
     parentRegion: '衢江区',
-    center: [119.033171,28.999569]
+    center: [119.033171, 28.999569]
   },
   // 龙游县
   '横山镇': {
     baseHeight: 3,
     baseColor: 0x0047AB,
     parentRegion: '龙游县',
-    center: [119.211015,29.174175]
+    center: [119.211015, 29.174175]
   },
   '塔石镇': {
     baseHeight: 3,
@@ -1031,15 +942,15 @@ const availableCrops = [
 
 // 计算已选作物详情
 const selectedCropDetails = computed(() =>
-  selectedCrops.value.map(value =>
-    availableCrops.find(crop => crop.value === value)
-  )
+    selectedCrops.value.map(value =>
+        availableCrops.find(crop => crop.value === value)
+    )
 )
 
 
 // 增强版坐标转换（考虑地球曲率补偿）  经纬度 → 地图坐标
 const convertCoord = ([lng, lat]) => {
-  const dx = (lng - CENTER_LNG) * 111319.488 * Math.cos(CENTER_LAT * Math.PI/180)
+  const dx = (lng - CENTER_LNG) * 111319.488 * Math.cos(CENTER_LAT * Math.PI / 180)
   const dy = (lat - CENTER_LAT) * 111319.488
   return {
     x: dx / SCALE_FACTOR,
@@ -1051,7 +962,7 @@ const convertCoord = ([lng, lat]) => {
 const worldToLatLng = (position) => {
   const lng = CENTER_LNG + (position.x * SCALE_FACTOR) / (111319.488 * Math.cos(CENTER_LAT * Math.PI / 180))
   const lat = CENTER_LAT + (position.y * SCALE_FACTOR) / 111319.488
-  return { lng, lat }
+  return {lng, lat}
 }
 
 // 修改图表初始化函数
@@ -1074,7 +985,7 @@ const initChart = () => {
       trigger: 'axis',
       backgroundColor: 'rgba(0, 0, 0, 0.8)',
       borderColor: 'rgba(255, 255, 255, 0.1)',
-      textStyle: { color: 'white' },
+      textStyle: {color: 'white'},
       formatter: (params) => {
         const data = params[0]
         return `${data.name}<br/>预计需水量: ${data.value.toLocaleString()}万m³/天`
@@ -1084,7 +995,7 @@ const initChart = () => {
       type: 'category',
       boundaryGap: false,
       data: [],
-      axisLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.2)' } },
+      axisLine: {lineStyle: {color: 'rgba(255, 255, 255, 0.2)'}},
       axisLabel: {
         color: 'rgba(255, 255, 255, 0.6)',
         fontSize: 10,
@@ -1101,7 +1012,7 @@ const initChart = () => {
       },
       axisLine: {
         show: true,
-        lineStyle: { color: 'rgba(255, 255, 255, 0.2)' }
+        lineStyle: {color: 'rgba(255, 255, 255, 0.2)'}
       },
       axisLabel: {
         color: 'rgba(255, 255, 255, 0.6)',
@@ -1109,7 +1020,7 @@ const initChart = () => {
         formatter: (value) => value.toLocaleString()
       },
       splitLine: {
-        lineStyle: { color: 'rgba(255, 255, 255, 0.1)' }
+        lineStyle: {color: 'rgba(255, 255, 255, 0.1)'}
       }
     },
     series: [{
@@ -1130,8 +1041,8 @@ const initChart = () => {
       },
       areaStyle: {
         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: 'rgba(6, 182, 212, 0.3)' },
-          { offset: 1, color: 'rgba(6, 182, 212, 0.05)' }
+          {offset: 0, color: 'rgba(6, 182, 212, 0.3)'},
+          {offset: 1, color: 'rgba(6, 182, 212, 0.05)'}
         ])
       }
     }]
@@ -1152,10 +1063,10 @@ const generatePredictData = (baseValue) => {
   if (!baseValue || isNaN(baseValue)) return null
 
   // 生成未来7天的日期
-  const days = Array.from({ length: 7 }, (_, i) => {
+  const days = Array.from({length: 7}, (_, i) => {
     const date = new Date()
     date.setDate(date.getDate() + i)
-    return date.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })
+    return date.toLocaleDateString('zh-CN', {month: 'numeric', day: 'numeric'})
   })
 
   // 生成预测值，第一天使用实际需水量
@@ -1178,7 +1089,7 @@ const generatePredictData = (baseValue) => {
     values.push(nextValue)
   }
 
-  return { days, values }
+  return {days, values}
 }
 
 // 修改图表更新函数
@@ -1193,7 +1104,7 @@ const updateChart = (waterDemand) => {
       chart = initChart()
     }
 
-    const { days, values } = generatePredictData(waterDemand)
+    const {days, values} = generatePredictData(waterDemand)
     if (!days || !values) return
 
     const color = getBlendedColor()
@@ -1221,8 +1132,8 @@ const updateChart = (waterDemand) => {
         },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: color.replace('rgb', 'rgba').replace(')', ', 0.3)') },
-            { offset: 1, color: color.replace('rgb', 'rgba').replace(')', ', 0.05)') }
+            {offset: 0, color: color.replace('rgb', 'rgba').replace(')', ', 0.3)')},
+            {offset: 1, color: color.replace('rgb', 'rgba').replace(')', ', 0.05)')}
           ])
         }
       }]
@@ -1230,7 +1141,7 @@ const updateChart = (waterDemand) => {
 
     nextTick(() => {
       if (chart) {
-        chart.setOption(option, { notMerge: false })
+        chart.setOption(option, {notMerge: false})
       }
     })
   } catch (error) {
@@ -1352,10 +1263,10 @@ const initThreeJS = async () => {
 
     // 修改相机参数
     camera = new THREE.PerspectiveCamera(
-      25, // 缩小视角角度为30度，获得更好的俯视效果
-      window.innerWidth / window.innerHeight,
-      0.1,
-      1000
+        25, // 缩小视角角度为30度，获得更好的俯视效果
+        window.innerWidth / window.innerHeight,
+        0.1,
+        1000
     )
 
     // 调整相机位置和观察点
@@ -1497,12 +1408,12 @@ const createRegion = (feature) => {
     // 添加发光边缘
     const edges = new THREE.EdgesGeometry(geometry)
     const line = new THREE.LineSegments(
-      edges,
-      new THREE.LineBasicMaterial({
-        color: style.glowColor,
-        transparent: true,
-        opacity: 0.6
-      })
+        edges,
+        new THREE.LineBasicMaterial({
+          color: style.glowColor,
+          transparent: true,
+          opacity: 0.6
+        })
     )
     mesh.add(line)
 
@@ -1654,7 +1565,7 @@ const calculateWaterDemand = (townshipData) => {
   if (!townshipData || !townshipData.weeklyDemand) return 0
 
   // 计算一周的总需水量（单位：万立方米）
-  const totalDemand = townshipData.weeklyDemand.reduce((sum, day) => sum  + day.demand, 0)
+  const totalDemand = townshipData.weeklyDemand.reduce((sum, day) => sum + day.demand, 0)
   // 计算平均每日需水量
   return totalDemand / 7
 }
@@ -1678,7 +1589,7 @@ const getWaterDemandLevel = (demand) => {
   }
 
   // 返回等级和配置，包括固定高度单位
-  return { level, config }
+  return {level, config}
 }
 
 // 修改乡镇创建函数中的高度计算
@@ -1689,7 +1600,7 @@ const createTownshipMarker = (name, style) => {
   const townshipData = MOCK_WATER_DEMAND_DATA.data[name]
   const waterDemand = calculateWaterDemand(townshipData)
 
-  const { level, config: levelConfig } = getWaterDemandLevel(waterDemand)
+  const {level, config: levelConfig} = getWaterDemandLevel(waterDemand)
 
   const height = levelConfig.heightUnit
 
@@ -1764,13 +1675,13 @@ const createTownshipMarker = (name, style) => {
 
   const labelTexture = new THREE.CanvasTexture(labelCanvas)
   const label = new THREE.Mesh(
-    new THREE.PlaneGeometry(6, 1.5),
-    new THREE.MeshBasicMaterial({
-      map: labelTexture,
-      transparent: true,
-      depthTest: false,
-      opacity: 0.9
-    })
+      new THREE.PlaneGeometry(6, 1.5),
+      new THREE.MeshBasicMaterial({
+        map: labelTexture,
+        transparent: true,
+        depthTest: false,
+        opacity: 0.9
+      })
   )
 
   label.position.y = height + 10
@@ -1854,7 +1765,7 @@ const handleMouseMove = (event) => {
         // 更新悬停信息
         hoveredTownship.value = {
           name: targetObject.userData.name,
-          waterDemand: targetObject.userData.waterDemand * 500 ,
+          waterDemand: targetObject.userData.waterDemand * 500,
           parentRegion: targetObject.userData.parentRegion,
           isWarning: targetObject.userData.waterDemand * 500 > 150 // 示例阈值
         }
@@ -1884,33 +1795,6 @@ const handleMouseMove = (event) => {
   }
 }
 
-// 添加获取射线相交对象的辅助函数
-const getIntersects = (event) => {
-  if (!camera || !scene) return []
-
-  const mouse = new THREE.Vector2()
-  mouse.x = (event.clientX / window.innerWidth) * 2 - 1
-  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1
-
-  const raycaster = new THREE.Raycaster()
-  raycaster.setFromCamera(mouse, camera)
-
-  return raycaster.intersectObjects(scene.children, true)
-}
-
-// 添加获取点击对象的辅助函数
-const getClickedObject = (intersects) => {
-  if (!intersects.length) return null
-
-  let targetObject = intersects[0].object
-  while (targetObject && !targetObject.userData?.type) {
-    targetObject = targetObject.parent
-  }
-
-  return targetObject
-}
-
-
 // 优化需水量更新函数
 const updateWaterDemand = async () => {
   if (!scene) return
@@ -1924,7 +1808,7 @@ const updateWaterDemand = async () => {
         const totalWaterDemand = calculateTotalWaterDemand(object)
 
         // 获取需水量等级和对应的固定高度
-        const { level, config: levelConfig } = getWaterDemandLevel(totalWaterDemand)
+        const {level, config: levelConfig} = getWaterDemandLevel(totalWaterDemand)
         const height = levelConfig.heightUnit * object.userData.baseHeight
 
         const cylinder = object.children[0]
@@ -1997,27 +1881,6 @@ const updateWaterDemand = async () => {
   }
 }
 
-// 修改作物面积变化处理函数
-const handleAreaChange = (cropValue, area) => {
-  cropAreas.value[cropValue] = area
-  // 不需要在这里直接调用 updateWaterDemand，因为 watch 会处理
-}
-
-// 修改作物选择处理函数
-const handleCropSelect = (crop) => {
-  if (selectedCrops.value.includes(crop.value)) {
-    // 移除作物
-    selectedCrops.value = selectedCrops.value.filter(value => value !== crop.value)
-    delete cropAreas.value[crop.value]
-  } else {
-    // 添加作物
-    if (selectedCrops.value.length < 10) {
-      selectedCrops.value.push(crop.value)
-      cropAreas.value[crop.value] = 0 // 初始面积为0
-    }
-  }
-  // 不需要在这里直接调用 updateWaterDemand，因为 watch 会处理
-}
 
 // 添加季节因子计算
 const getSeasonFactor = (cropType) => {
@@ -2080,25 +1943,25 @@ const applyChanges = () => {
 // 添加乡镇分组数据
 const TOWNSHIP_DATA = {
   '柯城区': [
-    { name: '九华乡', waterDemand: 4500 },
-    { name: '万田乡', waterDemand: 5200 }
+    {name: '九华乡', waterDemand: 4500},
+    {name: '万田乡', waterDemand: 5200}
   ],
   '衢江区': [
-    { name: '周家乡', waterDemand: 5100 },
-    { name: '云溪乡', waterDemand: 4700 },
-    { name: '浮石街道', waterDemand: 4300 },
-    { name: '杜泽镇', waterDemand: 5500 },
-    { name: '浮石街道', waterDemand: 4300 },
-    { name: '莲花镇', waterDemand: 5900 },
-    { name: '高家镇', waterDemand: 4400 },
-    { name: '峡川镇', waterDemand: 4900 }
+    {name: '周家乡', waterDemand: 5100},
+    {name: '云溪乡', waterDemand: 4700},
+    {name: '浮石街道', waterDemand: 4300},
+    {name: '杜泽镇', waterDemand: 5500},
+    {name: '浮石街道', waterDemand: 4300},
+    {name: '莲花镇', waterDemand: 5900},
+    {name: '高家镇', waterDemand: 4400},
+    {name: '峡川镇', waterDemand: 4900}
   ],
   '龙游县': [
-    { name: '横山镇', waterDemand: 5300 },
-    { name: '塔石镇', waterDemand: 4600 },
-    { name: '石佛乡', waterDemand: 5000 },
-    { name: '小南海镇', waterDemand: 5000 },
-    { name: '模环乡', waterDemand: 4200 }
+    {name: '横山镇', waterDemand: 5300},
+    {name: '塔石镇', waterDemand: 4600},
+    {name: '石佛乡', waterDemand: 5000},
+    {name: '小南海镇', waterDemand: 5000},
+    {name: '模环乡', waterDemand: 4200}
   ]
 }
 
@@ -2109,7 +1972,7 @@ const groupedTownships = computed(() => {
 
   Object.entries(TOWNSHIP_DATA).forEach(([region, townships]) => {
     const filtered = townships.filter(township =>
-      !query || township.name.toLowerCase().includes(query)
+        !query || township.name.toLowerCase().includes(query)
     )
     if (filtered.length > 0) {
       grouped[region] = filtered
@@ -2124,11 +1987,11 @@ const selectTownship = (township) => {
   // 使用射线检测优化选中
   const raycaster = new THREE.Raycaster()
   const townshipObjects = scene.children.filter(obj =>
-    obj.userData?.type === 'township'
+      obj.userData?.type === 'township'
   )
 
   const targetObject = townshipObjects.find(obj =>
-    obj.userData.name === township.name
+      obj.userData.name === township.name
   )
 
   if (targetObject) {
@@ -2194,7 +2057,7 @@ const townshipLabels = ref([])
 const updateLabels = () => {
   const labels = Object.values(TOWNSHIP_DATA).flat().map(township => {
     const obj = scene.children.find(obj =>
-      obj.userData?.type === 'township' && obj.userData.name === township.name
+        obj.userData?.type === 'township' && obj.userData.name === township.name
     )
 
     if (!obj) return null
@@ -2211,7 +2074,7 @@ const updateLabels = () => {
       name: township.name,
       waterDemand: township.waterDemand,
       township,
-      position: { x, y },
+      position: {x, y},
       style: {
         position: 'absolute',
         left: `${x}px`,
@@ -2242,7 +2105,7 @@ const updateLabels = () => {
 // 处理标签悬停
 const handleLabelHover = (label, isHover) => {
   const obj = scene.children.find(obj =>
-    obj.userData?.type === 'township' && obj.userData.name === label.name
+      obj.userData?.type === 'township' && obj.userData.name === label.name
   )
 
   if (obj && obj !== selectedTownship.value) {
@@ -2425,7 +2288,7 @@ const calculateTotalWaterDemand = (object) => {
 
 
 // 添加计算总需水量的函数
-const calculateTotalWaterDemand1 = (parentRegion,baseWaterDemand) => {
+const calculateTotalWaterDemand1 = (parentRegion, baseWaterDemand) => {
   let totalWaterDemand = 0
 
   // 计算所有选中作物的需水量总和
@@ -2451,7 +2314,7 @@ const calculateTotalWaterDemand1 = (parentRegion,baseWaterDemand) => {
 watch([cropAreas, selectedCrops], () => {
   // 当作物面积或选择发生变化时，更新需水量
   updateWaterDemand()
-}, { deep: true })
+}, {deep: true})
 
 // 更新区域统计数据
 const updateRegionStats = () => {
@@ -2463,9 +2326,9 @@ const updateRegionStats = () => {
 // 修改计算区域统计数据的函数
 const calculateRegionStats = () => {
   const regions = {
-    '柯城区': { weeklyDemand: 0, iconBg: 'bg-gradient-to-br from-blue-500/20 to-cyan-500/20', townships: [] },
-    '衢江区': { weeklyDemand: 0, iconBg: 'bg-gradient-to-br from-green-500/20 to-emerald-500/20', townships: [] },
-    '龙游县': { weeklyDemand: 0, iconBg: 'bg-gradient-to-br from-orange-500/20 to-amber-500/20', townships: [] }
+    '柯城区': {weeklyDemand: 0, iconBg: 'bg-gradient-to-br from-blue-500/20 to-cyan-500/20', townships: []},
+    '衢江区': {weeklyDemand: 0, iconBg: 'bg-gradient-to-br from-green-500/20 to-emerald-500/20', townships: []},
+    '龙游县': {weeklyDemand: 0, iconBg: 'bg-gradient-to-br from-orange-500/20 to-amber-500/20', townships: []}
   }
 
   // 遍历场景中的乡镇对象，累计各区域的需水量
@@ -2508,7 +2371,7 @@ const calculateRegionStats = () => {
   }))
 
   // 更新响应式数据
-  console.log("更新响应式统计数据",stats);
+  console.log("更新响应式统计数据", stats);
   regionStats.value = stats
   totalWeeklyDemand.value = Math.round(subRegionsTotalDemand).toString()
 
@@ -2535,7 +2398,7 @@ const initData = async () => {
       updateWaterColumns()
 
       // 水柱更新后会自动更新区域统计数据
-      const { stats, totalWeeklyDemand: total } = calculateRegionStats()
+      const {stats, totalWeeklyDemand: total} = calculateRegionStats()
       regionStats.value = stats
       totalWeeklyDemand.value = total
     }
@@ -2577,7 +2440,7 @@ const updateWaterColumns = () => {
         waterDemand = 0
       }
 
-      const { level, config: levelConfig } = getWaterDemandLevel(waterDemand)
+      const {level, config: levelConfig} = getWaterDemandLevel(waterDemand)
 
       const cylinder = object.children[0]
       const edges = object.children[1]
@@ -2595,8 +2458,8 @@ const updateWaterColumns = () => {
 
       // 计算水柱高度，当总面积为0时使用最小高度
       const height = totalArea === 0 ?
-        WATER_DEMAND_LEVELS.low.heightUnit :
-        levelConfig.heightUnit * object.userData.baseHeight
+          WATER_DEMAND_LEVELS.low.heightUnit :
+          levelConfig.heightUnit * object.userData.baseHeight
 
       // 更新水柱高度和位置
       gsap.to(cylinder.scale, {
@@ -2637,7 +2500,7 @@ const updateWaterColumns = () => {
 // 监听作物面积变化
 watch(cropAreas, () => {
   updateWaterColumns() // 这会同时更新水柱和区域统计数据
-}, { deep: true })
+}, {deep: true})
 
 // 过滤乡镇列表
 const filteredTownships = computed(() => {
@@ -2645,15 +2508,15 @@ const filteredTownships = computed(() => {
 
   const query = searchQuery.value.toLowerCase()
   return Object.entries(TOWNSHIP_STYLES)
-    .map(([name, style]) => ({
-      name,
-      parentRegion: style.parentRegion,
-      ...style
-    }))
-    .filter(township =>
-      township.name.toLowerCase().includes(query) ||
-      township.parentRegion.toLowerCase().includes(query)
-    )
+      .map(([name, style]) => ({
+        name,
+        parentRegion: style.parentRegion,
+        ...style
+      }))
+      .filter(township =>
+          township.name.toLowerCase().includes(query) ||
+          township.parentRegion.toLowerCase().includes(query)
+      )
 })
 
 // 修改处理乡镇选择的函数
@@ -2785,53 +2648,6 @@ const highlightTownship = (townshipName) => {
   })
 }
 
-// 清除高亮效果
-const clearTownshipHighlight = () => {
-  scene.traverse((object) => {
-    if (object.userData?.type === 'township') {
-      const material = object.children[0].material
-      material.emissiveIntensity = 0.3
-      material.emissive = new THREE.Color('#ffffff')
-
-      // 重置所有动画效果
-      gsap.to(object.scale, {
-        x: 1,
-        y: 1,
-        z: 1,
-        duration: 0.3,
-        ease: 'power2.out'
-      })
-      gsap.to(object.position, {
-        y: 0,
-        duration: 0.5,
-        ease: 'power2.out'
-      })
-
-      if (object.children[0]) {
-        const waterColumn = object.children[0]
-        gsap.killTweensOf(waterColumn.material)
-        gsap.killTweensOf(waterColumn.material.color)
-
-        // 恢复到原始状态
-        if (object.userData.originalColor) {
-          gsap.to(waterColumn.material.color, {
-            r: object.userData.originalColor.r,
-            g: object.userData.originalColor.g,
-            b: object.userData.originalColor.b,
-            duration: 0.5,
-            ease: 'power2.out'
-          })
-          delete object.userData.originalColor
-        }
-        if (object.userData.originalOpacity !== undefined) {
-          waterColumn.material.opacity = object.userData.originalOpacity
-          delete object.userData.originalOpacity
-        }
-      }
-    }
-  })
-}
-
 // 修改趋势图配置
 const updateTrendChart = (township) => {
   if (!township || !township.weeklyDemand || !chartContainer.value) return
@@ -2865,19 +2681,19 @@ const updateTrendChart = (township) => {
       type: 'category',
       data: township.weeklyDemand.map((_, index) => `Day ${index + 1}`),
       axisLine: {
-        lineStyle: { color: 'rgba(255,255,255,0.2)' }
+        lineStyle: {color: 'rgba(255,255,255,0.2)'}
       },
-      axisLabel: { color: 'rgba(255,255,255,0.6)' }
+      axisLabel: {color: 'rgba(255,255,255,0.6)'}
     },
     yAxis: {
       type: 'value',
       axisLine: {
-        lineStyle: { color: 'rgba(255,255,255,0.2)' }
+        lineStyle: {color: 'rgba(255,255,255,0.2)'}
       },
       splitLine: {
-        lineStyle: { color: 'rgba(255,255,255,0.1)' }
+        lineStyle: {color: 'rgba(255,255,255,0.1)'}
       },
-      axisLabel: { color: 'rgba(255,255,255,0.6)' }
+      axisLabel: {color: 'rgba(255,255,255,0.6)'}
     },
     series: [{
       data: township.weeklyDemand.map(day => day.demand),
@@ -2901,8 +2717,8 @@ const updateTrendChart = (township) => {
       areaStyle: {
         opacity: 0.2,
         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: '#0ea5e9' },
-          { offset: 1, color: 'rgba(14, 165, 233, 0.1)' }
+          {offset: 0, color: '#0ea5e9'},
+          {offset: 1, color: 'rgba(14, 165, 233, 0.1)'}
         ])
       },
       emphasis: {
@@ -2938,52 +2754,6 @@ const handleSearchInput = () => {
   showSearchResults.value = searchQuery.value.length > 0
 }
 
-// 2. 添加恢复样式函数
-const restoreAllTownshipsStyle = () => {
-  scene.traverse((object) => {
-    if (object.userData?.type === 'township') {
-      const material = object.children[0].material
-      material.emissiveIntensity = 0.5
-      material.emissive = new THREE.Color('#ffffff')
-
-      if (object.children[0]) {
-        const waterColumn = object.children[0]
-        // 清除所有动画
-        gsap.killTweensOf(waterColumn.material)
-
-        // 恢复原始状态
-        if (object.userData.originalColor) {
-          waterColumn.material.color.copy(object.userData.originalColor)
-          delete object.userData.originalColor
-        } else {
-          waterColumn.material.color.setHex(0x0ea5e9)
-        }
-
-        if (object.userData.originalOpacity !== undefined) {
-          waterColumn.material.opacity = object.userData.originalOpacity
-          delete object.userData.originalOpacity
-        } else {
-          waterColumn.material.opacity = 0.6
-        }
-      }
-
-      // 重置位置和缩放
-      gsap.to(object.position, {
-        y: 0,
-        duration: 0.5,
-        ease: 'power2.out'
-      })
-
-      gsap.to(object.scale, {
-        x: 1,
-        y: 1,
-        z: 1,
-        duration: 0.5,
-        ease: 'power2.out'
-      })
-    }
-  })
-}
 
 // 3. 修改关闭趋势图的处理
 const closeTrendPanel = () => {
@@ -3059,7 +2829,7 @@ const handleSearchClear = () => {
 // 1. 添加新的响应式状态
 const longitude = ref(null)
 const latitude = ref(null)
-const selectedPoint = ref({ lng: 0, lat: 0 })
+const selectedPoint = ref({lng: 0, lat: 0})
 const showPointDemandPanel = ref(false)
 const pointChartContainer = ref(null)
 let pointChart = null
@@ -3068,29 +2838,29 @@ let pointChart = null
 // 更新坐标验证逻辑
 const isValidCoordinates = computed(() => {
   return longitude.value >= 118.50 &&
-         longitude.value <= 119.21 &&
-         latitude.value >= 28.50 &&
-         latitude.value <= 29.19
+      longitude.value <= 119.21 &&
+      latitude.value >= 28.50 &&
+      latitude.value <= 29.19
 })
 
 // 3. 反距离加权插值计算
 const calculateIDWcalculateIDW = (point, townshipData) => {
   const townsWithDistance = townshipData
-    .filter(township => township.coordinates)
-    .map(township => {
-      const distance = Math.sqrt(
-        Math.pow(point.lng - township.coordinates.lng, 2) +
-        Math.pow(point.lat - township.coordinates.lat, 2)
-      ) * 111 // 转换为大致公里数
+      .filter(township => township.coordinates)
+      .map(township => {
+        const distance = Math.sqrt(
+            Math.pow(point.lng - township.coordinates.lng, 2) +
+            Math.pow(point.lat - township.coordinates.lat, 2)
+        ) * 111 // 转换为大致公里数
 
-      return {
-        name: township.name,
-        waterDemand: township.waterDemand,
-        distance: distance,
-        weight: 1 / Math.pow(distance, 2)
-      }
-    })
-    .sort((a, b) => a.distance - b.distance)
+        return {
+          name: township.name,
+          waterDemand: township.waterDemand,
+          distance: distance,
+          weight: 1 / Math.pow(distance, 2)
+        }
+      })
+      .sort((a, b) => a.distance - b.distance)
 
 
   // 计算总权重
@@ -3150,7 +2920,7 @@ const handleMapClick = (e) => {
     latitude.value = lat;
 
     // 更新选中点位
-    selectedPoint.value = { lng, lat };
+    selectedPoint.value = {lng, lat};
 
     // 触发需水量计算
     // calculatePointDemand();
@@ -3192,16 +2962,16 @@ const calculatePointDemand = async () => {
 //   // 从 regionStatsData 获取需水量数据
   // 处理转换数据
   const townshipData = regionStatsData.value.flatMap(region =>
-    region.townships.map(township => ({
-      name: township.name,
-      waterDemand: township.waterDemand,
-      coordinates: TOWNSHIP_STYLES[township.name]
-        ? { lat: TOWNSHIP_STYLES[township.name].center[1], lng: TOWNSHIP_STYLES[township.name].center[0] }
-        : null
-    }))
+      region.townships.map(township => ({
+        name: township.name,
+        waterDemand: township.waterDemand,
+        coordinates: TOWNSHIP_STYLES[township.name]
+            ? {lat: TOWNSHIP_STYLES[township.name].center[1], lng: TOWNSHIP_STYLES[township.name].center[0]}
+            : null
+      }))
   )
 
-  console.log('乡镇数据',townshipData)
+  console.log('乡镇数据', townshipData)
 
   // 计算距离和权重  // 3. 反距离加权插值计算
   calculateIDWcalculateIDW(point, townshipData)
@@ -3264,13 +3034,13 @@ const updatePointDemandChart = (demand) => {
     for (let i = 0; i < 7; i++) {
       const date = new Date(baseDate)
       date.setDate(baseDate.getDate() + i)
-      dates.push(date.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' }))
+      dates.push(date.toLocaleDateString('zh-CN', {month: 'numeric', day: 'numeric'}))
 
       const dayFactor = Math.sin(i * 0.5) * 0.1
       trendData.push(Math.round(demand * (1 + dayFactor)))
     }
 
-    console.log('Chart data:', { dates, trendData })
+    console.log('Chart data:', {dates, trendData})
 
     const option = {
       backgroundColor: 'transparent',
@@ -3286,26 +3056,26 @@ const updatePointDemandChart = (demand) => {
         trigger: 'axis',
         backgroundColor: 'rgba(0, 0, 0, 0.7)',
         borderColor: 'rgba(255, 255, 255, 0.1)',
-        textStyle: { color: '#fff' },
+        textStyle: {color: '#fff'},
         formatter: (params) => {
-        const data = params[0]
-        return `${data.name}<br/>预计需水量: ${data.value.toLocaleString()}万m³/天`
-      }
+          const data = params[0]
+          return `${data.name}<br/>预计需水量: ${data.value.toLocaleString()}万m³/天`
+        }
       },
       xAxis: {
         type: 'category',
         data: dates,
         boundaryGap: false,
-        axisLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.3)' } },
-        axisLabel: { color: 'rgba(255, 255, 255, 0.6)' }
+        axisLine: {lineStyle: {color: 'rgba(255, 255, 255, 0.3)'}},
+        axisLabel: {color: 'rgba(255, 255, 255, 0.6)'}
       },
       yAxis: {
         type: 'value',
         name: '需水量 (万m³/天)',
-        nameTextStyle: { color: 'rgba(255, 255, 255, 0.6)' },
-        axisLine: { show: true, lineStyle: { color: 'rgba(255, 255, 255, 0.3)' } },
-        axisLabel: { color: 'rgba(255, 255, 255, 0.6)' },
-        splitLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.1)' } }
+        nameTextStyle: {color: 'rgba(255, 255, 255, 0.6)'},
+        axisLine: {show: true, lineStyle: {color: 'rgba(255, 255, 255, 0.3)'}},
+        axisLabel: {color: 'rgba(255, 255, 255, 0.6)'},
+        splitLine: {lineStyle: {color: 'rgba(255, 255, 255, 0.1)'}}
       },
       series: [{
         name: '预测需水量',
@@ -3321,8 +3091,8 @@ const updatePointDemandChart = (demand) => {
         },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(14, 165, 233, 0.3)' },
-            { offset: 1, color: 'rgba(14, 165, 233, 0)' }
+            {offset: 0, color: 'rgba(14, 165, 233, 0.3)'},
+            {offset: 1, color: 'rgba(14, 165, 233, 0)'}
           ])
         }
       }]
@@ -3346,8 +3116,6 @@ const closePointDemandPanel = () => {
     pointChart = null
   }
 }
-
-
 
 
 // 监听容器大小变化
@@ -3386,7 +3154,6 @@ onUnmounted(() => {
     pointChart.dispose()
   }
 })
-
 
 
 // 添加自定义样式
@@ -3441,10 +3208,10 @@ const switchPanel = (panel) => {
     showPanel.value = true
     resetCoordinates()
     clearSelection()
-  }else if (panel === 'search') {
+  } else if (panel === 'search') {
     showPanel.value = false
     resetCoordinates()
-  }else if (panel === 'coordinate') {
+  } else if (panel === 'coordinate') {
     showPanel.value = false
     clearSelection()
   }
@@ -3543,7 +3310,7 @@ watch(currentStep, async (newStep) => {
   background: rgba(0, 0, 0, 0.8);
   border-color: rgba(255, 255, 255, 0.2);
   box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2),
-              0 0 20px rgba(6, 182, 212, 0.3);
+  0 0 20px rgba(6, 182, 212, 0.3);
 }
 
 .township-label.is-selected {
@@ -3582,9 +3349,15 @@ watch(currentStep, async (newStep) => {
 }
 
 @keyframes pulse {
-  0% { transform: translate(-50%, -100%) translateY(-20px) scale(1); }
-  50% { transform: translate(-50%, -100%) translateY(-20px) scale(1.05); }
-  100% { transform: translate(-50%, -100%) translateY(-20px) scale(1); }
+  0% {
+    transform: translate(-50%, -100%) translateY(-20px) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -100%) translateY(-20px) scale(1.05);
+  }
+  100% {
+    transform: translate(-50%, -100%) translateY(-20px) scale(1);
+  }
 }
 
 /* 修改面板位置和样式 */
@@ -3605,6 +3378,7 @@ watch(currentStep, async (newStep) => {
   /* 隐藏滚动条但保持功能 */
   scrollbar-width: none;
   -ms-overflow-style: none;
+
   &::-webkit-scrollbar {
     display: none;
   }
@@ -3798,7 +3572,7 @@ watch(currentStep, async (newStep) => {
   border: 1px solid rgba(14, 165, 233, 0.2);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   overflow: hidden;
-  z-index: 1500;  /* 与搜索容器保持同级 */
+  z-index: 1500; /* 与搜索容器保持同级 */
 }
 
 .search-result-item {
@@ -3863,7 +3637,6 @@ watch(currentStep, async (newStep) => {
 }
 
 
-
 .search-container {
   position: relative;
   background: rgba(255, 255, 255, 0.9);
@@ -3871,7 +3644,7 @@ watch(currentStep, async (newStep) => {
   border-radius: 12px;
   padding: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  z-index: 1500;  /* 提高搜索容器的层级 */
+  z-index: 1500; /* 提高搜索容器的层级 */
 }
 
 /* 搜索框样式 */
@@ -3902,7 +3675,7 @@ watch(currentStep, async (newStep) => {
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   overflow: hidden;
-  z-index: 1500;  /* 确保搜索结果列表在最上层 */
+  z-index: 1500; /* 确保搜索结果列表在最上层 */
 }
 
 .search-results-header {
@@ -3972,7 +3745,7 @@ watch(currentStep, async (newStep) => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+  background: linear-gradient(45deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
   transform: translateX(-100%);
   transition: transform 0.6s;
 }
@@ -3983,9 +3756,18 @@ watch(currentStep, async (newStep) => {
 
 /* 选中指示器动画 */
 @keyframes pulse {
-  0% { transform: scale(0.95); opacity: 0.5; }
-  50% { transform: scale(1.05); opacity: 0.8; }
-  100% { transform: scale(0.95); opacity: 0.5; }
+  0% {
+    transform: scale(0.95);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0.5;
+  }
 }
 
 .crop-config-btn .indicator {
@@ -4080,9 +3862,18 @@ watch(currentStep, async (newStep) => {
 
 /* 点位标记动画 */
 @keyframes pulse {
-  0% { transform: scale(1); opacity: 0.6; }
-  50% { transform: scale(1.5); opacity: 0.3; }
-  100% { transform: scale(1); opacity: 0.6; }
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
 }
 
 .point-marker {
@@ -4143,7 +3934,6 @@ watch(currentStep, async (newStep) => {
 }
 
 
-
 /* 其他样式保持不变 */
 
 .idw-process-panel {
@@ -4195,8 +3985,14 @@ watch(currentStep, async (newStep) => {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 
@@ -4342,7 +4138,6 @@ watch(currentStep, async (newStep) => {
 }
 
 
-
 /* 区域统计面板样式 */
 .stats-container {
   position: fixed;
@@ -4360,6 +4155,7 @@ watch(currentStep, async (newStep) => {
   /* 隐藏滚动条但保持功能 */
   scrollbar-width: none;
   -ms-overflow-style: none;
+
   &::-webkit-scrollbar {
     display: none;
   }
@@ -4452,7 +4248,7 @@ watch(currentStep, async (newStep) => {
   backdrop-filter: blur(12px);
   border-radius: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  z-index: 1600;  /* 确保在详情面板之上 */
+  z-index: 1600; /* 确保在详情面板之上 */
 
   @media (max-width: 64rem) {
     width: 18rem;
@@ -4498,7 +4294,7 @@ watch(currentStep, async (newStep) => {
   border-radius: 0.75rem;
   border: 1px solid rgba(6, 182, 212, 0.3);
   box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.2);
-  z-index: 1300;  /* 保持详情面板在较低层级 */
+  z-index: 1300; /* 保持详情面板在较低层级 */
   color: white;
   overflow-y: auto;
   transition: all 0.3s ease;
