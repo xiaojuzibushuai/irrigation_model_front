@@ -14,7 +14,7 @@
         <div class="page-title">
           <h1>
           <span class="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-            铜山源灌区水资源智能调度需水预测
+            铜山源灌区需水预报可视化大屏（演示）
           </span>
           </h1>
         </div>
