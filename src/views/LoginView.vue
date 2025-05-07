@@ -53,12 +53,23 @@
 
       <!-- 添加团队介绍链接 -->
       <div class="mt-2 text-center">
-        <router-link 
-          to="/team" 
+        <router-link
+          to="/team"
           class="text-sm text-cyan-400 hover:text-cyan-300 transition-colors duration-200"
         >
           了解课题组 →
         </router-link>
+      </div>
+
+      <!-- 跳转到纯 HTML 界面 -->
+      <div class="mt-2 text-center">
+        <a
+            href="/simple-irrigation.html"
+            target="_blank"
+            class="text-sm text-cyan-400 hover:text-cyan-300 transition-colors duration-200"
+        >
+          智慧灌溉模型用户使用界面 →
+        </a>
       </div>
     </div>
 
@@ -74,7 +85,7 @@
                 v-model="loginForm.username"
                 type="text"
                 required
-                class="appearance-none block w-full px-3 py-2 border border-white/30 rounded-lg 
+                class="appearance-none block w-full px-3 py-2 border border-white/30 rounded-lg
                        bg-white/10 text-white placeholder-white/50
                        focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
               />
@@ -93,7 +104,7 @@
                 v-model="loginForm.password"
                 :type="showPassword ? 'text' : 'password'"
                 required
-                class="appearance-none block w-full px-3 py-2 border border-white/30 rounded-lg 
+                class="appearance-none block w-full px-3 py-2 border border-white/30 rounded-lg
                        bg-white/10 text-white placeholder-white/50
                        focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
               />
@@ -129,7 +140,7 @@
           <!-- 在登录按钮下方添加游客入口 -->
           <div class="flex flex-col space-y-4">
             <!-- 原有的登录按钮 -->
-            <button 
+            <button
               type="submit"
               class="w-full py-3 px-4 bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] text-white font-semibold rounded-lg hover:from-[#00B3FF] hover:to-[#00F5FF] transition-all duration-300 flex items-center justify-center"
               :class="{ 'opacity-70 cursor-not-allowed': isLoading }"
@@ -150,7 +161,7 @@
             </div>
 
             <!-- 游客按钮 -->
-            <button 
+            <button
               type="button"
               @click="handleGuestLogin"
               class="w-full py-3 px-4 bg-gradient-to-r from-[#001B3D]/50 to-[#003A7C]/50 text-cyan-400 font-medium rounded-lg hover:from-[#001B3D]/60 hover:to-[#003A7C]/60 transition-all duration-300 flex items-center justify-center group border border-cyan-400/20"
@@ -181,8 +192,8 @@ import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { login, logout } from '@/api/auth'
-import { 
-  EyeIcon, 
+import {
+  EyeIcon,
   EyeOffIcon,
   UserIcon
 } from '@heroicons/vue/outline'
@@ -201,20 +212,20 @@ const loginForm = reactive({
 
 const handleLogin = async () => {
   if (isLoading.value) return
-  
+
   try {
     isLoading.value = true
     const response = await login(loginForm)
-    
+
     if (response.code === 200) {
       ElMessage.success('登录成功')
       localStorage.setItem('access_token', response.access_token)
       localStorage.setItem('user', JSON.stringify(response.user))
-      
+
       // 设置正式用户角色
       localStorage.setItem('userRole', 'user')
       localStorage.setItem('isLoggedIn', 'true')
-      
+
       const redirect = route.query.redirect || '/'
       router.push(redirect)
     }
@@ -244,7 +255,7 @@ const initThree = () => {
   try {
     scene = new THREE.Scene()
     scene.fog = new THREE.FogExp2(0x0c2b4d, 0.005)
-    
+
     // 设置相机
     camera = new THREE.PerspectiveCamera(
       60,
@@ -311,7 +322,7 @@ const createHologramGrid = () => {
     opacity: 0.1,
     side: THREE.DoubleSide
   })
-  
+
   hologramGrid = new THREE.Mesh(geometry, material)
   hologramGrid.rotation.x = -Math.PI / 2
   scene.add(hologramGrid)
@@ -320,7 +331,7 @@ const createHologramGrid = () => {
 // 创建数字孪生模型
 const createDigitalTwin = () => {
   digitalTwin = new THREE.Group()
-  
+
   // 中心核心
   const core = new THREE.Mesh(
     new THREE.OctahedronGeometry(5, 1),
@@ -331,7 +342,7 @@ const createDigitalTwin = () => {
       wireframe: true
     })
   )
-  
+
   // 外层防护罩
   const shield = new THREE.Mesh(
     new THREE.IcosahedronGeometry(8, 1),
@@ -342,7 +353,7 @@ const createDigitalTwin = () => {
       wireframe: true
     })
   )
-  
+
   digitalTwin.add(core, shield)
   digitalTwin.position.y = 10
   scene.add(digitalTwin)
@@ -351,7 +362,7 @@ const createDigitalTwin = () => {
 // 创建智慧水系统
 const createWaterSystem = () => {
   waterSystem = new THREE.Group()
-  
+
   // 水资源流动管道
   const curves = []
   for (let i = 0; i < 8; i++) {
@@ -359,7 +370,7 @@ const createWaterSystem = () => {
     const radius = 15
     const height = 5
     const segments = 50
-    
+
     for (let j = 0; j <= segments; j++) {
       const theta = (j / segments) * Math.PI * 2
       points.push(new THREE.Vector3(
@@ -368,10 +379,10 @@ const createWaterSystem = () => {
         Math.sin(theta) * radius
       ))
     }
-    
+
     const curve = new THREE.CatmullRomCurve3(points)
     curves.push(curve)
-    
+
     const tubeGeometry = new THREE.TubeGeometry(curve, 100, 0.2, 8, false)
     const tubeMaterial = new THREE.MeshPhongMaterial({
       color: 0x00bfff,
@@ -379,18 +390,18 @@ const createWaterSystem = () => {
       opacity: 0.6,
       side: THREE.DoubleSide
     })
-    
+
     const tube = new THREE.Mesh(tubeGeometry, tubeMaterial)
     waterSystem.add(tube)
   }
-  
+
   scene.add(waterSystem)
 }
 
 // 创建控制中心
 const createControlCenter = () => {
   controlCenter = new THREE.Group()
-  
+
   // 中央控制台
   const console = new THREE.Mesh(
     new THREE.CylinderGeometry(3, 4, 2, 8),
@@ -400,7 +411,7 @@ const createControlCenter = () => {
       emissiveIntensity: 0.5
     })
   )
-  
+
   // 全息投影
   const hologram = new THREE.Mesh(
     new THREE.ConeGeometry(2, 4, 32),
@@ -412,7 +423,7 @@ const createControlCenter = () => {
     })
   )
   hologram.position.y = 3
-  
+
   controlCenter.add(console, hologram)
   controlCenter.position.y = 1
   scene.add(controlCenter)
@@ -427,32 +438,32 @@ const createDataFlows = () => {
       0,
       (Math.random() - 0.5) * 40
     )
-    
+
     const controlPoint1 = new THREE.Vector3(
       startPoint.x + (Math.random() - 0.5) * 20,
       10 + Math.random() * 10,
       startPoint.z + (Math.random() - 0.5) * 20
     )
-    
+
     const endPoint = new THREE.Vector3(
       startPoint.x + (Math.random() - 0.5) * 40,
       20 + Math.random() * 10,
       startPoint.z + (Math.random() - 0.5) * 40
     )
-    
+
     const curve = new THREE.QuadraticBezierCurve3(
       startPoint,
       controlPoint1,
       endPoint
     )
-    
+
     const geometry = new THREE.TubeGeometry(curve, 50, 0.05, 8, false)
     const material = new THREE.MeshPhongMaterial({
       color: 0x00ffff,
       transparent: true,
       opacity: 0.4
     })
-    
+
     const dataPath = new THREE.Mesh(geometry, material)
     dataPaths.push(dataPath)
     scene.add(dataPath)
@@ -470,7 +481,7 @@ const createEnergyFields = () => {
         opacity: 0.3
       })
     )
-    
+
     field.rotation.x = Math.PI / 2
     energyFields.push(field)
     scene.add(field)
@@ -482,30 +493,30 @@ const createParticleSystem = () => {
   const geometry = new THREE.BufferGeometry()
   const positions = []
   const velocities = []
-  
+
   for (let i = 0; i < 1000; i++) {
     positions.push(
       (Math.random() - 0.5) * 100,
       Math.random() * 50,
       (Math.random() - 0.5) * 100
     )
-    
+
     velocities.push(
       (Math.random() - 0.5) * 0.1,
       Math.random() * 0.1,
       (Math.random() - 0.5) * 0.1
     )
   }
-  
+
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  
+
   const material = new THREE.PointsMaterial({
     color: 0x00ffff,
     size: 0.2,
     transparent: true,
     opacity: 0.6
   })
-  
+
   const points = new THREE.Points(geometry, material)
   particles.push({
     points,
@@ -518,17 +529,17 @@ const createParticleSystem = () => {
 const animate = () => {
   requestAnimationFrame(animate)
   time += 0.001
-  
+
   // 更新全息网格
   if (hologramGrid) {
     const positions = hologramGrid.geometry.attributes.position.array
     for (let i = 0; i < positions.length; i += 3) {
-      positions[i + 2] = Math.sin((positions[i] + time * 2) * 0.5) * 
+      positions[i + 2] = Math.sin((positions[i] + time * 2) * 0.5) *
                         Math.cos((positions[i + 1] + time * 2) * 0.5) * 2
     }
     hologramGrid.geometry.attributes.position.needsUpdate = true
   }
-  
+
   // 更新数字孪生模型
   if (digitalTwin) {
     digitalTwin.rotation.y += 0.005
@@ -536,7 +547,7 @@ const animate = () => {
     digitalTwin.children[1].rotation.y += 0.003
     digitalTwin.position.y = 10 + Math.sin(time) * 0.5
   }
-  
+
   // 更新水系统
   if (waterSystem) {
     waterSystem.children.forEach((tube, i) => {
@@ -547,24 +558,24 @@ const animate = () => {
       tube.geometry.attributes.position.needsUpdate = true
     })
   }
-  
+
   // 更新控制中心
   if (controlCenter) {
     controlCenter.children[1].rotation.y += 0.02
     controlCenter.children[1].material.opacity = 0.3 + Math.sin(time * 5) * 0.1
   }
-  
+
   // 更新数据流
   dataPaths.forEach(path => {
     path.material.opacity = 0.4 + Math.sin(time * 3) * 0.2
   })
-  
+
   // 更新能量场
   energyFields.forEach((field, i) => {
     field.rotation.z = time * (i + 1) * 0.2
     field.scale.setScalar(1 + Math.sin(time * 2 + i) * 0.1)
   })
-  
+
   // 更新粒子系统
   particles.forEach(({ points, velocities }) => {
     const positions = points.geometry.attributes.position.array
@@ -572,7 +583,7 @@ const animate = () => {
       positions[i] += velocities[i]
       positions[i + 1] += velocities[i + 1]
       positions[i + 2] += velocities[i + 2]
-      
+
       // 边界检查
       if (Math.abs(positions[i]) > 50) velocities[i] *= -1
       if (positions[i + 1] < 0 || positions[i + 1] > 50) velocities[i + 1] *= -1
@@ -580,19 +591,19 @@ const animate = () => {
     }
     points.geometry.attributes.position.needsUpdate = true
   })
-  
+
   // 相机动画
   camera.position.x = Math.cos(time * 0.1) * 40
   camera.position.z = Math.sin(time * 0.1) * 40
   camera.lookAt(0, 10, 0)
-  
+
   renderer.render(scene, camera)
 }
 
 // 窗口大小调整
 const handleResize = () => {
   if (!camera || !renderer) return
-  
+
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
   renderer.setSize(window.innerWidth, window.innerHeight)
@@ -609,13 +620,13 @@ const handleGuestLogin = () => {
       avatar: '', // 可以设置默认头像
       permissions: ['view'] // 只有查看权限
     }
-    
+
     // 存储游客信息，与正常登录保持一致的数据结构
     localStorage.setItem('access_token', 'guest_token')
     localStorage.setItem('userRole', 'guest')
     localStorage.setItem('isLoggedIn', 'true')
     localStorage.setItem('user', JSON.stringify(guestUser))
-    
+
     // 显示欢迎消息
     ElMessage({
       message: '欢迎以游客身份访问系统',
@@ -626,7 +637,7 @@ const handleGuestLogin = () => {
     // 跳转到首页（与正常登录相同的路由）
     const redirect = route.query.redirect || '/'
     router.push(redirect)
-    
+
   } catch (error) {
     ElMessage.error('游客访问出错，请重试')
     console.error('游客登录错误:', error)
@@ -639,7 +650,7 @@ onMounted(() => {
     // 检查是否是从登出操作过来的
     const isLoggedIn = localStorage.getItem('isLoggedIn')
     const userRole = localStorage.getItem('userRole')
-    
+
     // 如果已经清除了登录状态，就不需要再调用登出接口
     if (!isLoggedIn && !userRole) {
       return
@@ -722,20 +733,20 @@ onBeforeUnmount(() => {
   text-align: center;
   background: rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(8px);
-  
+
   @media (max-width: 64rem) {
     padding: 0.875rem;
   }
-  
+
   @media (max-width: 48rem) {
     padding: 0.75rem;
   }
-  
+
   @media (max-width: 40rem) {
     background: transparent;
     backdrop-filter: none;
   }
-  
+
   /* 版权文本 */
   .copyright-text {
     color: rgba(255, 255, 255, 0.7);
@@ -743,27 +754,27 @@ onBeforeUnmount(() => {
     line-height: 1.5;
     max-width: 90%;
     margin: 0 auto;
-    
+
     @media (max-width: 48rem) {
       font-size: 0.75rem;
     }
-    
+
     /* 机构名称 */
     .org-name {
       display: inline-block;
-      
+
       @media (max-width: 40rem) {
         display: block;
         margin-bottom: 0.25rem;
       }
     }
-    
+
     /* 年份 */
     .year {
       font-size: 0.75rem;
       opacity: 0.8;
       display: inline-block;
-      
+
       @media (max-width: 48rem) {
         font-size: 0.675rem;
       }
@@ -779,7 +790,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   justify-content: center;
   padding: 3rem 1.5rem;
-  
+
   @media (min-width: 640px) {
     padding: 3rem;
   }
@@ -791,31 +802,31 @@ onBeforeUnmount(() => {
   max-width: 24rem;
   margin: 0 auto;
   text-align: center;
-  
+
   .logo-wrapper {
     width: 8rem;
     height: 8rem;
     margin: 0 auto;
-    
+
     @media (min-width: 640px) {
       width: 10rem;
       height: 10rem;
     }
   }
-  
+
   h2 {
     margin-top: 1.5rem;
     font-size: 1.875rem;
-    
+
     @media (max-width: 640px) {
       font-size: 1.5rem;
     }
   }
-  
+
   p {
     margin-top: 0.5rem;
     font-size: 0.875rem;
-    
+
     @media (max-width: 640px) {
       font-size: 0.75rem;
     }
@@ -832,63 +843,63 @@ onBeforeUnmount(() => {
   backdrop-filter: blur(12px);
   border-radius: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  
+
   @media (max-width: 640px) {
     padding: 1.5rem;
     margin-top: 1.5rem;
   }
-  
+
   .input-group {
     margin-bottom: 1.5rem;
-    
+
     label {
       display: block;
       margin-bottom: 0.5rem;
       font-size: 0.875rem;
-      
+
       @media (max-width: 640px) {
         font-size: 0.75rem;
       }
     }
-    
+
     input {
       width: 100%;
       padding: 0.75rem 1rem;
       border-radius: 0.5rem;
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.2);
-      
+
       @media (max-width: 640px) {
         padding: 0.5rem 0.75rem;
       }
     }
   }
-  
+
   .remember-forgot {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1.5rem;
-    
+
     @media (max-width: 640px) {
       flex-direction: column;
       gap: 0.75rem;
       align-items: flex-start;
     }
   }
-  
+
   .button-group {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    
+
     button {
       width: 100%;
       padding: 0.75rem;
       border-radius: 0.5rem;
       font-weight: 500;
       transition: all 0.3s ease;
-      
+
       @media (max-width: 640px) {
         padding: 0.625rem;
       }
@@ -901,13 +912,13 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   z-index: -1;
-  
+
   canvas {
     width: 100%;
     height: 100%;
     filter: blur(0.5px);
   }
-  
+
   .gradient-overlay {
     position: absolute;
     inset: 0;
@@ -921,9 +932,9 @@ onBeforeUnmount(() => {
 
 /* 渐变遮罩 - 高科技感配色 */
 .bg-gradient-radial {
-  background: radial-gradient(circle at center, 
-    rgba(0, 163, 255, 0) 0%, 
-    rgba(0, 43, 77, 0.3) 50%, 
+  background: radial-gradient(circle at center,
+    rgba(0, 163, 255, 0) 0%,
+    rgba(0, 43, 77, 0.3) 50%,
     rgba(0, 27, 61, 0.5) 100%
   );
 }
@@ -964,4 +975,4 @@ onBeforeUnmount(() => {
 canvas {
   filter: blur(0.5px);
 }
-</style> 
+</style>
