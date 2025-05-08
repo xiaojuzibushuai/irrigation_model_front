@@ -1,909 +1,1150 @@
 <!DOCTYPE html>
 <html lang="zh">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>智慧灌溉模型用户使用界面示例</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#0ea5e9',
-                        secondary: '#06b6d4',
-                        accent: '#10b981',
-                        background: '#f0f9ff',
-                        card: 'rgba(255, 255, 255, 0.9)',
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                },
-            },
-        }
-    </script>
-    <style>
-        body {
-            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-            background-attachment: fixed;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智慧灌溉模型用户使用界面示例</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0ea5e9',
+            secondary: '#06b6d4',
+            accent: '#10b981',
+            background: '#f0f9ff',
+            card: 'rgba(255, 255, 255, 0.9)',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      background-attachment: fixed;
+    }
 
-        .glass-card {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-        }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    
+    .chart-container {
+      position: relative;
+      height: 50vh;
+      transition: all 0.3s ease;
+    }
+    
+    .tab-btn {
+      transition: all 0.3s ease;
+    }
+    
+    .tab-btn:hover {
+      transform: translateY(-2px);
+    }
+    
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(14, 165, 233, 0.3);
+      border-radius: 50%;
+      border-top-color: #0ea5e9;
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .tech-bg {
+      background-image: 
+        radial-gradient(circle at 25% 25%, rgba(14, 165, 233, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 75% 75%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+    }
+    
+    .glow {
+      box-shadow: 0 0 15px rgba(14, 165, 233, 0.5);
+    }
 
-        .chart-container {
-            position: relative;
-            height: 50vh;
-            transition: all 0.3s ease;
-        }
 
-        .tab-btn {
-            transition: all 0.3s ease;
-        }
-
-        .tab-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .loading {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 40px;
-            height: 40px;
-            border: 4px solid rgba(14, 165, 233, 0.3);
-            border-radius: 50%;
-            border-top-color: #0ea5e9;
-            animation: spin 1s ease-in-out infinite;
-        }
-
-        @keyframes spin {
-            to { transform: translate(-50%, -50%) rotate(360deg); }
-        }
-
-        .fade-in {
-            animation: fadeIn 0.5s ease-in-out;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .tech-bg {
-            background-image:
-                    radial-gradient(circle at 25% 25%, rgba(14, 165, 233, 0.1) 0%, transparent 50%),
-                    radial-gradient(circle at 75% 75%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
-        }
-
-        .glow {
-            box-shadow: 0 0 15px rgba(14, 165, 233, 0.5);
-        }
-    </style>
+  </style>
 </head>
 <body class="text-gray-800 font-sans tech-bg">
-<!-- 导航栏 -->
-<nav class="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-md z-10 border-b border-blue-100 shadow-sm">
+  <!-- 导航栏 -->
+  <nav class="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-md z-10 border-b border-blue-100 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-        <div class="flex items-center space-x-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-            </svg>
-            <h1 class="text-xl font-bold text-gray-800">智慧灌溉模型用户使用界面示例</h1>
-        </div>
+      <div class="flex items-center space-x-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+      </svg>
+        <h1 class="text-xl font-bold text-gray-800">智慧灌溉模型用户使用界面示例</h1>
+      </div>
     </div>
-</nav>
+  </nav>
 
-<div class="max-w-6xl mx-auto py-20 px-4">
-    <!-- Tab 切换按钮 -->
-    <div class="flex justify-center mb-8 overflow-x-auto">
+  <div class="max-w-6xl mx-auto py-20 px-4">
+    <!-- 作物选择部分 -->
+    <div class="glass-card p-6 rounded-xl mb-6 shadow-lg">
+      <h2 class="text-xl font-bold mb-4 text-primary">作物选择</h2>
+      <div class="grid grid-cols-2 gap-4">
+        <!-- 作物卡片 -->
+        <div class="crop-card p-4 bg-white rounded-lg shadow-md cursor-pointer hover:bg-gray-100" onclick="selectCrop('武汉_水稻_插秧日期_2025-04-21')">
+          <h3 class="text-lg font-semibold text-primary">武汉 水稻</h3>
+          <p>插秧日期: 2025-04-21</p>
+        </div>
+        <div class="crop-card p-4 bg-white rounded-lg shadow-md cursor-pointer hover:bg-gray-100" onclick="selectCrop('武汉_蔬菜_播种日期_2025-03-01')">
+          <h3 class="text-lg font-semibold text-primary">武汉 蔬菜</h3>
+          <p>播种日期: 2025-03-01</p>
+        </div>
+        <!-- 更多作物卡片可以继续添加 -->
+      </div>
+
+      <div id="cropParams" class="hidden mt-4">
+        <h3 class="text-lg font-semibold text-gray-700">作物选择详情</h3>
+        <ul id="paramsList" class="mt-2">
+          <!-- 参数列表将在此处动态生成 -->
+        </ul>
+      </div>
+      
+      <!-- 提示当前生育期 -->
+      <p id="growthStageTip" class="text-base font-medium text-green-700 mb-4 hidden">当前生育期处于：</p>
+
+      <!-- 模型展示按钮，初始隐藏 -->
+      <div id="modelTabBtn" class="hidden mt-6">
+        <button onclick="showModelTabs()" class="px-6 py-3 bg-primary text-white rounded-lg font-medium w-full">模型展示</button>
+      </div>
+    </div>
+
+
+  <!-- 模型展示页面 -->
+  <div id="modelTabs" class="hidden">
+    <div class="max-w-6xl mx-auto py-20 px-4">
+      <!-- Tab 切换按钮 -->
+      <div class="flex justify-center mb-8 overflow-x-auto">
         <div class="inline-flex p-1 bg-white/80 backdrop-blur-sm rounded-lg shadow-md">
-            <button onclick="switchTab('tab1')" class="tab-btn px-6 py-3 mx-1 bg-gradient-to-r from-primary to-secondary text-white rounded-lg font-medium shadow-md">作物需水量预报</button>
-            <button onclick="switchTab('tab2')" class="tab-btn px-6 py-3 mx-1 bg-white text-gray-700 rounded-lg font-medium">实时灌溉预报</button>
-            <button onclick="switchTab('tab3')" class="tab-btn px-6 py-3 mx-1 bg-white text-gray-700 rounded-lg font-medium">智能灌溉决策</button>
+          <button onclick="switchTab('tab1')" class="tab-btn px-6 py-3 mx-1 bg-gradient-to-r from-primary to-secondary text-white rounded-lg font-medium shadow-md">作物需水量预报</button>
+          <button onclick="switchTab('tab2')" class="tab-btn px-6 py-3 mx-1 bg-white text-gray-700 rounded-lg font-medium">实时灌溉预报</button>
+          <button onclick="switchTab('tab3')" class="tab-btn px-6 py-3 mx-1 bg-white text-gray-700 rounded-lg font-medium">智能灌溉决策</button>
         </div>
-    </div>
+      </div>
 
-    <!-- Tabs -->
-    <div id="tab1" class="tab active fade-in">
+      <!-- Tabs -->
+      <div id="tab1" class="tab active fade-in">
         <div class="glass-card p-6 rounded-xl mb-6 shadow-lg">
-            <h2 class="text-xl font-bold mb-4 text-primary">作物需水量预报</h2>
-            <form onsubmit="event.preventDefault(); fetchETC(true)" class="flex flex-wrap gap-4 mb-4">
-                <div class="flex flex-col">
-                    <label class="text-sm text-gray-600 mb-1">地区</label>
-                    <select id="etc-city" class="bg-white border border-blue-200 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                        <option value="101200101">武汉</option>
-                        <option value="101010100">北京</option>
-                        <option value="101020100">上海</option>
-                        <option value="101280101">广州</option>
-                        <option value="101280601">深圳</option>
-                        <option value="101030100">天津</option>
-                        <option value="101040100">重庆</option>
-                        <option value="101050101">哈尔滨</option>
-                        <option value="101060101">长春</option>
-                        <option value="101070101">沈阳</option>
-                        <option value="101080101">呼和浩特</option>
-                        <option value="101090101">石家庄</option>
-                        <option value="101100101">太原</option>
-                        <option value="101110101">西安</option>
-                        <option value="101120101">济南</option>
-                        <option value="101130101">乌鲁木齐</option>
-                        <option value="101140101">拉萨</option>
-                        <option value="101150101">西宁</option>
-                        <option value="101160101">兰州</option>
-                        <option value="101170101">银川</option>
-                        <option value="101180101">郑州</option>
-                        <option value="101190101">南京</option>
-                        <option value="101210101">杭州</option>
-                        <option value="101220101">合肥</option>
-                        <option value="101230101">福州</option>
-                        <option value="101240101">南昌</option>
-                        <option value="101250101">长沙</option>
-                        <option value="101260101">贵阳</option>
-                        <option value="101270101">成都</option>
-                        <option value="101290101">昆明</option>
-                        <option value="101300101">南宁</option>
-                        <option value="101310101">海口</option>
-                    </select>
-                </div>
-                <div class="flex flex-col">
-                    <label class="text-sm text-gray-600 mb-1">作物类型</label>
-                    <select id="etc-crop" class="bg-white border border-blue-200 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                        <optgroup label="水田作物">
-                            <option value="rice">水稻</option>
-                        </optgroup>
-                        <optgroup label="旱作物">
-                            <option value="wheat">小麦</option>
-                            <option value="corn">玉米</option>
-                            <option value="soybean">大豆</option>
-                            <option value="potato">土豆</option>
-                            <option value="cabbage">白菜</option>
-                            <option value="lemon">柠檬</option>
-                            <option value="rapeseed">油菜</option>
-                            <option value="sichuan_pepper">花椒</option>
-                            <option value="peach">黄桃</option>
-                            <option value="sweet_potato">红薯</option>
-                        </optgroup>
-                    </select>
-                </div>
+          <h2 class="text-xl font-bold mb-4 text-primary">作物需水量预报</h2>
+          <form onsubmit="event.preventDefault(); fetchETC(true)" class="flex flex-wrap gap-4 mb-4">
+            <div class="flex flex-col">
+              <label class="text-sm text-gray-600 mb-1">地区</label>
+              <p id="etc-city-name" class="text-lg font-semibold">武汉</p>
+            </div>
+            <div class="flex flex-col">
+              <label class="text-sm text-gray-600 mb-1">作物类型</label>
+              <p id="etc-crop-name" class="text-lg font-semibold">水稻</p>
+            </div>
 
-                <div class="flex flex-col">
-                    <label id="etc-sowing-date-label" class="text-sm text-gray-600 mb-1">插秧日期</label>
-                    <input type="date" id="etc-sowing-date" class="bg-white border border-blue-200 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
-                </div>
+            <div class="flex flex-col">
+              <label id="etc-sowing-date-label" class="text-sm text-gray-600 mb-1">当前日期</label>
+              <p id="etc-sowing-date-value" class="text-lg font-semibold">2025-04-01</p>
+            </div>
 
-                <div class="flex items-end">
-                    <button type="submit" class="bg-gradient-to-r from-primary to-secondary hover:from-blue-500 hover:to-cyan-500 text-white px-6 py-2 rounded-lg font-medium transition-all shadow-md">查询</button>
-                </div>
+            <!-- <div class="flex items-end">
+              <button type="submit" class="bg-gradient-to-r from-primary to-secondary hover:from-blue-500 hover:to-cyan-500 text-white px-6 py-2 rounded-lg font-medium transition-all shadow-md">查询</button>
+            </div> -->
 
-
-            </form>
+          </form>
         </div>
         <div class="glass-card p-6 rounded-xl relative shadow-lg">
-            <div id="etc-loading" class="loading hidden"></div>
-            <div class="chart-container">
-                <canvas id="etcChart"></canvas>
-            </div>
+          <div id="etc-loading" class="loading hidden"></div>
+          <div class="chart-container">
+            <canvas id="etcChart"></canvas>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <div id="tab2" class="tab hidden fade-in">
+      <div id="tab2" class="tab hidden fade-in">
         <div class="glass-card p-6 rounded-xl mb-6 shadow-lg">
-            <h2 class="text-xl font-bold mb-4 text-primary">实时灌溉预报</h2>
-            <form onsubmit="event.preventDefault(); fetchIrrigation(true)" class="flex flex-wrap gap-4 mb-4">
-                <div class="flex flex-col">
-                    <label class="text-sm text-gray-600 mb-1">地区</label>
-                    <select id="irrigation-city" class="bg-white border border-blue-200 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                        <option value="101200101">武汉</option>
-                        <option value="101010100">北京</option>
-                        <option value="101020100">上海</option>
-                        <option value="101280101">广州</option>
-                        <option value="101280601">深圳</option>
-                        <option value="101030100">天津</option>
-                        <option value="101040100">重庆</option>
-                        <option value="101050101">哈尔滨</option>
-                        <option value="101060101">长春</option>
-                        <option value="101070101">沈阳</option>
-                        <option value="101080101">呼和浩特</option>
-                        <option value="101090101">石家庄</option>
-                        <option value="101100101">太原</option>
-                        <option value="101110101">西安</option>
-                        <option value="101120101">济南</option>
-                        <option value="101130101">乌鲁木齐</option>
-                        <option value="101140101">拉萨</option>
-                        <option value="101150101">西宁</option>
-                        <option value="101160101">兰州</option>
-                        <option value="101170101">银川</option>
-                        <option value="101180101">郑州</option>
-                        <option value="101190101">南京</option>
-                        <option value="101210101">杭州</option>
-                        <option value="101220101">合肥</option>
-                        <option value="101230101">福州</option>
-                        <option value="101240101">南昌</option>
-                        <option value="101250101">长沙</option>
-                        <option value="101260101">贵阳</option>
-                        <option value="101270101">成都</option>
-                        <option value="101290101">昆明</option>
-                        <option value="101300101">南宁</option>
-                        <option value="101310101">海口</option>
-                    </select>
-                </div>
-                <div class="flex flex-col">
-                    <label class="text-sm text-gray-600 mb-1">作物类型</label>
-                    <select id="irrigation-crop" class="bg-white border border-blue-200 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                        <optgroup label="水田作物">
-                            <option value="rice">水稻</option>
-                        </optgroup>
-                        <optgroup label="旱作物">
-                            <option value="wheat">小麦</option>
-                            <option value="corn">玉米</option>
-                            <option value="soybean">大豆</option>
-                            <option value="potato">土豆</option>
-                            <option value="cabbage">白菜</option>
-                            <option value="lemon">柠檬</option>
-                            <option value="rapeseed">油菜</option>
-                            <option value="sichuan_pepper">花椒</option>
-                            <option value="peach">黄桃</option>
-                            <option value="sweet_potato">红薯</option>
-                        </optgroup>
-                    </select>
+          <h2 class="text-xl font-bold mb-4 text-primary">实时灌溉预报</h2>
+          <form onsubmit="event.preventDefault(); fetchIrrigation(true)" class="flex flex-wrap gap-4 mb-4">
+            <div class="flex flex-col">
+              <label class="text-sm text-gray-600 mb-1">地区</label>
+              <p id="irrigation-city-name" class="text-lg font-semibold">武汉</p>
+            </div>
+            <div class="flex flex-col">
+              <label class="text-sm text-gray-600 mb-1">作物类型</label>
+              <p id="irrigation-crop-name" class="text-lg font-semibold">水稻</p>
+              
+            </div>
 
-                </div>
+            <div class="flex flex-col">
+              <label id="irrigation-label" class="text-sm text-gray-600 mb-1">传感器实时数据</label>
+              <p id="irrigation-depth" class="text-lg font-semibold text-blue-700">--</p>
+            </div>
 
-                <div class="flex flex-col">
-                    <label id="irrigation-label" class="text-sm text-gray-600 mb-1">田间水层深度(mm)</label>
-                    <input type="text" id="irrigation-depth" class="bg-white border border-blue-200 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
-                    <div id="irrigation-hint" class="text-xs text-gray-400 mt-1">建议范围：0 - 80mm</div>
-                </div>
-                <div class="flex flex-col">
-                    <label id="irrigation-sowing-date-label" class="text-sm text-gray-600 mb-1">插秧日期</label>
-                    <input type="date" id="irrigation-sowing-date" class="bg-white border border-blue-200 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
-                </div>
+            <div class="flex flex-col">
+              <label id="irrigation-sowing-date-label" class="text-sm text-gray-600 mb-1">当前日期</label>
+              <p id="irrigation-sowing-date-value" class="text-lg font-semibold">2025-04-01</p>
+            </div>
 
-                <div class="flex items-center">
-                    <button type="submit" class="bg-gradient-to-r from-primary to-secondary hover:from-blue-500 hover:to-cyan-500 text-white px-6 py-2 rounded-lg font-medium transition-all shadow-md">查询</button>
-                </div>
-            </form>
+            <!-- <div class="flex items-center">
+              <button type="submit" class="bg-gradient-to-r from-primary to-secondary hover:from-blue-500 hover:to-cyan-500 text-white px-6 py-2 rounded-lg font-medium transition-all shadow-md">查询</button>
+            </div> -->
+          </form>
         </div>
         <div class="glass-card p-6 rounded-xl relative shadow-lg">
-            <div id="irrigation-loading" class="loading hidden"></div>
-            <div class="chart-container">
-                <canvas id="irrigationChart"></canvas>
-            </div>
+          <div id="irrigation-loading" class="loading hidden"></div>
+          <div class="chart-container">
+            <canvas id="irrigationChart"></canvas>
+          </div>
         </div>
-    </div>
+        <!--实时灌溉提示-->
+        <div id="irrigation-tip" class="mt-4 text-base font-medium text-green-700 hidden"></div>
+      </div>
 
-    <div id="tab3" class="tab hidden fade-in">
+      <div id="tab3" class="tab hidden fade-in">
         <div class="glass-card p-6 rounded-xl mb-6 shadow-lg">
-            <h2 class="text-xl font-bold mb-4 text-primary">智能灌溉决策</h2>
-            <form onsubmit="event.preventDefault(); fetchDecision(true)" class="flex flex-wrap gap-4 mb-4">
-                <div class="flex flex-col">
-                    <label class="text-sm text-gray-600 mb-1">地区</label>
-                    <select id="decision-city" class="bg-white border border-blue-200 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                        <option value="101200101">武汉</option>
-                        <option value="101010100">北京</option>
-                        <option value="101020100">上海</option>
-                        <option value="101280101">广州</option>
-                        <option value="101280601">深圳</option>
-                        <option value="101030100">天津</option>
-                        <option value="101040100">重庆</option>
-                        <option value="101050101">哈尔滨</option>
-                        <option value="101060101">长春</option>
-                        <option value="101070101">沈阳</option>
-                        <option value="101080101">呼和浩特</option>
-                        <option value="101090101">石家庄</option>
-                        <option value="101100101">太原</option>
-                        <option value="101110101">西安</option>
-                        <option value="101120101">济南</option>
-                        <option value="101130101">乌鲁木齐</option>
-                        <option value="101140101">拉萨</option>
-                        <option value="101150101">西宁</option>
-                        <option value="101160101">兰州</option>
-                        <option value="101170101">银川</option>
-                        <option value="101180101">郑州</option>
-                        <option value="101190101">南京</option>
-                        <option value="101210101">杭州</option>
-                        <option value="101220101">合肥</option>
-                        <option value="101230101">福州</option>
-                        <option value="101240101">南昌</option>
-                        <option value="101250101">长沙</option>
-                        <option value="101260101">贵阳</option>
-                        <option value="101270101">成都</option>
-                        <option value="101290101">昆明</option>
-                        <option value="101300101">南宁</option>
-                        <option value="101310101">海口</option>
-                    </select>
-                </div>
-                <div class="flex flex-col">
-                    <label class="text-sm text-gray-600 mb-1">作物类型</label>
-                    <select id="decision-crop" class="bg-white border border-blue-200 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                        <optgroup label="水田作物">
-                            <option value="rice">水稻</option>
-                        </optgroup>
-                        <optgroup label="旱作物">
-                            <option value="wheat">小麦</option>
-                            <option value="corn">玉米</option>
-                            <option value="soybean">大豆</option>
-                            <option value="potato">土豆</option>
-                            <option value="cabbage">白菜</option>
-                            <option value="lemon">柠檬</option>
-                            <option value="rapeseed">油菜</option>
-                            <option value="sichuan_pepper">花椒</option>
-                            <option value="peach">黄桃</option>
-                            <option value="sweet_potato">红薯</option>
-                        </optgroup>
-                    </select>
+          <h2 class="text-xl font-bold mb-4 text-primary">智能灌溉决策</h2>
+          <form onsubmit="event.preventDefault(); fetchDecision(true)" class="flex flex-wrap gap-4 mb-4">
+            <div class="flex flex-col">
+              <label class="text-sm text-gray-600 mb-1">地区</label>
+              <p id="decision-city-name" class="text-lg font-semibold">武汉</p>
+            </div>
+            <div class="flex flex-col">
+              <label class="text-sm text-gray-600 mb-1">作物类型</label>
+              <p id="decision-crop-name" class="text-lg font-semibold">水稻</p>
+              
+            </div>
+            <div class="flex flex-col">
+              <label id="decision-label" class="text-sm text-gray-600 mb-1">传感器实时数据</label>
+              <p id="decision-depth" class="text-lg font-semibold text-blue-700">--</p>
+            </div>
 
-                </div>
-                <div class="flex flex-col">
-                    <label id="decision-label" class="text-sm text-gray-600 mb-1">田间水层深度(mm)</label>
-                    <input type="text" id="decision-depth" class="bg-white border border-blue-200 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
-                    <div id="decision-hint" class="text-xs text-gray-400 mt-1">建议范围：0 - 80mm</div>
-                </div>
+            <div class="flex flex-col">
+              <label id="decision-sowing-date-label" class="text-sm text-gray-600 mb-1">当前日期</label>
+              <p id="decision-sowing-date-value" class="text-lg font-semibold">2025-04-01</p>
+            </div>
 
-                <div class="flex flex-col">
-                    <label id="decision-sowing-date-label" class="text-sm text-gray-600 mb-1">插秧日期</label>
-                    <input type="date" id="decision-sowing-date" class="bg-white border border-blue-200 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
-                </div>
-
-                <div class="flex items-center">
-                    <button type="submit" class="bg-gradient-to-r from-primary to-secondary hover:from-blue-500 hover:to-cyan-500 text-white px-6 py-2 rounded-lg font-medium transition-all shadow-md">查询</button>
-                </div>
-            </form>
+            <!-- <div class="flex items-center">
+              <button type="submit" class="bg-gradient-to-r from-primary to-secondary hover:from-blue-500 hover:to-cyan-500 text-white px-6 py-2 rounded-lg font-medium transition-all shadow-md">查询</button>
+            </div> -->
+          </form>
         </div>
         <div class="glass-card p-6 rounded-xl relative shadow-lg">
-            <div id="decision-loading" class="loading hidden"></div>
-            <div id="decisionResult" class="p-4 rounded-lg bg-white/50 min-h-[200px] flex items-center justify-center text-gray-500">
-                请输入参数并点击查询按钮获取智能灌溉决策结果
-            </div>
+          <div id="decision-loading" class="loading hidden"></div>
+          <div id="decisionResult" class="p-4 rounded-lg bg-white/50 min-h-[200px] flex items-center justify-center text-gray-500">
+            请稍等，正在获取智能灌溉决策结果！
+          </div>
         </div>
+      </div>
     </div>
-</div>
+  </div>
 
-<script>
+
+  <script>
+    // 每种作物的参数，这里只是示例，可以根据实际需求添加更多数据
+    const cropParams = {
+      '武汉_水稻_插秧日期_2025-04-21': ['地区: 武汉', '作物: 水稻', '插秧日期: 2025-04-21'],
+      '武汉_蔬菜_播种日期_2025-03-01': ['地区: 武汉', '作物: 蔬菜', '播种日期: 2025-03-01'],
+      // 可以继续添加其他作物的数据
+    };
+
+    const riceGrowthStages = [
+      { period_name: "返青期", hmin: 20, hmax: 30, hp: 60, kc: 0.9, start_day: 0, end_day: 7 },
+      { period_name: "分蘖期", hmin: 25, hmax: 50, hp: 70, kc: 1.15, start_day: 8, end_day: 25 },
+      { period_name: "拔节孕穗期", hmin: 35, hmax: 60, hp: 90, kc: 1.30, start_day: 26, end_day: 45 },
+      { period_name: "抽穗开花期", hmin: 15, hmax: 40, hp: 100, kc: 1.35, start_day: 46, end_day: 55 },
+      { period_name: "乳熟至成熟期", hmin: 10, hmax: 25, hp: 50, kc: 1.05, start_day: 56, end_day: 70 }
+    ];
+
+    const vegetableGrowthStages = [
+      { period_name: "生长初期", theta_min: 0.3, theta_max: 0.5, h: 0.35, kc: 0.75, start_day: 0, end_day: 30 },
+      { period_name: "生长中期", theta_min: 0.4, theta_max: 0.7, h: 0.45, kc: 1.05, start_day: 31, end_day: 90 },
+      { period_name: "生长后期", theta_min: 0.3, theta_max: 0.6, h: 0.4, kc: 0.9, start_day: 91, end_day: 120 }
+    ];
+
+    function updateGrowthStageTip(cropName, sowingDateStr) {
+      const tipElement = document.getElementById('growthStageTip');
+
+      const sowingDate = new Date(sowingDateStr);
+      const today = new Date();
+      const diffDays = Math.floor((today - sowingDate) / (1000 * 60 * 60 * 24));
+
+      let currentStage = '未知';
+      let stageList = [];
+
+      if (cropName === '水稻') {
+        stageList = riceGrowthStages;
+      } else if (cropName === '蔬菜') {
+        stageList = vegetableGrowthStages;
+      }
+
+      for (let stage of stageList) {
+        if (diffDays >= stage.start_day && diffDays <= stage.end_day) {
+          currentStage = stage.period_name;
+          break;
+        }
+      }
+
+      // const formatted = today.toISOString().split('T')[0];
+
+      tipElement.textContent = `该作物当前生育期正处于：${currentStage}`;
+      tipElement.classList.remove('hidden');
+    }
+
+
+    const selectedCrop = '武汉_水稻_插秧日期_2025-04-21';
+
+    // 根据选择的作物，动态填充页面内容
+    function updateParams(cropKey) {
+      const params = cropParams[cropKey];
+      
+      // 将地区、作物和日期更新到对应的卡片内容
+      if (params) {
+
+        const [label, date] = params[2].split(':').map(s => s.trim());
+        
+        const formatted = new Date().toISOString().split('T')[0];
+        document.getElementById("etc-city-name").textContent = params[0].replace('地区: ', '');
+        document.getElementById("etc-crop-name").textContent = params[1].replace('作物: ', '');
+        document.getElementById("etc-sowing-date-value").textContent = formatted;
+
+        document.getElementById("irrigation-city-name").textContent = params[0].replace('地区: ', '');
+        document.getElementById("irrigation-crop-name").textContent = params[1].replace('作物: ', '');
+        document.getElementById("irrigation-sowing-date-value").textContent = formatted;
+
+        document.getElementById("decision-city-name").textContent = params[0].replace('地区: ', '');
+        document.getElementById("decision-crop-name").textContent = params[1].replace('作物: ', '');
+        document.getElementById("decision-sowing-date-value").textContent = formatted;
+
+        const cropName = params[1].split(':')[1].trim();
+        const sowingDateStr = params[2].split(':')[1].trim();
+        updateGrowthStageTip(cropName, sowingDateStr);
+
+        // 更新模拟水层
+        startSensorSimulation(params[1].replace('作物: ', '')); // 启动传感器模拟
+      }
+    }
+
+    function selectCrop(cropKey) {
+      const paramsContainer = document.getElementById('cropParams');
+      const paramsList = document.getElementById('paramsList');
+      const modelTabBtn = document.getElementById('modelTabBtn');
+
+      // 显示作物参数
+      paramsContainer.classList.remove('hidden');
+      paramsList.innerHTML = cropParams[cropKey].map(param => `<li>${param}</li>`).join('');
+
+      // 显示模型切换按钮
+      modelTabBtn.classList.remove('hidden');
+
+      // 初始化时，根据默认选择的作物填充页面内容
+      updateParams(cropKey);
+
+      window.selectedCrop = cropKey;
+
+
+    }
+
+    let sensorInterval = null;
+    function simulateSensorDepth(cropType) {
+      let displayText = "";
+
+      if (cropType === '水稻') {
+        const depth = (Math.random() * 5 + 15).toFixed(1); // 15~20mm 波动
+        displayText = `${depth} mm`;
+      } else {
+        const percent = (Math.random() * 3 + 67).toFixed(1); // 67~70% 波动
+        displayText = `${percent} %`;
+      }
+
+      updateSensorDepthDisplay(displayText, cropType);
+    }
+
+    function updateSensorDepthDisplay(displayText, cropType) {
+      const irrigationLabel = document.getElementById("irrigation-label");
+      const decisionLabel = document.getElementById("decision-label");
+
+      if (cropType === '水稻') {
+        irrigationLabel.textContent = "田间水层深度 (mm)";
+        decisionLabel.textContent = "田间水层深度 (mm)";
+      } else {
+        irrigationLabel.textContent = "土壤含水率 (%)";
+        decisionLabel.textContent = "土壤含水率 (%)";
+      }
+
+      document.getElementById("irrigation-depth").textContent = displayText;
+      document.getElementById("decision-depth").textContent = displayText;
+    }
+
+    // 启动定时刷新
+    function startSensorSimulation(cropType) {
+      clearInterval(sensorInterval); // 防止多个定时器叠加
+      simulateSensorDepth(cropType); // 初始化执行一次
+      sensorInterval = setInterval(() => simulateSensorDepth(cropType), 100000); // 每100s更新一次
+    }
+
     // Tab 切换
     function switchTab(id) {
-        document.querySelectorAll('.tab').forEach(t => {
-            t.classList.add('hidden');
-            t.classList.remove('fade-in');
-        });
-        document.getElementById(id).classList.remove('hidden');
-        setTimeout(() => {
-            document.getElementById(id).classList.add('fade-in');
-        }, 10);
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.add('hidden');
+        t.classList.remove('fade-in');
+      });
+      document.getElementById(id).classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById(id).classList.add('fade-in');
+      }, 10);
+      
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-gradient-to-r', 'from-primary', 'to-secondary', 'text-white', 'shadow-md');
+        btn.classList.add('bg-white', 'text-gray-700');
+      });
+      
+      const activeBtn = event.target;
+      activeBtn.classList.remove('bg-white', 'text-gray-700');
+      activeBtn.classList.add('bg-gradient-to-r', 'from-primary', 'to-secondary', 'text-white', 'shadow-md');
+      // ===  自动触发对应模型数据函数 ===
+      switch (id) {
+        case 'tab1':
+          fetchETC(true);         // 作物需水量
+          break;
+        case 'tab2':
+          fetchIrrigation(true);  // 实时灌溉
+          break;
+        case 'tab3':
+          fetchDecision(true);    // 智能决策
+          break;
+      }
+    }
 
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.classList.remove('bg-gradient-to-r', 'from-primary', 'to-secondary', 'text-white', 'shadow-md');
-            btn.classList.add('bg-white', 'text-gray-700');
-        });
+    function showModelTabs() {
+      document.getElementById('modelTabs').classList.remove('hidden');
 
-        const activeBtn = event.target;
-        activeBtn.classList.remove('bg-white', 'text-gray-700');
-        activeBtn.classList.add('bg-gradient-to-r', 'from-primary', 'to-secondary', 'text-white', 'shadow-md');
     }
 
     // 图表配置
     const chartOptions = {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: {
-                labels: {
-                    color: '#334155',
-                    font: {
-                        family: 'Inter'
-                    }
-                }
-            },
-            tooltip: {
-                backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                titleColor: '#0f172a',
-                bodyColor: '#334155',
-                borderColor: 'rgba(14, 165, 233, 0.3)',
-                borderWidth: 1,
-                padding: 10,
-                boxPadding: 5,
-                usePointStyle: true,
-                bodyFont: {
-                    family: 'Inter'
-                },
-                titleFont: {
-                    family: 'Inter',
-                    weight: 'bold'
-                }
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: {
+            color: '#334155',
+            font: {
+              family: 'Inter'
             }
+          }
         },
-        scales: {
-            x: {
-                grid: {
-                    color: 'rgba(203, 213, 225, 0.5)'
-                },
-                ticks: {
-                    color: '#64748b',
-                    font: {
-                        family: 'Inter'
-                    }
-                }
-            },
-            y: {
-                grid: {
-                    color: 'rgba(203, 213, 225, 0.5)'
-                },
-                ticks: {
-                    color: '#64748b',
-                    font: {
-                        family: 'Inter'
-                    }
-                }
-            }
-        },
-        animation: {
-            duration: 1000,
-            easing: 'easeOutQuart'
+        tooltip: {
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          titleColor: '#0f172a',
+          bodyColor: '#334155',
+          borderColor: 'rgba(14, 165, 233, 0.3)',
+          borderWidth: 1,
+          padding: 10,
+          boxPadding: 5,
+          usePointStyle: true,
+          bodyFont: {
+            family: 'Inter'
+          },
+          titleFont: {
+            family: 'Inter',
+            weight: 'bold'
+          }
         }
+      },
+      scales: {
+        x: {
+          grid: {
+            color: 'rgba(203, 213, 225, 0.5)'
+          },
+          ticks: {
+            color: '#64748b',
+            font: {
+              family: 'Inter'
+            }
+          }
+        },
+        y: {
+          grid: {
+            color: 'rgba(203, 213, 225, 0.5)'
+          },
+          ticks: {
+            color: '#64748b',
+            font: {
+              family: 'Inter'
+            }
+          }
+        }
+      },
+      animation: {
+        duration: 1000,
+        easing: 'easeOutQuart'
+      }
     };
 
     // 初始化图表
     const etcChart = new Chart(document.getElementById('etcChart').getContext('2d'), {
+      type: 'line',
+      data: { 
+        labels: [], 
+        datasets: [
+      {
+        label: '需水量 (mm/d)',
+        data: [],
+        yAxisID: 'y-water',
         type: 'line',
-        data: {
-            labels: [],
-            datasets: [{
-                label: '单位需水量 (mm/d)',
-                data: [],
-                borderColor: '#0ea5e9',
-                backgroundColor: 'rgba(14, 165, 233, 0.2)',
-                borderWidth: 2,
-                pointBackgroundColor: '#0ea5e9',
-                pointBorderColor: '#fff',
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                tension: 0.3,
-                fill: true
-            }]
+        borderColor: '#0ea5e9',
+        backgroundColor: 'rgba(14, 165, 233, 0.2)',
+        borderWidth: 2,
+        pointRadius: 4,
+        tension: 0.3,
+        fill: true
+      },
+      {
+        label: '最高气温 (°C)',
+        data: [],
+        yAxisID: 'y-temp',
+        type: 'line',
+        borderColor: '#f97316',
+        backgroundColor: 'rgba(249, 115, 22, 0.2)',
+        borderDash: [5, 5],
+        tension: 0.3
+      },
+      {
+        label: '最低气温 (°C)',
+        data: [],
+        yAxisID: 'y-temp',
+        type: 'line',
+        borderColor: '#10b981',
+        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+        borderDash: [2, 2],
+        tension: 0.3
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: {
+        ticks: { color: '#64748b', font: { family: 'Inter' } },
+        grid: { color: 'rgba(203, 213, 225, 0.5)' }
+      },
+      'y-water': {
+        type: 'linear',
+        position: 'left',
+        title: {
+          display: true,
+          text: '需水量 (mm/d)',
+          color: '#0ea5e9'
         },
-        options: chartOptions
-    });
+        ticks: { color: '#0ea5e9' },
+        grid: { drawOnChartArea: true }
+      },
+      'y-temp': {
+        type: 'linear',
+        position: 'right',
+        title: {
+          display: true,
+          text: '气温 (°C)',
+          color: '#f97316'
+        },
+        ticks: { color: '#f97316' },
+        grid: { drawOnChartArea: false } // 避免交叉干扰
+      }
+    },
+    plugins: {
+      legend: {
+        labels: { color: '#334155', font: { family: 'Inter' } }
+      },
+      tooltip: {
+        mode: 'index',
+        intersect: false
+      }
+    },
+    interaction: {
+      mode: 'index',
+      intersect: false
+    }
+  }
+});
+   
 
     const irrigationChart = new Chart(document.getElementById('irrigationChart').getContext('2d'), {
-        type: 'bar',
-        data: {
-            labels: [],
-            datasets: [
-                {
-                    label: '单位灌溉量 (mm/d)',
-                    data: [],
-                    backgroundColor: 'rgba(14, 165, 233, 0.7)',
-                    borderColor: 'rgba(14, 165, 233, 1)',
-                    borderWidth: 1,
-                    borderRadius: 4
-                },
-                {
-                    label: '单位排水量 (mm/d)',
-                    data: [],
-                    backgroundColor: 'rgba(249, 115, 22, 0.7)',
-                    borderColor: 'rgba(249, 115, 22, 1)',
-                    borderWidth: 1,
-                    borderRadius: 4
-                },
-            ]
+      type: 'bar',
+      data: {
+        labels: [],
+        datasets: [
+          { 
+            label: '灌溉量 (mm)', 
+            data: [], 
+            backgroundColor: 'rgba(14, 165, 233, 0.7)',
+            borderColor: 'rgba(14, 165, 233, 1)',
+            borderWidth: 1,
+            borderRadius: 4
+          },
+          { 
+            label: '排水量 (mm)', 
+            data: [], 
+            backgroundColor: 'rgba(249, 115, 22, 0.7)',
+            borderColor: 'rgba(249, 115, 22, 1)',
+            borderWidth: 1,
+            borderRadius: 4
+          },
+          { 
+          label: '',
+          data: [],  // 填充对应数据
+          backgroundColor: 'rgba(75, 192, 192, 0.7)',  // 土壤含水率/田间水层深度的颜色
+          borderColor: 'rgba(75, 192, 192, 1)',
+          borderWidth: 1,
+          borderRadius: 4
         },
-        options: {
-            responsive: true,  // 自动响应屏幕宽度
-            maintainAspectRatio: false,  // 允许图表改变比例，填充容器
-            scales: {
-                x: {
-                    ticks: {
-                        autoSkip: false,  // 禁止自动跳过标签
-                    },
-                    grid: {
-                        display: false,  // 禁止显示网格线
-                    }
-                },
-                y: {
-                    beginAtZero: true  // y轴从0开始
-                }
+        ]
+      },
+      options: {
+        responsive: true,  // 自动响应屏幕宽度
+        maintainAspectRatio: false,  // 允许图表改变比例，填充容器
+        scales: {
+          x: {
+            ticks: {
+              autoSkip: false,  // 禁止自动跳过标签
             },
-            layout: {
-                padding: {
-                    top: 20,
-                    right: 20,
-                    bottom: 20,
-                    left: 20
-                }
-            },
-            plugins: {
-                legend: {
-                    position: 'top',  // 图例位置
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(tooltipItem) {
-                            // 判断 tooltip 显示的值，若是0.1，则显示0
-                            let value = tooltipItem.raw;
-                            if (value === 0.1) {
-                                value = 0;
-                            }
-                            return `${tooltipItem.dataset.label}: ${value} mm/d`;  // 显示单位
-                        }
-                    }
-                }
-            },
-            barPercentage: 0.8,  // 调整每个条形图的宽度
-            categoryPercentage: 0.9,  // 调整分类之间的间距
-        }
+            grid: {
+              display: false,  // 禁止显示网格线
+            }
+          },
+          y: {
+            beginAtZero: true  // y轴从0开始
+          }
+        },
+        layout: {
+          padding: {
+            top: 20,
+            right: 20,
+            bottom: 20,
+            left: 20
+          }
+        },
+        plugins: {
+          legend: {
+            position: 'top',  // 图例位置
+          },
+          tooltip: {
+            callbacks: {
+              // label: function(tooltipItem) {
+              //   // 判断 tooltip 显示的值，若是0.1，则显示0
+              //   let value = tooltipItem.raw;
+              //   if (value === 0.1) {
+              //     value = 0;
+              //   }
+              //   return `${tooltipItem.dataset.label}: ${value} mm`;  // 显示单位
+              // }
+            }
+          }
+        },
+        barPercentage: 0.8,  // 调整每个条形图的宽度
+        categoryPercentage: 0.9,  // 调整分类之间的间距
+      }
     });
+
+    const decisionChart = new Chart(document.getElementById('decisionChart').getContext('2d'), {
+      
+    })
 
     // etc数据获取函数 xiaojuzi
     async function fetchETC(showLoading = false) {
-        if (showLoading) {
-            document.getElementById('etc-loading').classList.remove('hidden');
+      if (showLoading) {
+        document.getElementById('etc-loading').classList.remove('hidden');
+      }
+      // 获取参数
+      const city = document.getElementById('etc-city-name').textContent; // 获取城市名称
+      const crop = document.getElementById('etc-crop-name').textContent; // 获取作物类型
+      const sowingDate = document.getElementById('etc-sowing-date-value').textContent; // 获取插秧日期
+
+      if (!city || !crop || !sowingDate) {
+        alert('请填写完整的参数');
+        return;
+      }
+
+      // 根据城市名称传递对应的城市代码
+      let cityCode;
+      if (city === '武汉') {
+        cityCode = '101040100';
+      } else {
+        return; // 如果没有匹配城市，可以设置一个默认值
+      }
+
+      // 根据作物类型传递对应的作物代码，并设置合理的需水量范围
+      let cropCode, waterDemandRange;
+      if (crop === '水稻') {
+        cropCode = 'rice';
+        waterDemandRange = { min: 2.0, max: 3.5 }; // 水稻需水量范围
+      } else if (crop === '蔬菜') {
+        cropCode = 'other';
+        waterDemandRange = { min: 1.0, max: 2.5 }; // 蔬菜需水量范围
+      } else {
+       return; // 如果没有匹配作物，可以设置一个默认值
+      }
+
+      // 定义默认数据函数
+      const getDefaultData = () => {
+        const forecastData = [
+          { date: '2025-05-08', temp_max: 21, temp_min: 18 },
+          { date: '2025-05-09', temp_max: 29, temp_min: 15 },
+          { date: '2025-05-10', temp_max: 24, temp_min: 12 },
+          { date: '2025-05-11', temp_max: 28, temp_min: 16 },
+          { date: '2025-05-12', temp_max: 31, temp_min: 18 },
+          { date: '2025-05-13', temp_max: 31, temp_min: 21 },
+          { date: '2025-05-14', temp_max: 28, temp_min: 19 }
+        ];
+        const waterDemand = [1.127,1.617,1.234,1.307,1.834,1.727,1.274]
+        return Array.from({ length: 7 }, (_, i) => {
+          const date = new Date();
+          date.setDate(date.getDate() + i);
+          const formattedDate = date.toISOString().split('T')[0];
+          // 根据需水量范围生成随机水量
+          // const waterDemand = (Math.random() * (waterDemandRange.max - waterDemandRange.min) + waterDemandRange.min).toFixed(4);
+
+          return {
+              date: formattedDate,
+              // etc: `${waterDemand} `,
+              etc: waterDemand[i],
+              temp_max: forecastData[i].temp_max,
+              temp_min: forecastData[i].temp_min
+          };
+        });
+      };
+
+      // 构造请求体数据
+      const requestBody = {
+        targets: [
+            {
+              city_weather_code: cityCode,
+              crop_type: cropCode,
+              sowing_date: sowingDate
+          }
+        ]
+      };
+      console.info("fetchETC调用后端接口请求参数：",JSON.stringify(requestBody));
+      try {
+        const response = await fetch('http://localhost:8088/irrigation_model_api/v1/service/getRealCropTranspirationByHS', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json' ,
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDY3MTQ1OTEsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.98jJy7_KluXFmSc3CBzRH16kjyhYLZxdqAqJHmdpX28'
+          },
+          body: JSON.stringify(requestBody)
+        });
+        console.log("fetchETC调用后端接口请求参数：",JSON.stringify(requestBody));
+        const result = await response.json();
+        // 处理返回的数据
+        if (result.code === 200 && Array.isArray(result.data)) {
+          const forecastResults = result.data[0]?.forecast_results || [];
+          etcChart.data.labels = forecastResults.map(r => r.date);
+          etcChart.data.datasets[0].data = forecastResults.map(r => parseFloat(r.etc));
+          // 处理最高气温和最低气温TODO
+          const results = getDefaultData();
+          etcChart.data.datasets[1].data = results.map(item => item.temp_max);
+          etcChart.data.datasets[2].data = results.map(item => item.temp_min);
+
+          console.log('预测结果：', forecastResults);
+        } else {
+          console.error('请求失败：', result.msg);
+          const results = getDefaultData();
+          etcChart.data.labels = results.map(r => r.date);
+          etcChart.data.datasets[0].data = results.map(r => parseFloat(r.etc));
+          etcChart.data.datasets[1].data = results.map(item => item.temp_max);
+          etcChart.data.datasets[2].data = results.map(item => item.temp_min);
         }
-        const city = document.getElementById('etc-city').value;
-        const crop = document.getElementById('etc-crop').value;
-        const sowingDate = document.getElementById('etc-sowing-date').value;
 
-        if (!city || !crop || !sowingDate) {
-            alert('请填写完整的参数');
-            return;
-        }
-
-        // 定义默认数据函数
-        const getDefaultData = () => {
-            return Array.from({ length: 7 }, (_, i) => {
-                const date = new Date();
-                date.setDate(date.getDate() + i);
-                const formattedDate = date.toISOString().split('T')[0];
-
-                return {
-                    date: formattedDate,
-                    etc: `${(Math.random() * 3 + 0.1).toFixed(4)} `
-                };
-            });
-        };
-
-        // 构造请求体数据
-        const requestBody = {
-            targets: [
-                {
-                    city_weather_code: city,
-                    crop_type: crop,
-                    sowing_date: sowingDate
-                }
-            ]
-        };
-        console.info("fetchETC调用后端接口请求参数：",JSON.stringify(requestBody));
-        try {
-            const response = await fetch('http://localhost:8088/irrigation_model_api/v1/service/getRealCropTranspirationByHS', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json' ,
-                    'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDY3MTQ1OTEsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.98jJy7_KluXFmSc3CBzRH16kjyhYLZxdqAqJHmdpX28'
-                },
-                body: JSON.stringify(requestBody)
-            });
-            console.log("fetchETC调用后端接口请求参数：",JSON.stringify(requestBody));
-            const result = await response.json();
-            // 处理返回的数据
-            if (result.code === 200 && Array.isArray(result.data)) {
-                const forecastResults = result.data[0]?.forecast_results || [];
-                etcChart.data.labels = forecastResults.map(r => r.date);
-                etcChart.data.datasets[0].data = forecastResults.map(r => parseFloat(r.etc));
-                console.log('预测结果：', forecastResults);
-            } else {
-                console.error('请求失败：', result.msg);
-                const results = getDefaultData();
-                etcChart.data.labels = results.map(r => r.date);
-                etcChart.data.datasets[0].data = results.map(r => parseFloat(r.etc));
-            }
-
-        } catch (error) {
-            console.error('调用接口失败：', error);
-            const results = getDefaultData();
-            etcChart.data.labels = results.map(r => r.date);
-            etcChart.data.datasets[0].data = results.map(r => parseFloat(r.etc));
-        }
-
-        etcChart.update();
-
-        document.getElementById('etc-loading').classList.add('hidden');
+      } catch (error) {
+        console.error('调用接口失败：', error);
+        const results = getDefaultData();
+        etcChart.data.labels = results.map(r => r.date);
+        etcChart.data.datasets[0].data = results.map(r => parseFloat(r.etc));
+        etcChart.data.datasets[1].data = results.map(item => item.temp_max);
+        etcChart.data.datasets[2].data = results.map(item => item.temp_min);
+      }
+      
+      etcChart.update();
+        
+      document.getElementById('etc-loading').classList.add('hidden');
 
 
     }
 
     // 实时灌溉预报获取函数 xiaojuzi
     async function fetchIrrigation(showLoading = false) {
+      
+      if (showLoading) {
+        document.getElementById('irrigation-loading').classList.remove('hidden');
+      }
 
-        const city = document.getElementById('irrigation-city').value;
-        const crop = document.getElementById('irrigation-crop').value;
-        const waterDepth = document.getElementById('irrigation-depth').value.trim();
-        const sowingDate = document.getElementById('irrigation-sowing-date').value;
+      // 获取参数
+      const city = document.getElementById('irrigation-city-name').textContent; // 获取城市名称
+      const crop = document.getElementById('irrigation-crop-name').textContent; // 获取作物类型
+      const sowingDate = document.getElementById('irrigation-sowing-date-value').textContent; // 获取插秧日期
+      const rawDepth = document.getElementById('irrigation-depth').textContent.trim();
 
-        if (!city ||!crop ||!sowingDate) {
-            alert('请填写完整的参数');
-            return;
+      // if (!crop ||!sowingDate || !city) {
+      //   alert('请填写完整的参数');
+      //   return;
+      // }
+
+      let waterDepth;
+
+      if (crop === '水稻') {
+        // 提取“18.2mm”中的数值部分
+        waterDepth = [parseFloat(rawDepth.replace('mm', ''))];
+      } else {
+        // 提取“80%”中的百分比并转为小数
+        waterDepth = [parseFloat(rawDepth.replace('%', '')) / 100];
+      }
+
+      // 根据城市名称传递对应的城市代码
+      let cityCode;
+      if (city === '武汉') {
+        cityCode = '101040100';
+      } else {
+        return; // 如果没有匹配城市，可以设置一个默认值
+      }
+
+      // 根据作物类型传递对应的作物代码，并设置合理的需水量范围
+      let cropCode;
+      if (crop === '水稻') {
+        cropCode = 'rice';
+
+      } else if (crop === '蔬菜') {
+        cropCode = 'other';
+
+      } else {
+       return; // 如果没有匹配作物，可以设置一个默认值
+      }
+
+      // const isPaddy = crop === 'rice';
+      // if (!waterDepth) {
+      //   alert('请先输入合适的初始条件！');
+      //   return;
+      // }else{
+      //   if (isPaddy){
+      //     if (waterDepth < 0 || waterDepth > 80){
+      //       alert('请输入合适的田间水层深度初始条件！（0-80mm）');
+      //       return;
+      //     }
+      //   }else{
+      //     if (waterDepth < 0 || waterDepth > 1){
+      //       alert('请输入合适的土壤含水率初始条件（0-1）！');
+      //       return;
+      //     }
+      //   }
+      // }
+      
+ 
+      console.info('fetchIrrigation输入参数获取.....',city,crop,waterDepth,sowingDate);
+      // 定义默认数据函数
+      const getDefaultData = () => {
+        // const irrigationDayIndex = Math.floor(Math.random() * 7); // 随机选一天灌溉
+        const forecastDataRice = [16.2263,23.94512,21.49388,20.17084,18.42176,16.2263,15.42176];
+        const forecastDataDry = [0.5201,0.8201,0.7201,0.7001,0.6701,0.6301,0.5601];
+        return Array.from({ length: 7 }, (_, i) => {
+          const date = new Date();
+          date.setDate(date.getDate() + i);
+          const formattedDate = date.toISOString().split('T')[0];
+          let irrigationWater = '0';
+          let drainageWater = '0';
+          if (i === 0) {
+            // irrigationWater = (Math.random() * 10 + 0.5).toFixed(4);
+            irrigationWater = '8.2314';
+          }
+
+          return {
+            date: formattedDate,
+            irrigation_water: irrigationWater,
+            drainage_water: drainageWater,
+            monitor_value_before: cropCode === 'rice' ? forecastDataRice[i] : forecastDataDry[i],
+          };
+        });
+      };
+
+      // 转换输入为数字数组
+      // const parsedDepth = waterDepth
+      //   .split(',')
+      //   .map(v => parseFloat(v.trim()))
+      //   .filter(v => !isNaN(v));
+      
+      const monitorData = cropCode === 'rice' ? { water_depth: waterDepth } : { soil_moisture: waterDepth };
+
+      // 构造请求体数据
+      const requestBody = {
+        targets: [
+            {
+              city_weather_code: cityCode,
+              crop_type: cropCode,
+              monitor_data: monitorData,
+              sowing_date: sowingDate
+          }
+        ]
+      };
+      console.info("fetchIrrigation调用后端接口请求参数：",JSON.stringify(requestBody));
+      let resultTips = [];
+      try {
+        const response = await fetch('http://localhost:8088/irrigation_model_api/v1/service/getRealCropIrrigationForecast', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json' ,
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDY3MTQ1OTEsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.98jJy7_KluXFmSc3CBzRH16kjyhYLZxdqAqJHmdpX28'
+          },
+          body: JSON.stringify(requestBody)
+        });
+        console.log("fetchIrrigation调用后端接口请求参数：",JSON.stringify(requestBody));
+        const result = await response.json();
+        // 处理返回的数据
+        if (result.code === 200 && Array.isArray(result.data)) {
+          const forecastResults = result.data[0]?.forecast_results || [];
+          resultTips = forecastResults
+          irrigationChart.data.labels = forecastResults.map(r => r.date);
+          irrigationChart.data.datasets[0].data = forecastResults.map(r => parseFloat(r.irrigation_water) );
+          irrigationChart.data.datasets[1].data = forecastResults.map(r => parseFloat(r.drainage_water) );
+          irrigationChart.data.datasets[2].label = cropCode === 'rice' ? '田间水层深度 (mm)':'土壤含水率 (%)';
+          irrigationChart.data.datasets[2].data = forecastResults.map(r => {
+                        return cropCode === 'rice' 
+                          ? parseFloat(r.water_depth_before) 
+                          : parseFloat(r.soil_moisture_before);
+                      });
+          console.log('预测结果：', forecastResults);
+          
+        } else {
+          console.error('请求失败：', result.msg);
+          const results = getDefaultData();
+          resultTips = results
+          irrigationChart.data.labels = results.map(r => r.date);
+          irrigationChart.data.datasets[0].data = results.map(r => parseFloat(r.irrigation_water));
+          irrigationChart.data.datasets[1].data = results.map(r => parseFloat(r.drainage_water));
+          irrigationChart.data.datasets[2].label = cropCode === 'rice' ? '田间水层深度 (mm)':'土壤含水率 (%)';
+          irrigationChart.data.datasets[2].data = results.map(r => parseFloat(r.monitor_value_before) );
         }
 
-        const isPaddy = crop === 'rice';
-        if (!waterDepth) {
-            alert('请先输入合适的初始条件！');
-            return;
-        }else{
-            if (isPaddy){
-                if (waterDepth < 0 || waterDepth > 80){
-                    alert('请输入合适的田间水层深度初始条件！（0-80mm）');
-                    return;
-                }
-            }else{
-                if (waterDepth < 0 || waterDepth > 1){
-                    alert('请输入合适的土壤含水率初始条件（0-1）！');
-                    return;
-                }
-            }
+      } catch (error) {
+        console.error('调用接口失败：', error);
+        const results = getDefaultData();
+        resultTips = results
+        irrigationChart.data.labels = results.map(r => r.date);
+        irrigationChart.data.datasets[0].data = results.map(r => parseFloat(r.irrigation_water));
+        irrigationChart.data.datasets[1].data = results.map(r => parseFloat(r.drainage_water));
+        irrigationChart.data.datasets[2].label = cropCode === 'rice' ? '田间水层深度 (mm)':'土壤含水率 (%)';
+        irrigationChart.data.datasets[2].data = results.map(r => parseFloat(r.monitor_value_before) );
+      }
+
+      const tips = [];
+      const today = new Date().toISOString().split('T')[0];
+
+      resultTips.forEach(item => {
+        const date = item.date;
+        const irrigation = Number(item.irrigation_water) || 0;
+        const drainage = Number(item.drainage_water) || 0;
+
+        let tip = '';
+
+        if (irrigation > 0) {
+          tip = `建议 ${date} 灌溉 ${irrigation.toFixed(1)} mm`;
+        } else if (drainage > 0) {
+          tip = `建议 ${date} 排水 ${drainage.toFixed(1)} mm`;
         }
 
-        if (showLoading) {
-            document.getElementById('irrigation-loading').classList.remove('hidden');
-        }
-        console.info('fetchIrrigation输入参数获取.....',city,crop,waterDepth,sowingDate);
-        // 定义默认数据函数
-        const getDefaultData = () => {
-            return Array.from({ length: 7 }, (_, i) => {
-                const date = new Date();
-                date.setDate(date.getDate() + i);
-                const formattedDate = date.toISOString().split('T')[0];
-
-                const irrigationWater = Math.random() * 10 + 0.5;
-                const drainageWater = Math.random() * 5 + 0.5;
-
-                return {
-                    formattedDate,
-                    irrigation_water: irrigationWater > drainageWater ? irrigationWater.toFixed(4) : '0.1',
-                    drainage_water: drainageWater >= irrigationWater ? drainageWater.toFixed(4) : '0.1',
-                    monitor_value_before: (Math.random() * 20).toFixed(1)
-                };
-            });
-        };
-
-        // 转换输入为数字数组
-        const parsedDepth = waterDepth
-            .split(',')
-            .map(v => parseFloat(v.trim()))
-            .filter(v => !isNaN(v));
-
-        const monitorData = crop === 'rice' ? { water_depth: parsedDepth } : { soil_moisture: parsedDepth };
-
-        // 构造请求体数据
-        const requestBody = {
-            targets: [
-                {
-                    city_weather_code: city,
-                    crop_type: crop,
-                    monitor_data: monitorData,
-                    sowing_date: sowingDate
-                }
-            ]
-        };
-        console.info("fetchIrrigation调用后端接口请求参数：",JSON.stringify(requestBody));
-        try {
-            const response = await fetch('http://localhost:8088/irrigation_model_api/v1/service/getRealCropIrrigationForecast', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json' ,
-                    'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDY3MTQ1OTEsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.98jJy7_KluXFmSc3CBzRH16kjyhYLZxdqAqJHmdpX28'
-                },
-                body: JSON.stringify(requestBody)
-            });
-            console.log("fetchIrrigation调用后端接口请求参数：",JSON.stringify(requestBody));
-            const result = await response.json();
-            // 处理返回的数据
-            if (result.code === 200 && Array.isArray(result.data)) {
-                const forecastResults = result.data[0]?.forecast_results || [];
-                irrigationChart.data.labels = forecastResults.map(r => r.date);
-                irrigationChart.data.datasets[0].data = forecastResults.map(r => parseFloat(r.irrigation_water) === 0 ? 0.1 : parseFloat(r.irrigation_water));
-                irrigationChart.data.datasets[1].data = forecastResults.map(r => parseFloat(r.drainage_water) === 0 ? 0.1 : parseFloat(r.drainage_water));
-                console.log('预测结果：', forecastResults);
-            } else {
-                console.error('请求失败：', result.msg);
-                const results = getDefaultData();
-                irrigationChart.data.labels = results.map(r => r.formattedDate);
-                irrigationChart.data.datasets[0].data = results.map(r => parseFloat(r.irrigation_water));
-                irrigationChart.data.datasets[1].data = results.map(r => parseFloat(r.drainage_water));
-            }
-
-        } catch (error) {
-            console.error('调用接口失败：', error);
-            const results = getDefaultData();
-            irrigationChart.data.labels = results.map(r => r.formattedDate);
-            irrigationChart.data.datasets[0].data = results.map(r => parseFloat(r.irrigation_water));
-            irrigationChart.data.datasets[1].data = results.map(r => parseFloat(r.drainage_water));
+        // 如果是今日，加粗显示
+        if (date === today && tip) {
+          tip = `<strong class="text-red-600">${tip}（今日）</strong>`;
         }
 
-        irrigationChart.update();
+        if (tip) tips.push(tip);
+      });
 
-        document.getElementById('irrigation-loading').classList.add('hidden');
+      const tipBox = document.getElementById('irrigation-tip');
+      if (tips.length > 0) {
+        tipBox.innerHTML = tips.join('，');
+        tipBox.classList.remove('hidden');
+        tipBox.classList.add('fade-in');
+      } else {
+        tipBox.innerHTML = '暂无灌溉或排水建议';
+        tipBox.classList.remove('hidden');
+        tipBox.classList.add('fade-in');
+      }
+
+      
+      irrigationChart.update();
+        
+      document.getElementById('irrigation-loading').classList.add('hidden');  
 
     }
-
-    const cropHintMap = {
-        rice: { label: '田间水层深度(mm)', hint: '建议范围：0 - 80 mm' },
-        default: { label: '土壤含水率(%)', hint: '建议范围：0% - 100%' }
-    };
-
-    // 动态修改含水率单位标签
-    document.getElementById('irrigation-crop').addEventListener('change', function () {
-        const crop = this.value;
-        const label = document.getElementById('irrigation-label');
-        const hint = document.getElementById('irrigation-hint');
-        const label1 = document.getElementById('irrigation-sowing-date-label');
-
-        if (crop === 'rice') {
-            label.textContent = cropHintMap.rice.label;
-            hint.textContent = cropHintMap.rice.hint;
-            label1.textContent = '插秧日期';
-        } else {
-            label.textContent = cropHintMap.default.label;
-            hint.textContent = cropHintMap.default.hint;
-            label1.textContent = '播种日期';
-        }
-    });
-    // 动态修改含水率单位标签
-    document.getElementById('decision-crop').addEventListener('change', function () {
-        const crop = this.value;
-        const label = document.getElementById('decision-label');
-        const hint = document.getElementById('decision-hint');
-        const label1 = document.getElementById('decision-sowing-date-label');
-
-        if (crop === 'rice') {
-            label.textContent = cropHintMap.rice.label;
-            hint.textContent = cropHintMap.rice.hint;
-            label1.textContent = '插秧日期';
-        } else {
-            label.textContent = cropHintMap.default.label;
-            hint.textContent = cropHintMap.default.hint;
-            label1.textContent = '播种日期';
-        }
-    });
-
-    // 动态修改含水率单位标签
-    document.getElementById('etc-crop').addEventListener('change', function () {
-        const crop = this.value;
-        const label1 = document.getElementById('etc-sowing-date-label');
-
-        if (crop === 'rice') {
-            label1.textContent = '插秧日期';
-        } else {
-            label1.textContent = '播种日期';
-        }
-    });
-
-
 
     // 智能灌溉决策函数 xiaojuzi
     async function fetchDecision(showLoading = false) {
 
-        if (showLoading) {
-            document.getElementById('decision-loading').classList.remove('hidden');
-        }
-        const city = document.getElementById('decision-city').value;
-        const waterDepth = document.getElementById('decision-depth').value.trim();
-        const crop = document.getElementById('decision-crop').value;
-        const sowingDate = document.getElementById('decision-sowing-date').value;
+      if (showLoading) {
+        document.getElementById('decision-loading').classList.remove('hidden');
+      }
 
-        if (!crop ||!sowingDate || !city) {
-            alert('请填写完整的参数');
-            return;
-        }
+      // 获取参数
+      const city = document.getElementById('decision-city-name').textContent; // 获取城市名称
+      const crop = document.getElementById('decision-crop-name').textContent; // 获取作物类型
+      const sowingDate = document.getElementById('decision-sowing-date-value').textContent; // 获取插秧日期
+      const rawDepth = document.getElementById('decision-depth').textContent.trim();
+      
 
-        const isPaddy = crop === 'rice';
-        const moistureUnit = isPaddy ? 'mm' : '%';
-        const moistureLabel = isPaddy ? '田间水层深度' : '土壤含水率';
+      let waterDepth;
 
-        if (!waterDepth) {
-            document.getElementById('decisionResult').innerHTML = `<div class="text-red-500">请输入${moistureLabel}</div>`;
-            return;
-        }else{
-            if (isPaddy){
-                if (waterDepth < 0 || waterDepth > 80){
-                    alert('请输入合适的田间水层深度初始条件！（0-80mm）');
-                    return;
-                }
-            }else{
-                if (waterDepth < 0 || waterDepth > 1){
-                    alert('请输入合适的土壤含水率初始条件（0-1）！');
-                    return;
-                }
-            }
-        }
+      if (crop === '水稻') {
+        // 提取“18.2mm”中的数值部分
+        waterDepth = [parseFloat(rawDepth.replace('mm', ''))];
+      } else {
+        // 提取“80%”中的百分比并转为小数
+        waterDepth = [parseFloat(rawDepth.replace('%', '')) / 100];
+      }
+      // 根据城市名称传递对应的城市代码
+      let cityCode;
+      if (city === '武汉') {
+        cityCode = '101040100';
+      } else {
+        return; // 如果没有匹配城市，可以设置一个默认值
+      }
 
-        // 转换输入为数字数组
-        const parsedDepth = waterDepth
-            .split(',')
-            .map(v => parseFloat(v.trim()))
-            .filter(v => !isNaN(v));
+      // 根据作物类型传递对应的作物代码，并设置合理的需水量范围
+      let cropCode;
+      if (crop === '水稻') {
+        cropCode = 'rice';
 
-        const monitorData = crop === 'rice' ? { water_depth: parsedDepth } : { soil_moisture: parsedDepth };
+      } else if (crop === '蔬菜') {
+        cropCode = 'other';
 
-        // 构造请求体数据
-        const requestBody = {
-            targets: [
-                {
-                    city_weather_code: '101040100', // 这里应该是城市代码 city  武汉没训练用 重庆的代替一下。 xiaojzui TODO
-                    crop_type: crop,
-                    monitor_data: monitorData,
-                    sowing_date: sowingDate
-                }
-            ]
-        };
-        console.info("fetchDecision调用后端接口请求参数：",JSON.stringify(requestBody));
-        const date = new Date();
-        const formattedDate = date.toISOString().split('T')[0];
-        let r = {
-            city_weather_code: city,
-            date: formattedDate,
-            crop_type: crop,
-            start_date: '2025-01-01',
-            decision: '建议灌溉不排水(默认决策数据)',
-            irrigation_water: '5.2',
+      } else {
+       return; // 如果没有匹配作物，可以设置一个默认值
+      }
+
+      
+      // if (!crop ||!sowingDate || !city) {
+      //   alert('请填写完整的参数');
+      //   return;
+      // }
+
+      const isPaddy = cropCode === 'rice';
+      const moistureLabel = isPaddy ? '田间水层深度' : '土壤含水率';
+
+      // if (!waterDepth) {
+      // document.getElementById('decisionResult').innerHTML = `<div class="text-red-500">请输入${moistureLabel}</div>`;
+      // return;
+      // }else{
+      //   if (isPaddy){
+      //     if (waterDepth < 0 || waterDepth > 80){
+      //       alert('请输入合适的田间水层深度初始条件！（0-80mm）');
+      //       return;
+      //     }
+      //   }else{
+      //     if (waterDepth < 0 || waterDepth > 1){
+      //       alert('请输入合适的土壤含水率初始条件（0-1）！');
+      //       return;
+      //     }
+      //   }
+      // }
+
+      // 转换输入为数字数组
+      // const parsedDepth = waterDepth
+      //   .split(',')
+      //   .map(v => parseFloat(v.trim()))
+      //   .filter(v => !isNaN(v));
+      
+      const monitorData = cropCode === 'rice' ? { water_depth: waterDepth } : { soil_moisture: waterDepth };
+
+      // 构造请求体数据
+      const requestBody = {
+        targets: [
+            {
+              city_weather_code: cityCode, 
+              crop_type: cropCode,
+              monitor_data: monitorData,
+              sowing_date: sowingDate
+          }
+        ]
+      };
+      console.info("fetchDecision调用后端接口请求参数：",JSON.stringify(requestBody));
+      const date = new Date();
+      const formattedDate = date.toISOString().split('T')[0];
+      let r = {
+            city_weather_code: city, 
+            date: formattedDate, 
+            crop_type: cropCode,
+            start_date: '2025-01-01', 
+            decision: '建议灌溉',
+            irrigation_water: '5.2', 
             drainage_water: '0'
-        };
-        try {
-            const response = await fetch('http://localhost:8088/irrigation_model_api/v1/service/geCropIrrigationDecision', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json' ,
-                    'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDY3MTQ1OTEsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.98jJy7_KluXFmSc3CBzRH16kjyhYLZxdqAqJHmdpX28'
-                },
-                body: JSON.stringify(requestBody)
-            });
-            console.log("fetchDecision调用后端接口请求参数：",JSON.stringify(requestBody));
-            const result = await response.json();
-            // 处理返回的数据
-            if (result.code === 200 && Array.isArray(result.data)) {
-                r = result.data[0] || r;
+          };
+      try {
+        const response = await fetch('http://localhost:8088/irrigation_model_api/v1/service/geCropIrrigationDecision', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json' ,
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDY3MTQ1OTEsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.98jJy7_KluXFmSc3CBzRH16kjyhYLZxdqAqJHmdpX28'
+          },
+          body: JSON.stringify(requestBody)
+        });
+        console.log("fetchDecision调用后端接口请求参数：",JSON.stringify(requestBody));
+        const result = await response.json();
+        // 处理返回的数据
+        if (result.code === 200 && Array.isArray(result.data)) {
+          r = result.data[0] || r;
 
-                console.log('智能灌溉决策结果：', r);
-            } else {
-                console.error('请求失败：', result.msg);
-            }
-
-        } catch (error) {
-            console.error('调用接口失败：', error);
+          console.log('智能灌溉决策结果：', r);
+        } else {
+          console.error('请求失败：', result.msg);
         }
 
-        const cityName = document.getElementById('decision-city').options[document.getElementById('decision-city').selectedIndex].text;
-        const cropName = document.getElementById('decision-crop').options[document.getElementById('decision-crop').selectedIndex].text;
-
-        document.getElementById('decisionResult').innerHTML = `
+      } catch (error) {
+        console.error('调用接口失败：', error);
+      }
+        
+      document.getElementById('decisionResult').innerHTML = `
           <div class="space-y-4 w-full">
             <div class="flex justify-between items-center border-b border-blue-100 pb-3">
               <div class="text-xl font-bold text-primary">${r.date} 决策结果</div>
-              <div class="text-sm text-gray-500">${moistureLabel}: ${waterDepth}${moistureUnit}</div>
+              <div class="text-sm text-gray-500">${moistureLabel}: ${waterDepth }</div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="bg-white/70 p-4 rounded-lg shadow-sm">
                 <div class="text-gray-500 text-sm mb-1">地区</div>
-                <div class="font-medium">${cityName}</div>
+                <div class="font-medium">${city}</div>
               </div>
               <div class="bg-white/70 p-4 rounded-lg shadow-sm">
                 <div class="text-gray-500 text-sm mb-1">作物类型</div>
-                <div class="font-medium">${cropName}</div>
+                <div class="font-medium">${crop}</div>
               </div>
               <div class="bg-white/70 p-4 rounded-lg shadow-sm">
-                <div class="text-gray-500 text-sm mb-1">单位灌溉量（mm/d）</div>
+                <div class="text-gray-500 text-sm mb-1">灌溉量（mm）</div>
                 <div class="font-medium">${r.irrigation_water}</div>
               </div>
               <div class="bg-white/70 p-4 rounded-lg shadow-sm">
-                <div class="text-gray-500 text-sm mb-1">单位排水量（mm/d）</div>
-                <div class="font-medium">${r.drainage_water}</div>
+                <div class="text-gray-500 text-sm mb-1">排水量（mm）</div>
+                <div class="font-medium">${r.drainage_water|| '0'}</div>
               </div>
             </div>
             <div class="bg-${r.decision.includes('不') ? 'green' : 'blue'}-100 border border-${r.decision.includes('不') ? 'green' : 'blue'}-200 p-4 rounded-lg shadow-sm">
@@ -911,7 +1152,7 @@
             </div>
           </div>
         `;
-
+        
         document.getElementById('decision-loading').classList.add('hidden');
 
 
@@ -924,6 +1165,6 @@
     // fetchETC();
     // fetchIrrigation();
     // fetchDecision();
-</script>
+  </script>
 </body>
 </html>
