@@ -263,6 +263,10 @@
 
 
   <script>
+    // 模型接口基础URL
+    const baseUrl = 'http://api.zrwater.cn/irrigation_model_api/v1';
+    // const baseUrl = 'http://localhost:8088/irrigation_model_api/v1';
+
     // 每种作物的参数，这里只是示例，可以根据实际需求添加更多数据
     const cropParams = {
       '武汉_水稻_插秧日期_2025-04-21': ['地区: 武汉', '作物: 水稻', '插秧日期: 2025-04-21'],
@@ -737,8 +741,6 @@
         });
       };
 
-      const baseUrl = 'http://api.zrwater.cn';
-      // const baseUrl = 'http://localhost:8088';
 
       // 构造请求体数据
       const requestBody = {
@@ -756,7 +758,7 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json' ,
-            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDMwNzksInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.p4uHqYAxMmx5w2tmRDbHvfD6DhsnK4_pD5Ns1f2kMUo'
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDU3NjUsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.wcYisXNaNtuFyOlP6jlYB0Etpi01dmXLxziOtjgNpOc'
           },
           body: JSON.stringify(requestBody)
         });
@@ -913,11 +915,11 @@
       console.info("fetchIrrigation调用后端接口请求参数：",JSON.stringify(requestBody));
       let resultTips = [];
       try {
-        const response = await fetch(`${baseUrl}/irrigation_model_api/v1/service/getRealCropIrrigationForecast`, {
+        const response = await fetch(`${baseUrl}/service/getRealCropIrrigationForecast`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json' ,
-            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDMwNzksInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.p4uHqYAxMmx5w2tmRDbHvfD6DhsnK4_pD5Ns1f2kMUo'
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDU3NjUsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.wcYisXNaNtuFyOlP6jlYB0Etpi01dmXLxziOtjgNpOc'
           },
           body: JSON.stringify(requestBody)
         });
@@ -1103,11 +1105,11 @@
             drainage_water: '0'
           };
       try {
-        const response = await fetch(`${baseUrl}/irrigation_model_api/v1/service/geCropIrrigationDecision`, {
+        const response = await fetch(`${baseUrl}/service/geCropIrrigationDecision`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json' ,
-            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDMwNzksInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.p4uHqYAxMmx5w2tmRDbHvfD6DhsnK4_pD5Ns1f2kMUo'
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDU3NjUsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.wcYisXNaNtuFyOlP6jlYB0Etpi01dmXLxziOtjgNpOc'
           },
           body: JSON.stringify(requestBody)
         });
