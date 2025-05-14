@@ -80,47 +80,42 @@ export const sendVerifyCode = (data) => {
     data
   })
 }
-
 // 需水量预测接口
 export const getWaterDemand = (params) => {
   return request({
-    url: '/core/getRealCropTranspiration',
+    url: '/core/getCommonRealCropTranspiration',
     method: 'post',
     data: params
   })
 }
-
 // 来水预报接口
 export const getWaterInflow = (params) => {
   return request({
-    url: '/core/getInComingWaterForecastDemo',
+    url: '/core/getCommonInComingWaterForecastDemo',
     method: 'post',
     data: params
   })
 }
-
 // 灌溉预报接口
 export const getIrrigationForecast = (params) => {
   return request({
-    url: '/core/getRealCropIrrigationForecast',
+    url: '/core/getCommonRealCropIrrigationForecast',
     method: 'post',
     data: params
   })
 }
-
 // 灌溉决策接口
 export const getIrrigationDecision = (params) => {
   return request({
-    url: '/core/getCropIrrigationDecision',
+    url: '/core/getCommonCropIrrigationDecision',
     method: 'post',
     data: params
   })
 }
-
 // 水量调配接口
 export const getWaterDistribution = (params) => {
   return request({
-    url: '/core/getWaterScheduleDistributionDemo',
+    url: '/core/getCommonWaterScheduleDistributionDemo',
     method: 'post',
     data: params
   })
