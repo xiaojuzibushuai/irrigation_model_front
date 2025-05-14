@@ -1,9 +1,14 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
+
+export const base_url = import.meta.env.DEV
+    ? '/api'  // 开发环境：走 proxy
+    : 'http://api.zrwater.cn/irrigation_model_api/v1';  // 生产环境
+
 // 创建axios实例
 const request = axios.create({
-  baseURL: '/api',
+  baseURL: base_url,
   timeout: 15000
 })
 
@@ -141,4 +146,4 @@ export const GUEST_MESSAGES = {
   gisView: '游客账号水资源智能可视化功能仅作展示，请登录后使用',
 }
 
-export default request 
+export default request
