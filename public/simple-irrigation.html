@@ -372,15 +372,41 @@
     }
 
     let sensorInterval = null;
-    function simulateSensorDepth(cropType) {
+    async function simulateSensorDepth(cropType) {
       let displayText = "";
-
       if (cropType === '水稻') {
-        const depth = (Math.random() * 5 + 15).toFixed(1); // 15~20mm 波动
-        displayText = `${depth} mm`;
+          const depth = (Math.random() * 5 + 10).toFixed(1); // 10~15mm 波动
+          try {
+              const response =  await fetch(`${baseUrl}/service/getSensorData?device_id=water_001`);
+              const resJson =  await response.json();
+              if (resJson.code !== 200 || !resJson.data) {
+                  console.warn("获取数据失败", resJson);
+                  displayText = `${depth} mm`;
+              }else {
+                  console.log("获取数据成功", resJson);
+                  displayText = `${resJson.data.water_depth} mm`;
+              }
+          }catch (e) {
+              console.warn("获取数据失败", e);
+              displayText = `${depth} mm`;
+          }
       } else {
-        const percent = (Math.random() * 3 + 67).toFixed(1); // 67~70% 波动
-        displayText = `${percent} %`;
+        const percent = (Math.random() * 3 + 47).toFixed(1); // 47~50% 波动
+          try {
+              const response = await fetch(`${baseUrl}/service/getSensorData?device_id=soilm_001`);
+              const resJson = await response.json();
+              if (resJson.code !== 200 || !resJson.data) {
+                  console.warn("获取数据失败", resJson);
+                  displayText = `${percent} %`;
+              }else{
+                  console.log("获取数据成功", resJson);
+                  displayText = `${resJson.data.soil_moisture} %`;
+              }
+          }catch (e) {
+              console.warn("获取数据失败", e);
+              displayText = `${percent} %`;
+          }
+
       }
 
       updateSensorDepthDisplay(displayText, cropType);
@@ -406,7 +432,7 @@
     function startSensorSimulation(cropType) {
       clearInterval(sensorInterval); // 防止多个定时器叠加
       simulateSensorDepth(cropType); // 初始化执行一次
-      sensorInterval = setInterval(() => simulateSensorDepth(cropType), 100000); // 每100s更新一次
+      sensorInterval = setInterval(() => simulateSensorDepth(cropType), 10000); // 每10s更新一次
     }
 
     // Tab 切换
