@@ -263,6 +263,10 @@
 
 
   <script>
+    // 模型接口基础URL
+    const baseUrl = 'http://api.zrwater.cn/irrigation_model_api/v1';
+    // const baseUrl = 'http://localhost:8088/irrigation_model_api/v1';
+
     // 每种作物的参数，这里只是示例，可以根据实际需求添加更多数据
     const cropParams = {
       '武汉_水稻_插秧日期_2025-04-21': ['地区: 武汉', '作物: 水稻', '插秧日期: 2025-04-21'],
@@ -368,15 +372,41 @@
     }
 
     let sensorInterval = null;
-    function simulateSensorDepth(cropType) {
+    async function simulateSensorDepth(cropType) {
       let displayText = "";
-
       if (cropType === '水稻') {
-        const depth = (Math.random() * 5 + 15).toFixed(1); // 15~20mm 波动
-        displayText = `${depth} mm`;
+          const depth = (Math.random() * 5 + 10).toFixed(1); // 10~15mm 波动
+          try {
+              const response =  await fetch(`${baseUrl}/service/getSensorData?device_id=water_001`);
+              const resJson =  await response.json();
+              if (resJson.code !== 200 || !resJson.data) {
+                  console.warn("获取数据失败", resJson);
+                  displayText = `${depth} mm`;
+              }else {
+                  console.log("获取数据成功", resJson);
+                  displayText = `${resJson.data.water_depth} mm`;
+              }
+          }catch (e) {
+              console.warn("获取数据失败", e);
+              displayText = `${depth} mm`;
+          }
       } else {
-        const percent = (Math.random() * 3 + 67).toFixed(1); // 67~70% 波动
-        displayText = `${percent} %`;
+        const percent = (Math.random() * 3 + 47).toFixed(1); // 47~50% 波动
+          try {
+              const response = await fetch(`${baseUrl}/service/getSensorData?device_id=soilm_001`);
+              const resJson = await response.json();
+              if (resJson.code !== 200 || !resJson.data) {
+                  console.warn("获取数据失败", resJson);
+                  displayText = `${percent} %`;
+              }else{
+                  console.log("获取数据成功", resJson);
+                  displayText = `${resJson.data.soil_moisture} %`;
+              }
+          }catch (e) {
+              console.warn("获取数据失败", e);
+              displayText = `${percent} %`;
+          }
+
       }
 
       updateSensorDepthDisplay(displayText, cropType);
@@ -402,7 +432,7 @@
     function startSensorSimulation(cropType) {
       clearInterval(sensorInterval); // 防止多个定时器叠加
       simulateSensorDepth(cropType); // 初始化执行一次
-      sensorInterval = setInterval(() => simulateSensorDepth(cropType), 100000); // 每100s更新一次
+      sensorInterval = setInterval(() => simulateSensorDepth(cropType), 10000); // 每10s更新一次
     }
 
     // Tab 切换
@@ -737,8 +767,6 @@
         });
       };
 
-      const baseUrl = 'http://api.zrwater.cn';
-      // const baseUrl = 'http://localhost:8088';
 
       // 构造请求体数据
       const requestBody = {
@@ -756,7 +784,7 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json' ,
-            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDMwNzksInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.p4uHqYAxMmx5w2tmRDbHvfD6DhsnK4_pD5Ns1f2kMUo'
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDU3NjUsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.wcYisXNaNtuFyOlP6jlYB0Etpi01dmXLxziOtjgNpOc'
           },
           body: JSON.stringify(requestBody)
         });
@@ -913,11 +941,11 @@
       console.info("fetchIrrigation调用后端接口请求参数：",JSON.stringify(requestBody));
       let resultTips = [];
       try {
-        const response = await fetch(`${baseUrl}/irrigation_model_api/v1/service/getRealCropIrrigationForecast`, {
+        const response = await fetch(`${baseUrl}/service/getRealCropIrrigationForecast`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json' ,
-            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDMwNzksInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.p4uHqYAxMmx5w2tmRDbHvfD6DhsnK4_pD5Ns1f2kMUo'
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDU3NjUsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.wcYisXNaNtuFyOlP6jlYB0Etpi01dmXLxziOtjgNpOc'
           },
           body: JSON.stringify(requestBody)
         });
@@ -1103,11 +1131,11 @@
             drainage_water: '0'
           };
       try {
-        const response = await fetch(`${baseUrl}/irrigation_model_api/v1/service/geCropIrrigationDecision`, {
+        const response = await fetch(`${baseUrl}/service/geCropIrrigationDecision`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json' ,
-            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDMwNzksInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.p4uHqYAxMmx5w2tmRDbHvfD6DhsnK4_pD5Ns1f2kMUo'
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NDczNDU3NjUsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwibXVsdGlfbG9naW4iOmZhbHNlfQ.wcYisXNaNtuFyOlP6jlYB0Etpi01dmXLxziOtjgNpOc'
           },
           body: JSON.stringify(requestBody)
         });
