@@ -76,7 +76,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">
                   决策日期 (date)
                 </label>
-                <input 
+                <input
                   type="date"
                   v-model="tempParams.decision_date"
                   class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
@@ -88,7 +88,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">
                   城市天气代码 (cityWeatherCode)
                 </label>
-                <input 
+                <input
                   type="text"
                   v-model="tempParams.city_weather_code"
                   placeholder="如：101010100"
@@ -102,7 +102,7 @@
                   种植面积
                   <span class="ml-1 text-gray-400 text-xs">(m²)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   v-model="tempParams.plant_area"
                   class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
@@ -131,7 +131,7 @@
                   田间水层深度
                   <span class="ml-1 text-gray-400 text-xs">(mm)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   v-model="tempParams.water_depth"
                   class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
@@ -151,7 +151,7 @@
                   适宜水层上限
                   <span class="ml-1 text-gray-400 text-xs">(mm)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   v-model="tempParams.fixed_parameters.hmax"
                   class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
@@ -162,7 +162,7 @@
                   适宜水层下限
                   <span class="ml-1 text-gray-400 text-xs">(mm)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   v-model="tempParams.fixed_parameters.hmin"
                   class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
@@ -173,7 +173,7 @@
                   水分胁迫系数
                   <span class="ml-1 text-gray-400 text-xs">(0.001)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   v-model="tempParams.fixed_parameters.lamda"
                   step="0.001"
@@ -185,7 +185,7 @@
                   速效利用水
                   <span class="ml-1 text-gray-400 text-xs">(mm)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   v-model="tempParams.fixed_parameters.raw"
                   class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
@@ -196,7 +196,7 @@
                   总可利用水量
                   <span class="ml-1 text-gray-400 text-xs">(mm)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   v-model="tempParams.fixed_parameters.taw"
                   class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
@@ -227,7 +227,7 @@
                   <span class="ml-1 text-gray-400 text-xs">(mm)</span>
                 </label>
                 <div class="relative">
-                  <input 
+                  <input
                     type="number"
                     v-model="tempParams.rainfall[index]"
                     class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
@@ -258,7 +258,7 @@
               请配置参数并点击"开始分析"开始决策。
             </p>
           </div>
-          
+
           <!-- 功能特点展示 -->
           <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
             <div class="p-6 bg-amber-50 rounded-lg">
@@ -266,13 +266,13 @@
               <h3 class="text-lg font-medium text-gray-900 mb-2">气象预测</h3>
               <p class="text-sm text-gray-500">整合7天降雨量预测数据</p>
             </div>
-            
+
             <div class="p-6 bg-blue-50 rounded-lg">
               <beaker-icon class="h-8 w-8 text-blue-600 mb-4" />
               <h3 class="text-lg font-medium text-gray-900 mb-2">土壤监测</h3>
               <p class="text-sm text-gray-500">实时监测土壤墒情状况</p>
             </div>
-            
+
             <div class="p-6 bg-emerald-50 rounded-lg">
               <chart-bar-icon class="h-8 w-8 text-emerald-600 mb-4" />
               <h3 class="text-lg font-medium text-gray-900 mb-2">智能决策</h3>
@@ -329,7 +329,7 @@
                 <span class="text-sm font-medium text-gray-900">{{ getCropTypeName(modelParams.crop_type) }}</span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-500">土壤含水量</span>
+                <span class="text-sm text-gray-500">田间水层深度</span>
                 <span class="text-sm font-medium text-gray-900">{{ modelParams.water_depth }}mm</span>
               </div>
               <div class="flex items-center justify-between">
@@ -388,7 +388,7 @@
         <div class="relative w-80 h-80">
           <!-- 外层光环 -->
           <div class="absolute inset-0 rounded-full bg-gradient-to-r from-cyan-500/20 to-blue-500/20 animate-pulse"></div>
-          
+
           <!-- 大脑轮廓 -->
           <div class="absolute inset-4 bg-gradient-to-b from-cyan-100/10 to-blue-100/10 rounded-[40%] backdrop-blur-xl border border-cyan-200/30 shadow-lg">
             <!-- 神经网络连接线 -->
@@ -416,14 +416,14 @@
             <div class="relative">
               <div class="absolute inset-0 rounded-full bg-cyan-500/20 animate-pulse"></div>
               <svg class="w-16 h-16 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                   d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
                 />
               </svg>
               <!-- 思维波纹 -->
               <div class="absolute -inset-4 border-2 border-cyan-500/30 rounded-full animate-[brain-wave_3s_ease-out_infinite]"></div>
             </div>
-            
+
             <!-- 文字提示 -->
             <div>
               <h3 class="text-xl font-semibold text-cyan-100 mb-2">AI 智能分析中</h3>
@@ -440,7 +440,7 @@
 
           <!-- 外围粒子效果 -->
           <div class="particle-container absolute inset-0">
-            <div v-for="i in 8" :key="i" 
+            <div v-for="i in 8" :key="i"
               class="particle absolute w-1 h-1 rounded-full bg-cyan-400/50"
               :style="`animation: particle-float-${i} 4s ease-in-out infinite; left: ${Math.random() * 100}%; top: ${Math.random() * 100}%;`"
             ></div>
@@ -454,13 +454,13 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
 import { ElMessage } from 'element-plus'
-import { 
+import {
   LightningBoltIcon,
-  RefreshIcon, 
+  RefreshIcon,
   CogIcon,
   DocumentDownloadIcon,
   InformationCircleIcon,
-  PlusIcon, 
+  PlusIcon,
   XCircleIcon,
   SaveIcon,
   BeakerIcon,
@@ -494,7 +494,7 @@ const breadcrumbs = [
 
 // 添加默认的游客展示数据
 const guestDemoResponse = {
-  city_weather_code: "101010100", 
+  city_weather_code: "101010100",
   date: new Date().toISOString().split('T')[0],
   decision: "建议不灌溉",
   irrigation_water: "0mm/d"
@@ -591,16 +591,16 @@ const startAnalysis = async () => {
       message: GUEST_MESSAGES.decision,
       duration: 3000
     })
-    
+
     try {
       if (!validateParams()) return
-      
+
       isLoading.value = true
       isThinking.value = true // 显示思考动画
-      
+
       // 游客模式下模拟请求延迟
       await new Promise(resolve => setTimeout(resolve, 1500))
-      
+
       // 使用演示数据
       decisionResult.value = guestDemoResponse
       ElMessage.success('分析完成')
@@ -612,16 +612,16 @@ const startAnalysis = async () => {
     }
     return
   }
-  
+
   // 正常用户的分析逻辑
   try {
     if (!validateParams()) return
-    
+
     isLoading.value = true
     isThinking.value = true
-    
+
     const response = await getIrrigationDecision(modelParams.value)
-    
+
     if (response.code === 200) {
       await new Promise(resolve => setTimeout(resolve, 1500))
       decisionResult.value = response.data
@@ -676,7 +676,7 @@ const downloadReport = () => {
   const ws = XLSX.utils.json_to_sheet(data)
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, '灌溉决策报告')
-  
+
   const fileName = `灌溉决策报告_${new Date().toLocaleDateString()}.xlsx`
   XLSX.writeFile(wb, fileName)
 }
@@ -710,7 +710,7 @@ const removeRainfallValue = (index) => {
 
 // 格式化日期函数
 const formatDate = (date) => {
-  return date.toLocaleDateString('zh-CN', { 
+  return date.toLocaleDateString('zh-CN', {
     year: 'numeric',
     month: 'numeric',
     day: 'numeric'
@@ -836,7 +836,7 @@ const irrigationChartOptions = {
 const generateHistoryData = () => {
   const data = []
   const endDate = new Date(modelParams.value.decision_date)
-  
+
   for (let i = 3; i >= 1; i--) {
     const date = new Date(endDate)
     date.setDate(date.getDate() - i)
@@ -853,7 +853,7 @@ const generateHistoryData = () => {
 // 降雨量预测趋势图表数据
 const rainfallChartData = computed(() => {
   if (!modelParams.value.decision_date) return null
-  
+
   const startDate = new Date(modelParams.value.decision_date)
   const labels = modelParams.value.rainfall.map((_, index) => {
     const date = new Date(startDate)
@@ -960,4 +960,4 @@ const calculateTotalIrrigation = (irrigationWater, plantArea) => {
 .z-50 {
   z-index: 9999;
 }
-</style> 
+</style>
