@@ -91,6 +91,7 @@ import BreadcrumbNav from '@/components/BreadcrumbNav.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import { logout } from '@/api/auth'
 import { useLoading } from '@/composables/useLoading'
+import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
 const router = useRouter()
@@ -141,25 +142,20 @@ const isCurrentRoute = (path) => {
   return route.path === path
 }
 
+const userStore = useUserStore()
+
 // 获取用户信息
 const userInfo = computed(() => {
-  try {
-    const user = localStorage.getItem('user')
-    const userRole = localStorage.getItem('userRole')
-    return user ? JSON.parse(user) : (userRole === 'guest' ? { username: '游客' } : null)
-  } catch (err) {
-    console.error('Parse user info error:', err)
-    return null
-  }
+  return userStore.user || (userStore.userRole === 'guest' ? { username: '游客' } : null)
 })
 
 const userName = computed(() => {
-  return userInfo.value?.username || ''
+  return userStore.user?.username || '用户'
 })
 
 const userAvatar = computed(() => {
   // 使用可爱动物头像
-  const seed = userInfo.value?.username || 'guest'
+  const seed = userStore.user?.username || 'guest'
   return `https://api.dicebear.com/7.x/bottts/svg?seed=${seed}`
 })
 
@@ -167,14 +163,9 @@ const { withLoading } = useLoading()
 
 const handleLogout = async () => {
   try {
-    const userRole = localStorage.getItem('userRole')
-    
-    if (userRole === 'guest') {
+    if (userStore.userRole === 'guest') {
       // 游客登出，直接清除本地存储
-      localStorage.removeItem('access_token')
-      localStorage.removeItem('userRole')
-      localStorage.removeItem('isLoggedIn')
-      localStorage.removeItem('user')
+      userStore.clearUserInfo()
       
       ElMessage.success('游客已退出')
       router.push('/login')
@@ -183,10 +174,7 @@ const handleLogout = async () => {
       const response = await logout()
       if (response.code === 200) {
         // 清除本地存储
-        localStorage.removeItem('access_token')
-        localStorage.removeItem('userRole')
-        localStorage.removeItem('isLoggedIn')
-        localStorage.removeItem('user')
+        userStore.clearUserInfo()
         
         ElMessage.success('退出成功')
         router.push('/login')

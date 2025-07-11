@@ -1082,7 +1082,16 @@ const startForecast = async () => {
 
   try {
     isLoading.value = true
-    const response = await getIrrigationForecast(modelParams.value)
+    // 在发送请求前转换字段
+    const transformedParams = {
+      ...modelParams.value,
+      crop_growth_parameters: modelParams.value.crop_growth_parameters.map(({ start, end, ...rest }) => ({
+        ...rest,
+        start_day: start,
+        end_day: end
+      }))
+    }
+    const response = await getIrrigationForecast(transformedParams)
 
     if (response.code === 200) {
       // 处理返回数据
