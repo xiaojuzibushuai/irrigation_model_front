@@ -69,34 +69,34 @@
               </label>
               <div class="space-y-3 bg-gradient-to-br from-white to-cyan-50 rounded-xl p-4">
                 <div class="flex items-center space-x-2">
-                  <input 
-                    type="radio" 
-                    id="hygrapFile" 
-                    value="file" 
+                  <input
+                    type="radio"
+                    id="hygrapFile"
+                    value="file"
                     v-model="hygrapInputType"
                     class="text-cyan-600 focus:ring-cyan-500"
                   >
                   <label for="hygrapFile" class="text-sm font-medium text-gray-700">上传文件</label>
                 </div>
-                <input 
+                <input
                   v-if="hygrapInputType === 'file'"
-                  type="file" 
+                  type="file"
                   accept=".xlsx"
                   @change="handleHygrapFileChange"
                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
                 >
-                
+
                 <div class="flex items-center space-x-2">
-                  <input 
-                    type="radio" 
-                    id="hygrapPath" 
-                    value="path" 
+                  <input
+                    type="radio"
+                    id="hygrapPath"
+                    value="path"
                     v-model="hygrapInputType"
                     class="text-blue-600 focus:ring-blue-500"
                   >
                   <label for="hygrapPath" class="text-sm text-gray-600">输入路径</label>
                 </div>
-                <input 
+                <input
                   v-if="hygrapInputType === 'path'"
                   type="text"
                   v-model="hygrapFilePath"
@@ -113,34 +113,34 @@
               </label>
               <div class="space-y-3 bg-gradient-to-br from-white to-blue-50 rounded-xl p-4">
                 <div class="flex items-center space-x-2">
-                  <input 
-                    type="radio" 
-                    id="metaFile" 
-                    value="file" 
+                  <input
+                    type="radio"
+                    id="metaFile"
+                    value="file"
                     v-model="metaInputType"
                     class="text-blue-600 focus:ring-blue-500"
                   >
                   <label for="metaFile" class="text-sm font-medium text-gray-700">上传文件</label>
                 </div>
-                <input 
+                <input
                   v-if="metaInputType === 'file'"
-                  type="file" 
+                  type="file"
                   accept=".xlsx"
                   @change="handleMetaFileChange"
                   class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
                 >
-                
+
                 <div class="flex items-center space-x-2">
-                  <input 
-                    type="radio" 
-                    id="metaPath" 
-                    value="path" 
+                  <input
+                    type="radio"
+                    id="metaPath"
+                    value="path"
                     v-model="metaInputType"
                     class="text-blue-600 focus:ring-blue-500"
                   >
                   <label for="metaPath" class="text-sm text-gray-600">输入路径</label>
                 </div>
-                <input 
+                <input
                   v-if="metaInputType === 'path'"
                   type="text"
                   v-model="metaFilePath"
@@ -150,7 +150,7 @@
               </div>
             </div>
           </div>
-          
+
           <div class="col-span-2">
             <h3 class="text-lg font-medium bg-gradient-to-r from-indigo-600 to-indigo-800 bg-clip-text text-transparent mb-3">
               模型参数配置
@@ -162,8 +162,8 @@
                     {{ key }}
                     <span class="ml-1 text-gray-400 text-xs">({{ getParamDescription(key) }})</span>
                   </label>
-                  <input 
-                    type="number" 
+                  <input
+                    type="number"
                     v-model="tempParams[key]"
                     class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors duration-300"
                   >
@@ -173,7 +173,7 @@
                   </div>
                 </div>
               </div>
-              
+
               <!-- 参数说明列表 -->
               <div class="mt-6 p-4 bg-white bg-opacity-60 rounded-lg border border-indigo-100">
                 <h4 class="text-sm font-medium text-indigo-800 mb-3">参数说明：</h4>
@@ -283,9 +283,9 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { 
-  CloudIcon, 
-  RefreshIcon, 
+import {
+  CloudIcon,
+  RefreshIcon,
   DocumentDownloadIcon,
   ArrowSmUpIcon,
   ArrowSmDownIcon,
@@ -298,6 +298,7 @@ import ChartContainer from '@/components/ChartContainer.vue'
 import BreadcrumbNav from '@/components/BreadcrumbNav.vue'
 import { getWaterInflow, checkGuestPermission, GUEST_MESSAGES } from '@/api/auth'
 import { ElMessage } from 'element-plus'
+// 不引入userStore，权限判断等保持原样
 
 // 面包屑配置
 const breadcrumbs = [
@@ -312,7 +313,7 @@ const getNext7Days = () => {
   for (let i = 0; i < 7; i++) {
     const date = new Date(today)
     date.setDate(today.getDate() + i)
-    dates.push(date.toLocaleDateString('zh-CN', { 
+    dates.push(date.toLocaleDateString('zh-CN', {
       year: 'numeric',
       month: 'numeric',
       day: 'numeric'
@@ -357,8 +358,8 @@ const defaultModelParams = {
 const isLoading = ref(false)
 const forecastData = ref(defaultForecastData)
 const todayInflow = ref(parseFloat(defaultForecastData[0].Streamflow.replace('mm/d', '')))
-const inflowTrend = ref(((parseFloat(defaultForecastData[0].Streamflow.replace('mm/d', '')) - 
-                         parseFloat(defaultForecastData[1].Streamflow.replace('mm/d', ''))) / 
+const inflowTrend = ref(((parseFloat(defaultForecastData[0].Streamflow.replace('mm/d', '')) -
+                         parseFloat(defaultForecastData[1].Streamflow.replace('mm/d', ''))) /
                          parseFloat(defaultForecastData[1].Streamflow.replace('mm/d', '')) * 100).toFixed(1))
 const hygrapInputType = ref('file')
 const metaInputType = ref('file')
@@ -554,7 +555,7 @@ const saveParams = () => {
   try {
     // 验证参数
     validateParams(tempParams.value)
-    
+
     // 更新参数
     modelParams.value = { ...tempParams.value }
     showParamsConfig.value = false
@@ -579,7 +580,7 @@ const resetParams = () => {
 // 修改来水预报处理函数
 const forecast = async () => {
 
-  
+
   isLoading.value = true
   try {
     const requestData = {
@@ -589,16 +590,16 @@ const forecast = async () => {
     }
 
     const response = await getWaterInflow(requestData)
-    
+
     if (response.code === 200) {
       // 限制展示最近15天的数据
       forecastData.value = response.data.slice(0, 15)
-      
+
       // 更新今日来水量
       if (forecastData.value.length > 0) {
         const today = forecastData.value[0]
         todayInflow.value = parseFloat(today.Streamflow.replace('mm/d', ''))
-        
+
         // 计算趋势（如果有历史数据）
         if (forecastData.value.length > 1) {
           const yesterday = forecastData.value[1]
@@ -624,19 +625,19 @@ const downloadReport = () => {
     alert('暂无数据可导出')
     return
   }
-  
+
   // 创建CSV内容
   const headers = ['日期', '径流流量']
   const rows = forecastData.value.map(item => [
     item.Date,
     item.Streamflow
   ])
-  
+
   const csvContent = [
     headers.join(','),
     ...rows.map(row => row.join(','))
   ].join('\n')
-  
+
   // 创建下载链接
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
   const link = document.createElement('a')
@@ -685,7 +686,6 @@ const averageTrend = computed(() => {
 
 // 修改开始预报方法
 const startForecast = async () => {
-
 
   if (!checkGuestPermission()) {
     ElMessage({
@@ -743,4 +743,4 @@ onMounted(() => {
     top: 0;
   }
 }
-</style> 
+</style>

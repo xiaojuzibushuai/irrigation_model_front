@@ -76,7 +76,7 @@
                     城市天气代码
                     <span class="ml-1 text-gray-400 text-xs">({{ paramDescriptions.city_weather_code }})</span>
                   </label>
-                  <input 
+                  <input
                     type="text"
                     v-model="tempParams.city_weather_code"
                     class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-colors duration-300"
@@ -88,7 +88,7 @@
                     纬度
                     <span class="ml-1 text-gray-400 text-xs">({{ paramDescriptions.lat }})</span>
                   </label>
-                  <input 
+                  <input
                     type="number"
                     step="0.1"
                     v-model="tempParams.lat"
@@ -101,7 +101,7 @@
                     种植面积
                     <span class="ml-1 text-gray-400 text-xs">({{ paramDescriptions.area }})</span>
                   </label>
-                  <input 
+                  <input
                     type="number"
                     step="1"
                     v-model="tempParams.area"
@@ -125,7 +125,7 @@
                     C
                     <span class="ml-1 text-gray-400 text-xs">({{ paramDescriptions.C }})</span>
                   </label>
-                  <input 
+                  <input
                     type="number"
                     step="0.00001"
                     v-model="tempParams.C"
@@ -139,7 +139,7 @@
                     E
                     <span class="ml-1 text-gray-400 text-xs">({{ paramDescriptions.E }})</span>
                   </label>
-                  <input 
+                  <input
                     type="number"
                     step="0.1"
                     v-model="tempParams.E"
@@ -286,9 +286,9 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { 
-  ChartBarIcon, 
-  RefreshIcon, 
+import {
+  ChartBarIcon,
+  RefreshIcon,
   DocumentDownloadIcon,
   ArrowSmUpIcon,
   ArrowSmDownIcon,
@@ -303,6 +303,7 @@ import ChartContainer from '@/components/ChartContainer.vue'
 import BreadcrumbNav from '@/components/BreadcrumbNav.vue'
 import { getWaterDemand, checkGuestPermission, GUEST_MESSAGES } from '@/api/auth'
 import { ElMessage } from 'element-plus'
+// 不引入userStore，权限判断等保持原样
 
 // 面包屑配置
 const breadcrumbs = [
@@ -318,7 +319,7 @@ const getNext7Days = () => {
   for (let i = 0; i < 7; i++) {
     const date = new Date(today)
     date.setDate(today.getDate() + i)
-    dates.push(date.toLocaleDateString('zh-CN', { 
+    dates.push(date.toLocaleDateString('zh-CN', {
       year: 'numeric',
       month: 'numeric',
       day: 'numeric'
@@ -557,7 +558,7 @@ const saveParams = () => {
   try {
     // 验证参数
     validateParams(tempParams.value)
-    
+
     // 更新参数
     modelParams.value = { ...tempParams.value }
     showParamsConfig.value = false
@@ -573,6 +574,8 @@ const resetParams = () => {
 }
 
 const startForecast = async () => {
+  // 不引入userStore，权限判断等保持原样
+  // 检查权限
   if (!checkGuestPermission()) {
     ElMessage({
       type: 'warning',
@@ -581,7 +584,7 @@ const startForecast = async () => {
     })
     return
   }
-  
+
   try {
     // 验证参数
     validateParams(modelParams.value)
@@ -600,16 +603,16 @@ const forecast = async () => {
   isLoading.value = true
   try {
     const response = await getWaterDemand(modelParams.value)
-    
+
     if (response.code === 200) {
       // 更新图表数据
       forecastData.value = response.data
-      
+
       // 更新今日需水量
       if (forecastData.value.length > 0) {
         const today = forecastData.value[0]
         todayDemand.value = calculateWaterDemand(today.etc)
-        
+
         // 计算趋势（如果有历史数据）
         if (forecastData.value.length > 1) {
           const yesterday = forecastData.value[1]
@@ -634,19 +637,19 @@ const downloadReport = () => {
     ElMessage.warning('暂无数据可导出')
     return
   }
-  
+
   // 创建CSV内容
   const headers = ['日期', '需水量']
   const rows = forecastData.value.map(item => [
     item.date,
     item.etc
   ])
-  
+
   const csvContent = [
     headers.join(','),
     ...rows.map(row => row.join(','))
   ].join('\n')
-  
+
   // 创建下载链接
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
   const link = document.createElement('a')
@@ -695,4 +698,4 @@ onMounted(() => {
     top: 0;
   }
 }
-</style> 
+</style>

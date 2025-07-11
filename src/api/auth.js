@@ -1,50 +1,5 @@
-import axios from 'axios'
-import { ElMessage } from 'element-plus'
-
-
-export const base_url = import.meta.env.DEV
-    ? '/api'  // 开发环境：走 proxy
-    : 'http://api.zrwater.cn/irrigation_model_api/v1';  // 生产环境
-
-// 创建axios实例
-const request = axios.create({
-  baseURL: base_url,
-  timeout: 15000
-})
-
-// 请求拦截器
-request.interceptors.request.use(
-  config => {
-    const token = localStorage.getItem('access_token')
-    if (token) {
-      config.headers['Authorization'] = `Bearer ${token}`
-    }
-    return config
-  },
-  error => {
-    return Promise.reject(error)
-  }
-)
-
-// 响应拦截器
-request.interceptors.response.use(
-  response => {
-    return response.data
-  },
-  error => {
-    // 处理错误响应
-    if (error.response?.data?.msg) {
-      // 如果后端返回了错误信息，使用后端的错误信息
-      ElMessage.error(error.response.data.msg)
-      return Promise.reject(new Error(error.response.data.msg))
-    } else {
-      // 如果是网络错误等其他错误，显示通用错误信息
-      const message = '请求失败，请稍后重试'
-      ElMessage.error(message)
-      return Promise.reject(new Error(message))
-    }
-  }
-)
+import request from '@/utils/request'
+import { useUserStore } from '@/stores/user'
 
 // 登录接口
 export const login = (data) => {
@@ -57,9 +12,14 @@ export const login = (data) => {
 
 // 登出接口
 export const logout = () => {
+  // 先调用后端登出接口
   return request({
     url: '/auth/logout',
     method: 'post'
+  }).finally(() => {
+    // 统一通过Pinia清除本地用户信息
+    const userStore = useUserStore()
+    userStore.clearUserInfo()
   })
 }
 
@@ -72,7 +32,7 @@ export const register = (data) => {
   })
 }
 
-//发送验证码 TODO
+// 发送验证码 TODO
 export const sendVerifyCode = (data) => {
   return request({
     url: '/users/sendVerifyCode',
@@ -123,15 +83,14 @@ export const getWaterDistribution = (params) => {
 
 // 添加权限检查函数
 export const checkGuestPermission = () => {
-  const userRole = localStorage.getItem('userRole')
-  if (userRole === 'guest') {
+  const userStore = useUserStore()
+  if (userStore.userRole === 'guest') {
     return false
   }
   return true
 }
 
 // 添加统一的权限检查消息
-
 export const GUEST_MESSAGES = {
   waterDemand: '游客账号不支持需水量预报功能，请登录后使用',
   waterInflow: '游客账号不支持来水预报功能，请登录后使用',
@@ -140,5 +99,3 @@ export const GUEST_MESSAGES = {
   distribution: '游客账号水量调配功能仅作展示，请登录后使用',
   gisView: '游客账号水资源智能可视化功能仅作展示，请登录后使用',
 }
-
-export default request

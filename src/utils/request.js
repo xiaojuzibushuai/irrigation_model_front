@@ -1,16 +1,24 @@
 import axios from 'axios'
+import { errorHandler } from './errorHandler'
+import { useUserStore } from '@/stores/user'
 
-const service = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+export const base_url = import.meta.env.DEV
+    ? '/api'  // 开发环境：走 proxy
+    : 'http://smart.zrwater.cn/irrigation_model_api/v1';  // 生产环境
+
+// 创建axios实例
+const request = axios.create({
+  baseURL: base_url,
   timeout: 15000
 })
 
 // 请求拦截器
-service.interceptors.request.use(
+request.interceptors.request.use(
   config => {
-    const token = localStorage.getItem('access_token')
-    if (token) {
-      config.headers['Authorization'] = `Bearer ${token}`
+    // 通过Pinia获取token
+    const userStore = useUserStore()
+    if (userStore.token) {
+      config.headers['Authorization'] = `Bearer ${userStore.token}`
     }
     return config
   },
@@ -21,14 +29,13 @@ service.interceptors.request.use(
 )
 
 // 响应拦截器
-service.interceptors.response.use(
+request.interceptors.response.use(
   response => {
     return response.data
   },
   error => {
-    console.error('Response error:', error)
-    return Promise.reject(error)
+    return errorHandler(error)
   }
 )
 
-export default service 
+export default request 

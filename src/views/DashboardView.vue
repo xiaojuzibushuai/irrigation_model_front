@@ -217,14 +217,13 @@ import {
   ExclamationIcon
 } from '@heroicons/vue/solid'
 import ChartContainer from '@/components/ChartContainer.vue'
+import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
 
 // 用户状态检查
-const userInfo = computed(() => {
-  const user = localStorage.getItem('user')
-  return user ? JSON.parse(user) : null
-})
+const userStore = useUserStore()
+const userInfo = computed(() => userStore.user)
 
 // 路由认证状态
 const lastAuthRoute = ref('')
@@ -263,10 +262,7 @@ const currentDate = computed(() => {
 })
 
 // 获取用户名
-const userName = computed(() => {
-  const user = localStorage.getItem('user')
-  return user ? JSON.parse(user).username : ''
-})
+const userName = computed(() => userStore.user?.username || '用户')
 
 // 获取动态日期数组
 const getNext7Days = () => {

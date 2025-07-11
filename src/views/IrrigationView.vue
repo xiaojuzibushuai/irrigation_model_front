@@ -78,7 +78,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">
                   开始日期
                 </label>
-                <input 
+                <input
                   type="date"
                   v-model="tempParams.start_date"
                   class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
@@ -91,7 +91,7 @@
                   种植面积
                   <span class="ml-1 text-gray-400 text-xs">(m²)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   v-model="tempParams.plantArea"
                   class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
@@ -106,7 +106,7 @@
                   水层深度
                   <span class="ml-1 text-gray-400 text-xs">(mm)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   v-model="tempParams.water_depth"
                   class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500"
@@ -126,7 +126,7 @@
                   土壤渗漏量
                   <span class="ml-1 text-gray-400 text-xs">(mm/d)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   step="0.1"
                   v-model="tempParams.land_parameters.p"
@@ -138,7 +138,7 @@
                   速效利用水
                   <span class="ml-1 text-gray-400 text-xs">(mm)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   step="0.1"
                   v-model="tempParams.land_parameters.raw"
@@ -150,7 +150,7 @@
                   总可利用水量
                   <span class="ml-1 text-gray-400 text-xs">(mm)</span>
                 </label>
-                <input 
+                <input
                   type="number"
                   step="0.1"
                   v-model="tempParams.land_parameters.taw"
@@ -236,7 +236,7 @@
               </button>
             </div>
             <div class="space-y-4">
-              <div v-for="(param, index) in tempParams.crop_growth_parameters" :key="index" 
+              <div v-for="(param, index) in tempParams.crop_growth_parameters" :key="index"
                 class="relative bg-white bg-opacity-80 rounded-lg p-4 border border-gray-200"
               >
                 <div class="grid grid-cols-4 gap-4">
@@ -503,9 +503,9 @@ import Chart from 'chart.js/auto'
 import * as XLSX from 'xlsx'
 import ErrorAlert from '@/components/ErrorAlert.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { 
-  BeakerIcon, 
-  RefreshIcon, 
+import {
+  BeakerIcon,
+  RefreshIcon,
   DocumentDownloadIcon,
   ArrowSmUpIcon,
   ArrowSmDownIcon,
@@ -518,6 +518,7 @@ import {
 } from '@heroicons/vue/solid'
 import ChartContainer from '@/components/ChartContainer.vue'
 import BreadcrumbNav from '@/components/BreadcrumbNav.vue'
+// 不引入userStore，权限判断等保持原样
 
 // 面包屑配置
 const breadcrumbs = [
@@ -583,7 +584,7 @@ const addGrowthParameter = () => {
   const lastParam = tempParams.value.crop_growth_parameters[
     tempParams.value.crop_growth_parameters.length - 1
   ]
-  
+
   // 只设置start值,其他值留空
   tempParams.value.crop_growth_parameters.push({
     start: lastParam.end + 1,
@@ -603,7 +604,7 @@ const removeGrowthParameter = (index) => {
     return
   }
   tempParams.value.crop_growth_parameters.splice(index, 1)
-  
+
   // 重新调整后续生长期的start和end
   for (let i = index; i < tempParams.value.crop_growth_parameters.length; i++) {
     const prevParam = tempParams.value.crop_growth_parameters[i - 1]
@@ -698,7 +699,7 @@ const exportToExcel = () => {
   const ws = XLSX.utils.json_to_sheet(data)
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, '灌溉量预测结果')
-  
+
   const fileName = `灌溉量预测结果_${new Date().toISOString().split('T')[0]}.xlsx`
   XLSX.writeFile(wb, fileName)
 }
@@ -855,7 +856,7 @@ const validateParams = (params) => {
       if (index === 0 && param.start !== 0) {
         throw new Error('第一个生长期的开始天数必须为0')
       }
-      
+
       // 检查与前一个生长期的连续性
       if (index > 0) {
         const prevParam = params.crop_growth_parameters[index - 1]
@@ -942,10 +943,10 @@ const modelParams = ref({ ...defaultModelParams })
 const resetParams = () => {
   // 使用深拷贝确保完全重置
   tempParams.value = JSON.parse(JSON.stringify(defaultModelParams))
-  
+
   // 重置后更新表单日期为当前日期
   tempParams.value.start_date = new Date().toISOString().split('T')[0]
-  
+
   // 确保生长期参数正确重置
   tempParams.value.crop_growth_parameters = [{
     end: 4,
@@ -956,18 +957,18 @@ const resetParams = () => {
     lamda: 1,
     start: 0
   }]
-  
+
   // 确保需水量和降雨量列表正确重置
   tempParams.value.etc = [5, 10, 15, 20, 25]
   tempParams.value.rainfall = [0, 5, 10, 0, 0]
-  
+
   // 确保土地参数正确重置
   tempParams.value.land_parameters = {
     p: 3,
     raw: 12,
     taw: 60
   }
-  
+
   ElMessage.success('参数已重置')
 }
 
@@ -977,7 +978,7 @@ const generateDefaultData = () => {
   const irrigationValues = []
   const drainageValues = []
   const today = new Date()
-  
+
   for(let i = 0; i < 7; i++) {
     const date = new Date(today)
     date.setDate(today.getDate() + i)
@@ -986,13 +987,13 @@ const generateDefaultData = () => {
       month: 'numeric',
       day: 'numeric'
     }))
-    
+
     // 生成模拟数据(确保灌溉量和排水量不会同时存在)
     const hasIrrigation = Math.random() > 0.3
     irrigationValues.push(hasIrrigation ? Math.floor(Math.random() * 50 + 150) : 0)
     drainageValues.push(hasIrrigation ? 0 : Math.floor(Math.random() * 30 + 50))
   }
-  
+
   return {
     labels: dates,
     datasets: [
@@ -1019,16 +1020,16 @@ const generateDefaultData = () => {
 // 修改概览数据更新方法
 const updateOverviewData = () => {
   if (!chartData.value?.datasets?.[0]?.data) return
-  
+
   const irrigationData = chartData.value.datasets[0].data
   const drainageData = chartData.value.datasets[1].data
-  
+
   // 今日数据和明日数据
   todayIrrigation.value = Number(irrigationData[0] || 0)
   todayDrainage.value = Number(drainageData[0] || 0)
   tomorrowIrrigation.value = Number(irrigationData[1] || 0)
   tomorrowDrainage.value = Number(drainageData[1] || 0)
-  
+
   // 计算预计明日灌溉量趋势 (与今日比较)
   if (todayIrrigation.value > 0) {
     const trend = ((tomorrowIrrigation.value - todayIrrigation.value) / todayIrrigation.value * 100)
@@ -1048,11 +1049,11 @@ const updateOverviewData = () => {
   } else {
     drainageTrend.value = 0
   }
-  
+
   // 计算7日平均值
   averageIrrigation.value = calculateAverage(irrigationData.slice(0, 7))
   averageDrainage.value = calculateAverage(drainageData.slice(0, 7))
-  
+
   // 7日平均趋势设为0%
   averageTrend.value = 0
   averageDrainageTrend.value = 0
@@ -1068,6 +1069,8 @@ const calculateAverage = (values) => {
 
 // 修改开始预测方法
 const startForecast = async () => {
+  // 不引入userStore，权限判断等保持原样
+  // 如果需要权限判断，可以在这里添加
   if (!checkGuestPermission()) {
     ElMessage({
       type: 'warning',
@@ -1076,11 +1079,11 @@ const startForecast = async () => {
     })
     return
   }
-  
+
   try {
     isLoading.value = true
     const response = await getIrrigationForecast(modelParams.value)
-    
+
     if (response.code === 200) {
       // 处理返回数据
       const data = response.data.map(item => ({
@@ -1088,7 +1091,7 @@ const startForecast = async () => {
         irrigation_water: convertToVolume(parseFloat(item.irrigation_water.replace('mm','')), modelParams.value.plantArea),
         drainage_water: convertToVolume(parseFloat(item.drainage_water.replace('mm','')), modelParams.value.plantArea)
       }))
-      
+
       // 更新图表数据
       chartData.value = {
         labels: data.map(item => new Date(item.date).toLocaleDateString('zh-CN')),
@@ -1111,7 +1114,7 @@ const startForecast = async () => {
           }
         ]
       }
-      
+
       // 更新概览数据
       updateOverviewData()
       ElMessage.success('预测完成')
@@ -1147,7 +1150,7 @@ const saveParams = () => {
     if (!validateParams(tempParams.value)) {
       return // 校验失败直接返回,不做任何修改
     }
-    
+
     // 校验通过,保存参数
     modelParams.value = { ...tempParams.value }
     showParamsConfig.value = false
@@ -1163,17 +1166,17 @@ const downloadReport = () => {
     ElMessage.warning('暂无数据可导出')
     return
   }
-  
+
   const data = chartData.value.labels.map((date, index) => ({
     '日期': date,
     '灌溉量(m³)': chartData.value.datasets[0].data[index],
     '需水量(m³)': chartData.value.datasets[1].data[index]
   }))
-  
+
   const ws = XLSX.utils.json_to_sheet(data)
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, '灌溉量预测结果')
-  
+
   const fileName = `灌溉量预测结果_${new Date().toLocaleDateString()}.xlsx`
   XLSX.writeFile(wb, fileName)
 }
@@ -1219,7 +1222,7 @@ onMounted(() => {
   chartData.value = generateDefaultData()
   tempParams.value = { ...defaultModelParams }
   modelParams.value = { ...defaultModelParams }
-  
+
   // 使用默认数据更新概览
   const defaultOverviewData = Array(7).fill(0).map((_, i) => ({
     irrigation_water: `${chartData.value.datasets[0].data[i]}mm`,
@@ -1243,4 +1246,4 @@ onMounted(() => {
     top: 0;
   }
 }
-</style> 
+</style>

@@ -714,6 +714,7 @@ import {ElButton, ElIcon} from 'element-plus'
 import {MOCK_WATER_DEMAND_DATA} from '@/mock/waterDemandData'
 import {ElMessage} from 'element-plus'
 import {checkGuestPermission, GUEST_MESSAGES} from '@/api/auth'
+import { useUserStore } from '@/stores/user'
 
 // 响应式状态
 const threeCanvas = ref(null)
@@ -3237,6 +3238,7 @@ watch(currentStep, async (newStep) => {
   })
 })
 
+const userStore = useUserStore()
 
 </script>
 

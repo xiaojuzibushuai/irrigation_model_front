@@ -121,12 +121,12 @@
             <div class="relative">
               <label class="block text-sm font-medium text-gray-700 mb-1">
                 调配执行日期
-                <tooltip-icon 
-                  class="h-4 w-4 inline text-gray-400 ml-1" 
+                <tooltip-icon
+                  class="h-4 w-4 inline text-gray-400 ml-1"
                   data-tip="选择水量调配的执行日期，格式：YYYY-MM-DD"
                 />
               </label>
-              <input 
+              <input
                 type="date"
                 v-model="tempParams.distribution_date"
                 class="block w-full px-3 py-2 bg-white bg-opacity-80 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
@@ -135,8 +135,8 @@
             <div class="relative">
               <label class="block text-sm font-medium text-gray-700 mb-1">
                 灌溉区域
-                <tooltip-icon 
-                  class="h-4 w-4 inline text-gray-400 ml-1" 
+                <tooltip-icon
+                  class="h-4 w-4 inline text-gray-400 ml-1"
                   data-tip="选择需要进行水量调配的灌溉区域，可选择默认区域或自定义区域"
                 />
               </label>
@@ -158,8 +158,8 @@
               <div>
                 <h3 class="text-sm font-medium text-gray-700">
                   监测点列表
-                  <tooltip-icon 
-                    class="h-4 w-4 inline text-gray-400 ml-1" 
+                  <tooltip-icon
+                    class="h-4 w-4 inline text-gray-400 ml-1"
                     data-tip="灌区监测点列表，最多支持5个监测点"
                   />
                 </h3>
@@ -178,7 +178,7 @@
 
             <!-- 监测点和需水量的对应输入框 -->
             <div class="space-y-4">
-              <div v-for="(point, index) in tempParams.monitor_points" :key="index" 
+              <div v-for="(point, index) in tempParams.monitor_points" :key="index"
                 class="grid grid-cols-2 gap-4 p-4 bg-white rounded-lg border border-gray-200"
               >
                 <div class="relative">
@@ -215,7 +215,7 @@
       <!-- 闸门调配结果 -->
       <div v-if="distributionResult?.dqGateOpenList?.length" class="bg-white rounded-xl shadow-lg p-6 mt-6">
         <h3 class="text-lg font-medium text-gray-900 mb-4">闸门调配方案</h3>
-        
+
         <!-- 闸门调配时间轴图表 -->
         <div class="h-80">
           <chart-container
@@ -268,9 +268,9 @@
 import { ref, computed } from 'vue'
 import { getWaterDistribution, checkGuestPermission, GUEST_MESSAGES } from '@/api/auth'
 import * as XLSX from 'xlsx'
-import { 
+import {
   BeakerIcon,
-  RefreshIcon, 
+  RefreshIcon,
   CogIcon,
   DocumentDownloadIcon,
   SaveIcon,
@@ -285,6 +285,7 @@ import {
 import { ElMessage } from 'element-plus'
 import ChartContainer from '@/components/ChartContainer.vue'
 import BreadcrumbNav from '@/components/BreadcrumbNav.vue'
+// 不引入userStore，权限判断等保持原样
 
 // 状态定义
 const isLoading = ref(false)
@@ -344,7 +345,7 @@ const gateGanttChartData = computed(() => {
 
   const gates = distributionResult.value.dqGateOpenList
   const startTime = Math.min(...gates.map(g => parseDateTime(g.execOpenTime)))
-  
+
   return {
     labels: gates.map(gate => gate.gateName),
     datasets: [{
@@ -600,21 +601,22 @@ const saveParams = () => {
 }
 
 const startDistribution = async () => {
+  // 不引入userStore，权限判断等保持原样
   if (!checkGuestPermission()) {
     ElMessage({
       type: 'warning',
       message: GUEST_MESSAGES.distribution,
       duration: 3000
     })
-    
+
     try {
       if (!validateParams()) return
-      
+
       isLoading.value = true
-      
+
       // 游客模式下模拟请求延迟
       await new Promise(resolve => setTimeout(resolve, 1500))
-      
+
       // 使用演示数据
       distributionResult.value = guestDemoResponse
       ElMessage.success('计算完成')
@@ -625,14 +627,14 @@ const startDistribution = async () => {
     }
     return
   }
-  
+
   // 正常用户的计算逻辑
   try {
     if (!validateParams()) return
-    
+
     isLoading.value = true
     const response = await getWaterDistribution(modelParams.value)
-    
+
     if (response.code === 200) {
       distributionResult.value = response.data
       ElMessage.success('计算完成')
@@ -655,7 +657,7 @@ const downloadReport = () => {
   const ws = XLSX.utils.json_to_sheet(data)
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, '水量调配报告')
-  
+
   const fileName = `水量调配报告_${new Date().toLocaleDateString()}.xlsx`
   XLSX.writeFile(wb, fileName)
 }
@@ -754,4 +756,4 @@ const formatDateTime = (dateStr) => {
   transform: translateX(-50%);
   margin-top: 4px;
 }
-</style> 
+</style>

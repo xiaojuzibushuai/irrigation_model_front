@@ -198,6 +198,7 @@ import {
   UserIcon
 } from '@heroicons/vue/outline'
 import * as THREE from 'three'
+import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
 const route = useRoute()
@@ -212,20 +213,17 @@ const loginForm = reactive({
 
 const handleLogin = async () => {
   if (isLoading.value) return
-
   try {
     isLoading.value = true
     const response = await login(loginForm)
-
     if (response.code === 200) {
       ElMessage.success('登录成功')
-      localStorage.setItem('access_token', response.access_token)
-      localStorage.setItem('user', JSON.stringify(response.user))
-
-      // 设置正式用户角色
-      localStorage.setItem('userRole', 'user')
-      localStorage.setItem('isLoggedIn', 'true')
-
+      userStore.setUserInfo({
+        token: response.access_token,
+        userRole: 'user',
+        isLoggedIn: true,
+        user: response.user
+      })
       const redirect = route.query.redirect || '/'
       router.push(redirect)
     }
@@ -612,32 +610,26 @@ const handleResize = () => {
 // 修改游客登录处理函数
 const handleGuestLogin = () => {
   try {
-    // 设置游客状态
     const guestUser = {
       id: 'guest',
       username: 'Guest',
       role: 'guest',
-      avatar: '', // 可以设置默认头像
-      permissions: ['view'] // 只有查看权限
+      avatar: '',
+      permissions: ['view']
     }
-
-    // 存储游客信息，与正常登录保持一致的数据结构
-    localStorage.setItem('access_token', 'guest_token')
-    localStorage.setItem('userRole', 'guest')
-    localStorage.setItem('isLoggedIn', 'true')
-    localStorage.setItem('user', JSON.stringify(guestUser))
-
-    // 显示欢迎消息
+    userStore.setUserInfo({
+      token: 'guest_token',
+      userRole: 'guest',
+      isLoggedIn: true,
+      user: guestUser
+    })
     ElMessage({
       message: '欢迎以游客身份访问系统',
       type: 'success',
       duration: 2000
     })
-
-    // 跳转到首页（与正常登录相同的路由）
     const redirect = route.query.redirect || '/'
     router.push(redirect)
-
   } catch (error) {
     ElMessage.error('游客访问出错，请重试')
     console.error('游客登录错误:', error)
@@ -645,30 +637,20 @@ const handleGuestLogin = () => {
 }
 
 // 检查是否已登出
+const userStore = useUserStore()
 onMounted(() => {
   try {
-    // 检查是否是从登出操作过来的
-    const isLoggedIn = localStorage.getItem('isLoggedIn')
-    const userRole = localStorage.getItem('userRole')
-
-    // 如果已经清除了登录状态，就不需要再调用登出接口
+    const isLoggedIn = userStore.isLoggedIn
+    const userRole = userStore.userRole
     if (!isLoggedIn && !userRole) {
       return
     }
-
-    // 如果还有登录状态，且不是游客，则调用登出接口
     if (userRole && userRole !== 'guest') {
       logout().catch(() => {
-        // 忽略登出接口的错误
-        console.log('Logout API call failed, but local storage is cleared')
+        console.log('Logout API call failed, but user info is cleared')
       })
     }
-
-    // 清除所有存储
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('userRole')
-    localStorage.removeItem('isLoggedIn')
-    localStorage.removeItem('user')
+    userStore.clearUserInfo()
   } catch (error) {
     console.error('Logout error:', error)
   }
