@@ -55,7 +55,7 @@
                   <div class="absolute inset-0 bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] animate-pulse-slow opacity-50"></div>
                   <!-- 图片容器 -->
                   <div class="w-full h-full flex items-center justify-center p-3 ">
-                    <div 
+                    <div
                       class="relative max-w-full max-h-full "
                     >
 
@@ -66,7 +66,7 @@
                           class="teacher-image"
                           @load="handleTeacherImageLoad"
                         >
-                        
+
                         <!-- 悬浮预览效果 -->
                         <!-- <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-10"> -->
                           <!-- 预览内容 -->
@@ -565,13 +565,6 @@ const currentStudents = ref([
     research: '智慧灌溉模型研究'
   },
   {
-    id: 5,
-    name: '邓轩盈',
-    avatar: new URL('@/assets/images/students/dengxuanying.jpg', import.meta.url).href,
-    degree: '硕士研究生',
-    research: '智慧灌溉模型研究'
-  },
-  {
     id: 6,
     name: '神秘的小橘子',
     avatar: new URL('@/assets/images/students/xiaojuzi.jpg', import.meta.url).href,
@@ -612,6 +605,13 @@ const currentStudents = ref([
     avatar: new URL('@/assets/images/students/wupeizhi.jpg', import.meta.url).href,
     degree: '科研助理',
     research: ''
+  },
+  {
+    id: 12,
+    name: '郝佳',
+    avatar: new URL('@/assets/images/students/haojia.jpg', import.meta.url).href,
+    degree: '硕士研究生',
+    research: '智慧灌溉模型研究'
   },
 
 ])
@@ -673,8 +673,15 @@ const graduatedStudents = ref([
     avatar: new URL('@/assets/images/graduate/wuzhiyan.png', import.meta.url).href,
     graduationYear: '研究生毕业',
     company: '黄委设计院 '
-  }
+  },
   // 可以继续添加更多毕业学生
+  {
+    id: 9,
+    name: '邓轩盈',
+    avatar: new URL('@/assets/images/graduate/dengxuanying.jpg', import.meta.url).href,
+    graduationYear: '2025届硕士毕业生',
+    company: ''
+  },
 ])
 
 // 荣誉墙数据
@@ -980,14 +987,14 @@ const shuffleArray = (array) => {
 const currentStudentGroups = computed(() => {
   const groups = []
   const itemsPerGroup = currentSlideInfo.itemsPerPage
-  
+
   // 对 currentStudents.value 进行打乱
   const shuffledStudents = shuffleArray(currentStudents.value)
-  
+
   for (let i = 0; i < shuffledStudents.length; i += itemsPerGroup) {
     groups.push(shuffledStudents.slice(i, i + itemsPerGroup))
   }
-  
+
   // 更新总页数
   currentSlideInfo.totalPages = groups.length
   return groups
@@ -996,14 +1003,14 @@ const currentStudentGroups = computed(() => {
 const graduatedStudentGroups = computed(() => {
   const groups = []
   const itemsPerGroup = graduatedSlideInfo.itemsPerPage
-  
+
   // 对 graduatedStudents.value 进行打乱
   const shuffledGraduates = shuffleArray(graduatedStudents.value)
-  
+
   for (let i = 0; i < shuffledGraduates.length; i += itemsPerGroup) {
     groups.push(shuffledGraduates.slice(i, i + itemsPerGroup))
   }
-  
+
   // 更新总页数
   graduatedSlideInfo.totalPages = groups.length
   return groups
