@@ -547,13 +547,6 @@ const currentStudents = ref([
     research: '智能灌溉决策模型研究'
   },
   {
-    id: 2,
-    name: '林恩',
-    avatar: new URL('@/assets/images/students/linen.jpg', import.meta.url).href,
-    degree: '博士研究生',
-    research: '智慧灌溉排水模型研究'
-  },
-  {
     id: 3,
     name: '胡旭铧',
     avatar: new URL('@/assets/images/students/huxuhua.png', import.meta.url).href,
@@ -621,6 +614,13 @@ const currentStudents = ref([
 
 // 毕业学生数据
 const graduatedStudents = ref([
+  {
+    id: 10,
+    name: '林恩',
+    avatar: new URL('@/assets/images/students/linen.jpg', import.meta.url).href,
+    graduationYear: '2025届博士研究生',
+    company: '河南农业大学'
+  },
   {
     id: 1,
     name: '魏广飞',
