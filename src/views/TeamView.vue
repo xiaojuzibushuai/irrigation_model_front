@@ -164,6 +164,7 @@
                               <img
                                 :src="student.avatar"
                                 :alt="student.name"
+                                loading="lazy"
                                 class="w-full h-full object-contain"
                                 @load="handleStudentImageLoad"
                               >
@@ -251,6 +252,7 @@
                               <img
                                 :src="student.avatar"
                                 :alt="student.name"
+                                loading="lazy"
                                 class="w-full h-full object-contain"
                                 @load="handleStudentImageLoad"
                               >
@@ -344,6 +346,7 @@
                             <img
                               :src="honor.image"
                               :alt="honor.title"
+                              loading="lazy"
                               class="w-full h-48 object-contain transition-all duration-300"
                               @load="handleHonorImageLoad"
                             >
