@@ -403,7 +403,7 @@ const modelParams = ref({ ...defaultModelParams })
 // 修改计算属性，添加面积计算
 const calculateWaterDemand = (etc) => {
   const value = parseFloat(etc.replace('mm/d', ''))
-  return (value * modelParams.value.area).toFixed(1) // 单位作物需水量 * 种植面积
+  return (value * 0.001 * modelParams.value.area).toFixed(1) // 单位作物需水量 * 种植面积
 }
 
 // 修改今日需水量计算
