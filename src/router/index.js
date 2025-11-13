@@ -93,7 +93,7 @@ const routes = [
     name: 'Login',
     component: () => import('../views/LoginView.vue'),
     meta: {
-      title: '登录 - 智慧灌溉管理系统'
+      title: '登录 - 智能灌溉管理系统'
     }
   },
   {
@@ -101,7 +101,7 @@ const routes = [
     name: 'Register',
     component: () => import('../views/RegisterView.vue'),
     meta: {
-      title: '注册 - 智慧灌溉管理系统'
+      title: '注册 - 智能灌溉管理系统'
     }
   },
     {
@@ -138,7 +138,7 @@ const router = createRouter({
 // 单一的路由守卫
 router.beforeEach((to, from, next) => {
   NProgress.start()
-  document.title = to.meta.title || '智慧灌溉管理系统'
+  document.title = to.meta.title || '智能灌溉管理系统'
 
   const token = localStorage.getItem('access_token')
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth)

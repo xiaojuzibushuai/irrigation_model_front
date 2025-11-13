@@ -10,7 +10,7 @@
     </template>
 
     <div class="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-      <!-- 新的智慧灌溉大脑Logo -->
+      <!-- 新的智能灌溉大脑Logo -->
       <div class="flex justify-center">
         <div class="w-32 h-32 rounded-full bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] p-[2px]">
           <div class="w-full h-full rounded-full bg-[#001B3D] flex items-center justify-center relative overflow-hidden">
@@ -45,10 +45,10 @@
       </div>
 
       <h2 class="mt-6 text-center text-3xl font-extrabold bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] bg-clip-text text-transparent">
-        智慧灌溉大脑系统
+        智能灌溉大脑系统
       </h2>
       <p class="mt-2 text-center text-sm text-[#A0AEC0]">
-        数字孪生 · 智慧决策 · 精准灌溉
+        数字孪生 · 智能决策 · 精准灌溉
       </p>
 
       <!-- 添加团队介绍链接 -->
@@ -68,7 +68,7 @@
             target="_blank"
             class="text-sm text-cyan-400 hover:text-cyan-300 transition-colors duration-200"
         >
-          智慧灌溉模型用户使用界面 →
+          智能灌溉模型用户使用界面 →
         </a>
       </div>
     </div>
@@ -179,7 +179,7 @@
     <!-- 版权信息 -->
     <div class="copyright-container">
       <div class="copyright-text">
-        <span class="org-name">武汉大学罗玉峰课题组(水利水电学院/国家水资源重点实验室)</span>
+        <span class="org-name">武汉大学罗玉峰课题组(水利水电学院/水资源工程与调度全国重点实验室)</span>
         <br/>
         <span class="year">© {{ new Date().getFullYear() }} All Rights Reserved</span>
       </div>

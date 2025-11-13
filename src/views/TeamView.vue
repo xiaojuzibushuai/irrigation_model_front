@@ -27,7 +27,7 @@
       <!-- 页面标题 -->
       <div class="text-center mb-16">
         <h1 class="text-4xl font-bold bg-gradient-to-r from-[#00A3FF] to-[#00E5FF] bg-clip-text text-transparent">
-          智慧灌溉课题组
+          智能灌溉课题组
         </h1>
         <p class="mt-4 text-[#A0AEC0] max-w-2xl mx-auto">
           致力于智慧水利、数字孪生、人工智能在农业灌溉领域的应用研究
@@ -495,7 +495,7 @@
 
     <!-- 版权信息 -->
     <div class="relative w-full py-4 text-center text-white/70 text-sm backdrop-blur-sm bg-black/10 mt-20">
-      <p>武汉大学罗玉峰课题组(水利水电学院/国家水资源重点实验室)研制</p>
+      <p>武汉大学罗玉峰课题组(水利水电学院/水资源工程与调度全国重点实验室)</p>
       <p class="mt-1 text-xs">© {{ new Date().getFullYear() }} All Rights Reserved</p>
     </div>
   </div>
@@ -558,7 +558,7 @@ const currentStudents = ref([
     name: '杨怡汀',
     avatar: new URL('@/assets/images/students/yangyiting.jpg', import.meta.url).href,
     degree: '硕士研究生',
-    research: '智慧灌溉模型研究'
+    research: '智能灌溉模型研究'
   },
   {
     id: 6,
@@ -572,21 +572,21 @@ const currentStudents = ref([
     name: '魏含津',
     avatar: new URL('@/assets/images/students/weihanjin.jpg', import.meta.url).href,
     degree: '硕士研究生',
-    research: '智慧灌溉系统应用'
+    research: '智能灌溉系统应用'
   },
   {
     id: 8,
     name: '张恒',
     avatar: new URL('@/assets/images/students/zhangheng.jpg', import.meta.url).href,
     degree: '硕士研究生',
-    research: '智慧灌溉模型研究'
+    research: '智能灌溉模型研究'
   },
   {
     id: 9,
     name: '颜秉钧',
     avatar: new URL('@/assets/images/students/yanbingjun.png', import.meta.url).href,
     degree: '硕士研究生',
-    research: '智慧灌溉系统应用'
+    research: '智能灌溉系统应用'
   },
   {
     id: 10,
@@ -607,7 +607,7 @@ const currentStudents = ref([
     name: '郝佳',
     avatar: new URL('@/assets/images/students/haojia.jpg', import.meta.url).href,
     degree: '硕士研究生',
-    research: '智慧灌溉模型研究'
+    research: '智能灌溉模型研究'
   },
 
 ])
